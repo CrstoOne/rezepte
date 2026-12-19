@@ -24,9 +24,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Seite zusammenstellen
         run: |
-          mkdir -p _site/assets
+          mkdir -p _site
           cp index.html app.css app.js icons.js kitchen.js model.js recipes.js _site/
-          cp assets/*.svg assets/*.jpg assets/*.woff2 assets/*.txt _site/assets/
+          cp -r assets _site/assets
+          find _site/assets -name '*.md' -delete
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
