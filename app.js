@@ -20,7 +20,8 @@ for (const node of document.querySelectorAll("[data-icon]"))
 
 let db;
 let data = migrate(null, collection);
-let page = "kitchen";
+const APP_NAME = "Nachschlag";
+let page = "start";
 const defaults = {
   category: "Alle",
   query: "",
@@ -68,6 +69,8 @@ async function start() {
   } catch {
     $("#storageError").hidden = false;
   }
+  // Mid-cooking reloads go straight back to the stove.
+  if (data.cooking && activeRecipe()) page = "kitchen";
   render();
   document.addEventListener("click", handleClick);
   setInterval(tickTimers, 500);
@@ -119,23 +122,31 @@ function empty(symbol, title, hint, action, label) {
 }
 function render() {
   const titles = {
-    kitchen: "Meine Küche",
+    kitchen: "Heute kochen",
     recipes: "Meine Rezepte",
     favorites: "Favoriten",
     shopping: "Einkaufsliste",
   };
   renderTimers();
   document.body.classList.toggle("inKitchen", page === "kitchen");
+  document.body.classList.toggle("onStart", page === "start");
   $("#kitchen").hidden = page !== "kitchen";
-  $(".top").hidden = page === "kitchen";
+  $("#start").hidden = page !== "start";
+  $(".top").hidden = page === "kitchen" || page === "start";
+  if (page === "start") {
+    document.title = APP_NAME + " · Mein Kochbuch";
+    $("#shopping").hidden = $("#collection").hidden = true;
+    renderStart();
+    return;
+  }
   if (page === "kitchen") {
-    document.title = "Meine Küche";
+    document.title = titles.kitchen + " · " + APP_NAME;
     $("#shopping").hidden = $("#collection").hidden = true;
     renderKitchen();
     return;
   }
   $("#heading").textContent = titles[page];
-  document.title = titles[page] + " · Kochbuch";
+  document.title = titles[page] + " · " + APP_NAME;
   for (const button of document.querySelectorAll("nav button")) {
     button.setAttribute(
       "aria-current",
@@ -201,6 +212,76 @@ function renderGrid() {
       );
   }
   $("#grid").innerHTML = html;
+}
+function greeting(hour = new Date().getHours()) {
+  if (hour < 5) return "Späte Lust auf was Gutes?";
+  if (hour < 11) return "Guten Morgen";
+  if (hour < 17) return "Schönen Tag";
+  return "Guten Abend";
+}
+function renderStart() {
+  const r = activeRecipe();
+  const cooking = !!(r && data.cooking && progressOf(r).started);
+  const favorites = data.recipes.filter((f) => f.favorite).length;
+  const open = data.items.filter((i) => !i.done).length;
+  const withTiles = data.recipes.filter((x) => x.tile != null);
+  const preferred = [r, ...data.recipes.filter((x) => x.favorite), ...withTiles]
+    .filter((x) => x && x.tile != null)
+    .filter((x, i, all) => all.findIndex((y) => y.id === x.id) === i);
+  const plates = (preferred.length ? preferred : [])
+    .slice(0, 5)
+    .map((x, i) => `<span class="plate p${i}">${sprite(x.tile)}</span>`)
+    .join("");
+  const cats = Object.entries(categories)
+    .filter(([name]) => name !== "Alle")
+    .map(([name, symbol]) => [
+      name,
+      symbol,
+      data.recipes.filter((x) => x.category === name).length,
+    ])
+    .filter(([, , n]) => n);
+  const count = (n, one, many) => (n === 1 ? "1 " + one : n + " " + many);
+  $("#start").innerHTML = `
+    <div class="start-bar">
+      <span class="start-logo"><img src="assets/logo.svg" alt="" width="34" height="34">${APP_NAME}</span>
+      <div class="shortcuts">
+        <button data-page="shopping" aria-label="Einkaufsliste" title="Einkaufsliste">${icon("shopping-basket")}${open ? "<b></b>" : ""}</button>
+        <button data-action="new" aria-label="Neues Rezept" title="Neues Rezept">${icon("plus")}</button>
+      </div>
+    </div>
+    <div class="start-hero">
+      <div class="start-text">
+        <p class="greet">${greeting()}</p>
+        <h1>${APP_NAME}</h1>
+        <p class="claim">Rezepte zum Nachschlagen.<br>Und für den Nachschlag.</p>
+        ${
+          r
+            ? `<div class="today">
+          <button class="today-dish" data-page="kitchen">${photo(r)}<span><small>${cooking ? "Gerade am Herd" : "Vorschlag für heute"}</small><strong>${escapeHtml(r.short || r.title)}</strong><em>${r.timeLabel || duration(r.minutes)}</em></span></button>
+          ${cooking ? "" : `<button class="today-shuffle" data-action="shuffle" aria-label="Anderen Vorschlag auslosen" title="Anderen Vorschlag auslosen" ${data.recipes.length < 2 ? "disabled" : ""}>${icon("shuffle")}</button>`}
+        </div>
+        <button class="primary start-cta" data-page="kitchen">${icon("chef-hat")}${cooking ? "Weiterkochen" : "Los, wir kochen"}</button>`
+            : `<button class="primary start-cta" data-action="new">${icon("plus")}Erstes Rezept anlegen</button>`
+        }
+      </div>
+      <div class="plates" aria-hidden="true">${plates}</div>
+    </div>
+    <div class="start-tiles">
+      <button data-page="recipes">${icon("book-open")}<span><strong>Meine Rezepte</strong><small>${count(data.recipes.length, "Rezept", "Rezepte")}</small></span></button>
+      <button data-page="favorites">${icon("heart")}<span><strong>Favoriten</strong><small>${favorites ? count(favorites, "Lieblingsgericht", "Lieblingsgerichte") : "Noch keine"}</small></span></button>
+      <button data-page="shopping">${icon("shopping-basket")}<span><strong>Einkaufsliste</strong><small>${open ? open + " offen" : "Alles erledigt"}</small></span></button>
+      <button data-action="new">${icon("pencil")}<span><strong>Neues Rezept</strong><small>Eigenes festhalten</small></span></button>
+    </div>
+    ${
+      cats.length
+        ? `<section class="start-cats" aria-labelledby="catTitle"><h2 id="catTitle">Stöbern</h2><div>${cats
+            .map(
+              ([name, symbol, n]) =>
+                `<button data-action="browse" data-index="${name}">${icon(symbol)}${name}<span>${n}</span></button>`,
+            )
+            .join("")}</div></section>`
+        : ""
+    }`;
 }
 function navigate(target) {
   page = target;
@@ -505,6 +586,11 @@ async function handleClick(e) {
       break;
     case "recipes":
       navigate("recipes");
+      break;
+    case "browse":
+      navigate("recipes");
+      options.category = index;
+      render();
       break;
     case "new":
       editor();

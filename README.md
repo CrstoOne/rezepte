@@ -1,13 +1,17 @@
-# Meine Küche
+# Nachschlag
+
+Rezepte zum Nachschlagen. Und für den Nachschlag.
 
 Eine persönliche Rezept-App im hellblauen Design „Küchenstationen“. Die Sammlung enthält die 33 Rezepte aus dem ChatGPT-Projekt „Rezepte“ vom 19. Dezember 2026. Die beiden Varianten von Chicken Korma sind eigene Einträge. Alle 347 Zubereitungsschritte sind in den Kochphasen enthalten. Sieben zusätzliche Aufgaben machen das Vorheizen oder Aufsetzen von Wasser ausdrücklich sichtbar.
 
 ## Lokal starten
 
-Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Meine Küche öffnen](http://127.0.0.1:4173/). Die App benötigt keine Paketinstallation. Der Server lauscht nur auf diesem Rechner. Die Oberfläche passt sich an schmale und breite Fenster an.
+Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Nachschlag öffnen](http://127.0.0.1:4173/). Die App benötigt keine Paketinstallation. Der Server lauscht nur auf diesem Rechner. Die Oberfläche passt sich an schmale und breite Fenster an.
 
 ## Kochen
 
+- Die **Startseite** begrüßt dich mit einem Vorschlag für heute, führt zu Rezepten, Favoriten, Einkaufsliste und neuem Rezept und lässt dich direkt nach Kategorien stöbern. Läuft gerade ein Kochvorgang, öffnet die App beim Neuladen direkt die Küche.
+- **Heute kochen** zeigt den Vorschlag groß mit Kochphasen. Der Pfeil oben links führt zurück zur Startseite.
 - **Anderes Rezept auslosen** wählt ohne direkte Wiederholung aus Pasta, Hauptgerichten, Suppen und Salaten. Über das Filtersymbol lässt sich die Auswahl auf alle Rezepte erweitern.
 - Unter **Meine Rezepte** kannst du nach Namen und Zutaten suchen, nach Kategorie, Dauer und Schwierigkeit filtern und Favoriten markieren.
 - Tippe auf das Gericht, um die Zutaten, den ursprünglichen Ablauf und die Hinweise zu lesen. Die Portionswahl rechnet Mengen am Zeilenanfang für die Zutaten und die Einkaufsliste um. Freitext, Mengen im Anleitungstext, Backformen und Garzeiten bleiben unverändert.

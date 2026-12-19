@@ -161,7 +161,7 @@ function renderKitchen() {
     home.innerHTML =
       empty(
         "book-open",
-        "Meine Küche",
+        "Heute kochen",
         "Füge ein eigenes Rezept hinzu.",
         "new",
         "Neues Rezept",
@@ -174,7 +174,7 @@ function renderKitchen() {
   const title = escapeHtml(r.short || r.title);
   const showDetails = `data-action="detail" data-id="${r.id}"`;
   home.innerHTML = `
-    <div class="home-head"><h1>Meine Küche</h1>
+    <div class="home-head"><h1><button class="to-start" data-page="start" aria-label="Zur Startseite" title="Zur Startseite">${icon("arrow-left")}</button>Heute kochen</h1>
       <div class="shortcuts">
        <button data-page="shopping" aria-label="Einkaufsliste" title="Einkaufsliste">${icon("shopping-basket")}${data.items.some((it) => !it.done) ? "<b></b>" : ""}</button>
        <button data-action="new" aria-label="Neues Rezept" title="Neues Rezept">${icon("plus")}</button>
@@ -188,7 +188,7 @@ function renderKitchen() {
     <button class="draw-options-btn" data-action="drawOptions" aria-label="Zufallsauswahl filtern" aria-pressed="${!!data.mealsOnly}" title="Zufallsauswahl filtern">${icon("sliders-horizontal")}</button></div>
     <button class="library" data-page="recipes">Meine Rezepte <span>${data.recipes.length}${icon("next")}</span></button>`;
   if (data.cooking) {
-    home.innerHTML = `<div class="home-head"><button class="back" data-action="home">${icon("arrow-left")}Meine Küche</button>
+    home.innerHTML = `<div class="home-head"><button class="back" data-action="home">${icon("arrow-left")}Heute kochen</button>
     <button class="iconBtn" ${showDetails} aria-label="Zum Rezept">${icon("book-open")}</button></div>
     <div class="cooking-hero">${photo(r)}<strong>${title}</strong></div>
     <div class="section"><h2>Zutaten</h2><button class="portion-link" ${showDetails}>${portions(r, state.servings)}${icon("pencil")}</button></div>

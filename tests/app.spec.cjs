@@ -2,7 +2,25 @@ const { test, expect } = require("@playwright/test");
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator("#start h1")).toHaveText("Nachschlag");
+  await button(page, "Los, wir kochen").click();
   await expect(page.locator(".hero-name")).toBeVisible();
+});
+test("Startseite führt zu Bereichen und zurück", async ({ page }, info) => {
+  await button(page, "Zur Startseite").click();
+  await expect(page.locator("#start")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("landing.png") });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    page.viewportSize().width,
+  );
+  await page.locator(".start-cats button", { hasText: "Salate" }).click();
+  await expect(page.locator("article")).toHaveCount(6);
+  await page.locator(".brand").click();
+  await expect(page.locator("#start")).toBeVisible();
+  await page
+    .locator(".start-tiles button", { hasText: "Meine Rezepte" })
+    .click();
+  await expect(page.locator("article")).toHaveCount(33);
 });
 test("Auswahl speichern und die Ofentemperatur während des Backens sehen", async ({
   page,
@@ -14,6 +32,7 @@ test("Auswahl speichern und die Ofentemperatur während des Backens sehen", asyn
     "false",
   );
   await page.reload();
+  await button(page, "Los, wir kochen").click();
   await expect(button(page, "Zufallsauswahl filtern")).toHaveAttribute(
     "aria-pressed",
     "false",
@@ -67,8 +86,10 @@ test("Portionen ändern, einkaufen und abhaken", async ({ page }, info) => {
   await button(page, "Auf die Einkaufsliste").click();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
   await page.reload();
-  await expect(page.locator(".hero-name")).toBeVisible();
-  await page.getByRole("button", { name: /^Einkaufsliste/ }).click();
+  await expect(
+    page.getByRole("button", { name: "Einkaufsliste 11 offen" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Einkaufsliste 11 offen" }).click();
   await page
     .getByRole("checkbox", { name: "500 g Spaghetti", exact: true })
     .check();
@@ -95,7 +116,9 @@ test("Rezept mit Foto anlegen, favorisieren, bearbeiten und löschen", async ({
   await button(dialog, "Favorit – Test <Kuchen>").click();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
   await page.reload();
-  await page.locator(".library").click();
+  await page
+    .locator(".start-tiles button", { hasText: "Meine Rezepte" })
+    .click();
   await expect(page.locator("article")).toHaveCount(34);
   await button(page, "Favoriten").click();
   await page.locator(".card").filter({ hasText: "Test <Kuchen>" }).click();
@@ -110,7 +133,7 @@ test("Rezept mit Foto anlegen, favorisieren, bearbeiten und löschen", async ({
   await button(page.locator("#confirm"), "Löschen").click();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
   await page.reload();
-  await expect(page.locator(".hero-name")).toBeVisible();
+  await expect(page.locator("#start h1")).toBeVisible();
 });
 test("Kochen, fortsetzen und mehrere Timer steuern", async ({ page }, info) => {
   await button(page, "Kochen starten").click();
