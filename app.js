@@ -241,9 +241,11 @@ function renderStart() {
     ])
     .filter(([, , n]) => n);
   const count = (n, one, many) => (n === 1 ? "1 " + one : n + " " + many);
+  const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  const ornament = `<svg class="ornament" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44M74 7h44" /><path d="M52 7c3-5 5-5 8 0 3 5 5 5 8 0-3-5-5-5-8 0-3 5-5 5-8 0z" /><circle cx="48" cy="7" r="1.4" /><circle cx="72" cy="7" r="1.4" /></svg>`;
   $("#start").innerHTML = `
     <div class="start-bar">
-      <span class="start-logo"><img src="assets/logo.svg" alt="" width="34" height="34">${APP_NAME}</span>
+      <span class="start-logo">${APP_NAME}</span>
       <div class="shortcuts">
         <button data-page="shopping" aria-label="Einkaufsliste" title="Einkaufsliste">${icon("shopping-basket")}${open ? "<b></b>" : ""}</button>
         <button data-action="new" aria-label="Neues Rezept" title="Neues Rezept">${icon("plus")}</button>
@@ -251,17 +253,18 @@ function renderStart() {
     </div>
     <div class="start-hero">
       <div class="start-text">
-        <p class="greet">${greeting()}</p>
+        <p class="overline">Livre de cuisine · ${greeting()}</p>
         <h1>${APP_NAME}</h1>
+        ${ornament}
         <p class="claim">Die Gerichte, die nach dir schmecken.<br>Gesammelt, gekocht, geliebt.</p>
         ${
           r
             ? `<div class="today">
-          <button class="today-dish" data-page="kitchen">${photo(r)}<span><small>${cooking ? "Gerade am Herd" : "Vorschlag für heute"}</small><strong>${escapeHtml(r.short || r.title)}</strong><em>${r.timeLabel || duration(r.minutes)}</em></span></button>
+          <button class="today-dish" data-page="kitchen">${photo(r)}<span><small>${cooking ? "Gerade am Herd" : "Plat du jour"}</small><strong>${escapeHtml(r.short || r.title)}</strong><em>${r.timeLabel || duration(r.minutes)}</em></span></button>
           ${cooking ? "" : `<button class="today-shuffle" data-action="shuffle" aria-label="Anderen Vorschlag auslosen" title="Anderen Vorschlag auslosen" ${data.recipes.length < 2 ? "disabled" : ""}>${icon("shuffle")}</button>`}
         </div>
-        <button class="primary start-cta" data-page="kitchen">${icon("chef-hat")}${cooking ? "Weiterkochen" : "Los, wir kochen"}</button>`
-            : `<button class="primary start-cta" data-action="new">${icon("plus")}Erstes Rezept anlegen</button>`
+        <button class="primary start-cta" data-page="kitchen">${cooking ? "Weiterkochen" : "Los, wir kochen"}</button>`
+            : `<button class="primary start-cta" data-action="new">Erstes Rezept anlegen</button>`
         }
       </div>
       <div class="plates" aria-hidden="true">${plates}</div>
@@ -274,10 +277,10 @@ function renderStart() {
     </div>
     ${
       cats.length
-        ? `<section class="start-cats" aria-labelledby="catTitle"><h2 id="catTitle">Stöbern</h2><div>${cats
+        ? `<section class="start-cats" aria-labelledby="catTitle"><h2 id="catTitle">Inhalt</h2>${ornament}<div>${cats
             .map(
-              ([name, symbol, n]) =>
-                `<button data-action="browse" data-index="${name}">${icon(symbol)}${name}<span>${n}</span></button>`,
+              ([name, , n], i) =>
+                `<button data-action="browse" data-index="${name}"><i>${roman[i] || i + 1}.</i>${name}<span class="dots"></span><span>${n}</span></button>`,
             )
             .join("")}</div></section>`
         : ""

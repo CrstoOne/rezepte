@@ -18,6 +18,9 @@ const files = {
   "/assets/teller-2.jpg": "image/jpeg",
   "/assets/teller-3.jpg": "image/jpeg",
   "/assets/dm-sans.woff2": "font/woff2",
+  "/assets/cormorant-600.woff2": "font/woff2",
+  "/assets/cormorant-500-italic.woff2": "font/woff2",
+  "/assets/im-fell-sc.woff2": "font/woff2",
 };
 createServer(async (req, res) => {
   const path = req.url.split("?")[0];
