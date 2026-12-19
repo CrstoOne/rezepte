@@ -2466,10 +2466,9 @@ dialog,
   display: block;
   transform: translate(calc(var(--x) * var(--k)), calc(var(--y) * var(--k)))
     rotate(calc(var(--r) * var(--k)));
-  filter: drop-shadow(
-    0 calc(26px * var(--k)) calc(14px * var(--k) + 2px) #4a2e1a40
-  );
-  transition: opacity 0.35s;
+  opacity: calc(1 - var(--melt, 0));
+  filter: blur(calc(var(--melt, 0) * 3px))
+    drop-shadow(0 calc(26px * var(--k)) calc(14px * var(--k) + 2px) #4a2e1a40);
 }
 .layer:nth-child(odd) img {
   animation: hover 6s ease-in-out infinite;
@@ -2502,16 +2501,14 @@ dialog,
   width: 100%;
   height: 100%;
 }
+/* Überblendung aufs fertige Gericht folgt dem Scrollen, ohne harten Wechsel */
 .place-dish {
-  opacity: 0;
-  transition: opacity 0.5s;
+  opacity: var(--dish, 0);
+  filter: blur(calc((1 - var(--dish, 0)) * 3px));
+  transform: scale(calc(1.03 - var(--dish, 0) * 0.03));
 }
-.landed .place-dish,
 .still .place-dish {
-  opacity: 1;
-}
-.landed .layer img {
-  opacity: 0;
+  --dish: 1;
 }
 .finale .overline {
   transition: color 0.4s;

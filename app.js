@@ -356,6 +356,8 @@ function measureFlight() {
   if (page !== "start" || !stage || !place || !motionOk.matches) {
     start.classList.add("still");
     start.classList.remove("landed");
+    start.style.removeProperty("--dish");
+    start.style.removeProperty("--melt");
     return;
   }
   start.classList.remove("still");
@@ -386,34 +388,60 @@ function measureFlight() {
         },
       };
     });
-  flight = { layers, from, target, floaters };
+  flight = { layers, stage, place, floaters };
   fly();
 }
 function fly() {
   if (!flight) return;
   const max = document.documentElement.scrollHeight - innerHeight;
   const raw = max < 40 ? 1 : clamp01(scrollY / max);
-  const { layers, from, target } = flight;
+  // Bühne und Teller jedes Mal frisch messen: Schriften und Bilder können das
+  // Layout nach dem ersten Messen noch verschieben.
+  const { layers, stage, place } = flight;
+  const box = (el) => {
+    const b = el.getBoundingClientRect();
+    return {
+      x: b.left + b.width / 2,
+      y: b.top + b.height / 2 + scrollY,
+      w: b.width,
+    };
+  };
+  const from = box(stage),
+    target = box(place);
   const dx = target.x - from.x,
+    dy = target.y - from.y,
     ds = target.w / from.w - 1,
-    // Bildschirmabstand zwischen Start und Teller, wenn ganz nach unten gescrollt ist
-    screen = target.y - Math.max(max, 0) - from.y,
     follow = max < 40 ? 0 : raw * max;
   layers.forEach((el, i) => {
-    // Die Schichten reisen mit dem Bildschirm mit; die unteren landen zuerst.
-    const e = ease(clamp01((raw - i * 0.04) / 0.8));
+    // Am Anfang reisen die Schichten mit dem Bildschirm, dann gleiten sie
+    // fließend auf den Teller; die unteren landen zuerst, die oberste genau
+    // wenn der Teller ganz zu sehen ist.
+    const e = ease(
+      clamp01((raw - i * 0.03) / (1 - (layers.length - 1) * 0.03)),
+    );
     const sway = Math.sin(Math.PI * e) * (i % 2 ? 1 : -1) * 0.04 * innerWidth;
-    el.style.transform = `translate(${dx * e + sway}px, ${follow + screen * e}px) scale(${1 + ds * e})`;
+    el.style.transform = `translate(${dx * e + sway}px, ${follow * (1 - e) + dy * e}px) scale(${1 + ds * e})`;
     el.style.setProperty("--k", 1 - e);
   });
   for (const f of flight.floaters) {
     const k = ease(clamp01((raw - 0.1) / 0.85));
     f.el.style.transform = `translate(${(f.to.x - f.from.x) * k}px, ${(f.to.y - f.from.y) * k}px) scale(${1 - 0.3 * k})`;
   }
-  $("#start").classList.toggle("landed", raw > 0.985);
+  // Sanfte Überblendung: Schichten schmelzen ins fertige Gericht, gekoppelt ans Scrollen.
+  const smooth = (a, b) => {
+    const t = clamp01((raw - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+  const start = $("#start");
+  start.style.setProperty("--dish", smooth(0.84, 0.99).toFixed(3));
+  start.style.setProperty("--melt", smooth(0.88, 1).toFixed(3));
+  start.classList.toggle("landed", raw > 0.97);
 }
 addEventListener("scroll", () => requestAnimationFrame(fly), { passive: true });
 addEventListener("resize", () => page === "start" && measureFlight());
+// Schriften und Bilder verschieben das Layout nach dem ersten Messen: danach neu messen.
+document.fonts?.ready.then(() => page === "start" && measureFlight());
+addEventListener("load", () => page === "start" && measureFlight());
 motionOk.addEventListener?.(
   "change",
   () => page === "start" && measureFlight(),
