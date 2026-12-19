@@ -11,9 +11,13 @@ const files = {
   "/model.js": "text/javascript",
   "/app.js": "text/javascript",
   "/assets/logo.svg": "image/svg+xml",
-  "/assets/rezepte.jpg": "image/jpeg",
+  "/kitchen.js": "text/javascript",
+  "/assets/zutaten.jpg": "image/jpeg",
+  "/assets/teller-0.jpg": "image/jpeg",
+  "/assets/teller-1.jpg": "image/jpeg",
+  "/assets/teller-2.jpg": "image/jpeg",
+  "/assets/teller-3.jpg": "image/jpeg",
   "/assets/dm-sans.woff2": "font/woff2",
-  "/assets/fraunces.woff2": "font/woff2",
 };
 createServer(async (req, res) => {
   const path = req.url.split("?")[0];

@@ -1,11 +1,15 @@
 const categories = {
   Alle: "layout-grid",
-  Frühstück: "croissant",
+  Pasta: "wheat",
   Hauptgerichte: "cooking-pot",
   Salate: "salad",
-  Suppen: "soup",
+  Beilagen: "carrot",
+  Dips: "soup",
+  Getränke: "glass",
   Desserts: "cake-slice",
-  Backen: "wheat",
+  Backen: "croissant",
+  Frühstück: "croissant",
+  Suppen: "soup",
 };
 const levels = ["Einfach", "Mittel", "Anspruchsvoll"];
 function normalize(value) {
@@ -37,9 +41,33 @@ function selectRecipes(recipes, options) {
 const fractions = { "½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3 };
 function scaleIngredient(line, from, to) {
   if (from === to) return line;
-  // Only scale a leading quantity. Leave ranges and instructions as written.
+  // Scale explicit alternatives and ranges without changing temperatures or sizes.
+  return line
+    .split(" oder ")
+    .map((part) => {
+      const prefix =
+        part.match(
+          /^(?:ca\. |bis zu |Saft von |Mark von |abgeriebene Schale von )/i,
+        )?.[0] || "";
+      const value = part.slice(prefix.length);
+      const range = value.match(/^([0-9.,½¼¾⅓⅔]+)–([0-9.,½¼¾⅓⅔]+)( .*)$/);
+      if (range)
+        return (
+          prefix +
+          scaleOne(range[1], from, to) +
+          "–" +
+          scaleOne(range[2], from, to) +
+          range[3]
+        );
+      return prefix + scaleOne(value, from, to);
+    })
+    .join(" oder ");
+}
+function scaleOne(line, from, to) {
+  if (from === to) return line;
+  // Scale a leading quantity and keep the following text intact.
   const match = line.match(
-    /^(?:(\d+)\s+)?(?:(\d+)\/(\d+)|([½¼¾⅓⅔])|(\d+(?:[.,]\d+)?))(?=\s|[a-zA-ZäöüÄÖÜ]|$)(.*)$/,
+    /^(?:(\d+)(?:\s+|(?=[½¼¾⅓⅔])))?(?:(\d+)\/(\d+)|([½¼¾⅓⅔])|(\d+(?:[.,]\d+)?))(?=\s|[a-zA-ZäöüÄÖÜ]|$)(.*)$/,
   );
   if (!match) return line;
   const [, whole, top, bottom, unicode, decimal, rest] = match;

@@ -11,7 +11,7 @@ test("Skaliert Dezimalzahlen, Brüche und Mengen ohne Leerzeichen", () => {
     ["½ Bund Petersilie", "0,75 Bund Petersilie"],
     ["100ml Wasser", "150ml Wasser"],
     ["Salz", "Salz"],
-    ["2–3 Äpfel", "2–3 Äpfel"],
+    ["2–3 Äpfel", "3–4,5 Äpfel"],
     ["1 bis 2 Eier", "1 bis 2 Eier"],
   ])
     assert.equal(scaleIngredient(source, 2, 3), expected);
@@ -49,4 +49,60 @@ test("Kombiniert Suchwörter, Kategorien, Favoriten, Zeit und Schwierigkeit", ()
     dishes[1],
   ]);
   assert.equal(duration(90), "1 Std. 30 Min.");
+});
+const recipes = require("../recipes.js");
+const {
+  stationRows,
+  drawRecipe,
+  remaining,
+  migrate,
+  clockText,
+} = require("../kitchen.js");
+test("Jedes der 33 Rezepte hat genau drei Stationen und enthält alle Originalschritte", () => {
+  assert.equal(new Set(recipes.map((r) => r.id)).size, 33);
+  assert.equal(recipes.length, 33);
+  for (const recipe of recipes) {
+    const stations = stationRows(recipe);
+    assert.equal(stations.length, 3);
+    assert.ok(stations.every((s) => s.tasks.length > 0 && s.name && s.tip));
+    const tasks = stations.flatMap((s) => s.tasks);
+    assert.ok(tasks.every((t) => t.title && t.body));
+    assert.deepEqual(
+      tasks
+        .filter((t) => t.step != null)
+        .map((t) => t.step)
+        .sort((a, b) => a - b),
+      recipe.steps.map((_, i) => i),
+      recipe.title,
+    );
+    assert.ok(
+      recipe.ingredients.length && recipe.minutes > 0 && recipe.portions > 0,
+    );
+    assert.ok(recipe.id.startsWith("kueche-"));
+  }
+});
+test("Alte Demos ausblenden, eigene Einträge und Einkäufe behalten", () => {
+  const custom = { id: "persoenlich" };
+  const result = migrate(
+    { recipes: [{ id: "demo-0" }, custom], items: [{ text: "Öl" }] },
+    recipes,
+  );
+  assert.deepEqual(result.recipes[0], custom);
+  assert.equal(result.recipes.length, 34);
+  assert.equal(result.items[0].text, "Öl");
+  assert.equal(migrate(result, recipes), result);
+});
+test("Zufallsauswahl überspringt das zuletzt gezeigte Gericht", () => {
+  for (const r of recipes) {
+    assert.notEqual(drawRecipe(recipes, r.id, () => 0).id, r.id);
+    assert.notEqual(drawRecipe(recipes, r.id, () => 0.99999).id, r.id);
+    assert.equal(drawRecipe([r], r.id), r);
+  }
+});
+test("Timer berücksichtigen abgelaufene Zeit, Pausen und Stunden", () => {
+  assert.equal(remaining({ end: 12000 }, 1000), 11);
+  assert.equal(remaining({ end: 12000 }, 16000), 0);
+  assert.equal(remaining({ end: null, left: 127 }, 21000), 127);
+  assert.equal(clockText(3605), "01:00:05");
+  assert.equal(clockText(30), "00:30");
 });

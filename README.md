@@ -1,27 +1,29 @@
-# Kochbuch
+# Meine Küche
 
-Eine deutschsprachige Web-App für die eigene Rezeptsammlung. Sie läuft auf dem eigenen Rechner und enthält neun Beispielrezepte.
+Eine persönliche Rezept-App im hellblauen Design „Küchenstationen“. Die Sammlung enthält die 33 Rezepte aus dem ChatGPT-Projekt „Rezepte“ vom 19. Dezember 2026. Die beiden Varianten von Chicken Korma sind eigene Einträge. Alle 347 Zubereitungsschritte sind in den Kochphasen enthalten. Sieben zusätzliche Aufgaben machen das Vorheizen oder Aufsetzen von Wasser ausdrücklich sichtbar.
 
-## Start
+## Lokal starten
 
-Mit Node.js ab Version 20 im Projektordner `npm start` ausführen und [Kochbuch öffnen](http://127.0.0.1:4173). Der Server lauscht nur auf dem lokalen Rechner. Für die App selbst müssen keine Pakete installiert werden.
+Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Meine Küche öffnen](http://127.0.0.1:4173/). Die App benötigt keine Paketinstallation. Der Server lauscht nur auf diesem Rechner. Die Oberfläche passt sich an schmale und breite Fenster an.
 
-## Verwendung
+## Kochen
 
-- Mit **Neues Rezept** ein Gericht anlegen. Ein Foto ist optional. In der Rezeptansicht lässt sich der Eintrag ändern oder löschen.
-- Je Zutat eine Zeile verwenden. Mengen am Zeilenanfang wie `250 g Mehl`, `1,5 EL Öl` oder `1/2 Zitrone` werden beim Ändern der Portionen umgerechnet. Freitext und Bereiche wie `2–3 Äpfel` bleiben stehen. Die App passt keine Backzeiten oder Formen an.
-- Mit dem Herz Favoriten markieren. Suche, Kategorie, Gesamtzeit und Schwierigkeit lassen sich kombinieren.
-- **Auf die Einkaufsliste** übernimmt die aktuell angezeigten Mengen. Jeder Aufruf fügt die Zutaten als einzelne Zeilen hinzu. Dort lassen sich Einkäufe abhaken, entfernen oder ergänzen.
+- **Anderes Rezept auslosen** wählt ohne direkte Wiederholung aus Pasta, Hauptgerichten, Suppen und Salaten. Über das Filtersymbol lässt sich die Auswahl auf alle Rezepte erweitern.
+- Unter **Meine Rezepte** kannst du nach Namen und Zutaten suchen, nach Kategorie, Dauer und Schwierigkeit filtern und Favoriten markieren.
+- Tippe auf das Gericht, um die Zutaten, den ursprünglichen Ablauf und die Hinweise zu lesen. Die Portionswahl rechnet Mengen am Zeilenanfang für die Zutaten und die Einkaufsliste um. Freitext, Mengen im Anleitungstext, Backformen und Garzeiten bleiben unverändert.
+- **Kochen starten** öffnet die erste offene Aufgabe. Tippe auf eine Zeile für die Anleitung und hake den Schritt rechts ab. Die Hinweise zeigen, welche Arbeiten sich während Wartezeiten anbieten. Beim Vorheizen bestätigst du selbst, wann der Ofen heiß ist.
+- Timer lassen sich einzeln starten, pausieren und parallel nutzen. Tippe auf den laufenden Timer, um zum Schritt zurückzukehren. Bei Zeitspannen ist der Timer ein erster Kontrollpunkt. Halte die Seite für den Signalton geöffnet und im Vordergrund. Hintergrundtabs und gesperrte Geräte können Meldungen verzögern.
+- **Neues Rezept** speichert einen eigenen Eintrag mit optionalem Foto. Verwende je Zutat und Schritt eine eigene Zeile. Wenn du die Zubereitung änderst, werden die Phasen aus den neuen Zeilen gebildet. Die individuellen Ablaufhinweise und der Kochfortschritt dieses Rezepts entfallen dabei.
 
-## Daten
+## Daten und Bilder
 
-Rezepte, eigene Fotos, Favoriten und die Einkaufsliste liegen in IndexedDB im verwendeten Browserprofil und sind an die aufgerufene Adresse gebunden. Verwende immer dieselbe Adresse. Beim Löschen der Websitedaten gehen eigene Einträge verloren. Die App hat keine Cloud-Sicherung und keinen Geräteabgleich. Das Git-Repository enthält ausschließlich den Quellcode, die Tests und mitgelieferte Inhalte.
+Der Startbestand steht in [recipes.js](recipes.js). Es gibt keinen automatischen Abgleich mit dem ChatGPT-Projekt. Änderungen an Rezepten, eigene Fotos, Favoriten, Kochfortschritt, Timer und Einkaufsliste bleiben in IndexedDB im verwendeten Browserprofil unter der aufgerufenen Adresse. Beim Löschen der Websitedaten gehen lokale Änderungen verloren. Es gibt keinen Geräteabgleich und keine Cloud-Sicherung.
 
-Die [Beispielbilder](assets/rezepte.jpg) wurden per [Bildgenerierung](assets/Bilder.md) erstellt. Die Schriften DM Sans und Fraunces sowie die Lucide-Symbole sind lokal eingebunden. Die zugehörigen Lizenztexte liegen im Ordner `assets`.
+Die [Illustrationen](assets/Bilder.md) wurden zu den Gerichten und Zutaten generiert. Für das Kochen gelten die Zutatenlisten. DM Sans und die Lucide-Symbole sind lokal eingebunden. Die Lizenztexte liegen unter `assets`.
 
 ## Entwicklung
 
-HTML, CSS und JavaScript laufen ohne Build-Schritt. `recipes.js` enthält die Beispiele, `model.js` die Suche und die Mengenberechnung und `app.js` die Bedienung und Datenspeicherung.
+HTML, CSS und JavaScript laufen ohne Build-Schritt. Die Kochphasen und Timer stehen in `kitchen.js`, die Suche und die Mengenberechnung in `model.js`, die übrige Bedienung und Datenspeicherung in `app.js`.
 
 ```sh
 npm test
@@ -30,4 +32,4 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Die Browser-Tests nutzen temporäre Browserprofile für zwei Fenstergrößen. Sie starten bei Bedarf einen eigenen lokalen Server.
+Die Browser-Tests verwenden getrennte temporäre Browserprofile für Desktop- und Handybreite. Sie starten bei Bedarf einen eigenen lokalen Server.

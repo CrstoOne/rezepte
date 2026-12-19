@@ -48,3 +48,17 @@ const icons = {
   carrot:
     '<path d="M15 16a1 1 0 0 0-7-7q-4 4-5.987 12.385a.5.5 0 0 0 .602.602Q11 20 15 16l-3-3" /><path d="M15 9q4 4 7 0-3-4-7 0 4-4 0-7-4 3 0 7" /><path d="m8 15-2.58-2.58" />',
 };
+Object.assign(icons, {
+  shuffle:
+    '<path d="M3 5h2c6 0 8 14 14 14h2m-4-4 4 4-4 4M3 19h2c2 0 3-2 5-4M14 9c2-3 3-4 5-4h2M17 1l4 4-4 4"/>',
+  arrow: '<path d="M3 12h18m-7-7 7 7-7 7"/>',
+  next: '<path d="m9 5 7 7-7 7"/>',
+  timer: '<path d="M10 2h4M12 9v5m6-6 2-2"/><circle cx="12" cy="14" r="8"/>',
+  oven: '<rect x="3" y="2" width="18" height="20" rx="3"/><path d="M3 9h18M8 13h8M8 5.5h.2M12 5.5h.2M16 5.5h.2"/>',
+  pause: '<path d="M9 5v14m6-14v14"/>',
+  play: '<path d="M6 4v16l13-8z"/>',
+  glass: '<path d="m5 5 2 17h10l2-17zM6 11h12M13 11l2-9h5"/>',
+  reset: '<path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/>',
+  list: '<path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.1"/>',
+});

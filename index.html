@@ -3,23 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fcfaf6" />
-    <title>Kochbuch – Meine Rezepte</title>
+    <meta name="theme-color" content="#e0f6fa" />
+    <title>Meine Küche</title>
     <link rel="icon" href="assets/logo.svg" />
-    <link rel="preload" as="image" href="assets/rezepte.jpg" />
+    <link rel="preload" as="image" href="assets/teller-0.jpg" />
     <link rel="stylesheet" href="app.css" />
     <script defer src="icons.js"></script>
     <script defer src="recipes.js"></script>
     <script defer src="model.js"></script>
+    <script defer src="kitchen.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
     <header>
       <div class="wrap bar">
-        <button class="brand" data-page="recipes">
-          <img src="assets/logo.svg" alt="" width="42" height="42" />Kochbuch
+        <button class="brand" data-page="kitchen">
+          <img src="assets/logo.svg" alt="" width="42" height="42" />Meine Küche
         </button>
         <nav aria-label="Hauptmenü">
+          <button data-page="kitchen"><i data-icon="chef-hat"></i>Küche</button>
           <button data-page="recipes">
             <i data-icon="book-open"></i>Rezepte
           </button>
@@ -43,12 +45,13 @@
         Der Browser kann die Daten gerade nicht speichern. Änderungen gehen beim
         Neuladen verloren.
       </p>
-      <div class="top">
+      <section id="kitchen" aria-label="Meine Küche" hidden>
+        <div id="home"></div>
+        <div id="guide"></div>
+      </section>
+      <div class="top" hidden>
         <h1>
-          <span id="heading">Meine Rezepte</span
-          ><svg class="rays" viewBox="0 0 34 36" aria-hidden="true">
-            <path d="M4 13 7 3M13 18 26 7M18 27l12-2" />
-          </svg>
+          <span id="heading">Meine Rezepte</span>
         </h1>
         <div id="tools">
           <label class="search"
@@ -64,7 +67,7 @@
           </button>
         </div>
       </div>
-      <section id="collection" aria-label="Rezeptsammlung">
+      <section id="collection" hidden aria-label="Rezeptsammlung">
         <div class="controls">
           <div id="categories" aria-label="Kategorien"></div>
           <label class="sort"
@@ -101,6 +104,7 @@
         ><button id="proceed" class="primary"></button>
       </div>
     </dialog>
+    <aside id="timers" aria-label="Küchentimer" hidden></aside>
     <div id="toast" role="status" hidden></div>
     <noscript
       >Bitte aktiviere JavaScript, um das Kochbuch zu verwenden.</noscript

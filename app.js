@@ -19,8 +19,8 @@ for (const node of document.querySelectorAll("[data-icon]"))
   node.outerHTML = icon(node.dataset.icon);
 
 let db;
-let data = { recipes: examples, items: [] };
-let page = "recipes";
+let data = migrate(null, collection);
+let page = "kitchen";
 const defaults = {
   category: "Alle",
   query: "",
@@ -51,12 +51,27 @@ async function start() {
       req.onerror = () => reject(req.error);
       req.onsuccess = () => resolve(req.result);
     });
-    if (saved) data = saved;
+    if (saved && !saved.version) {
+      // Preserve the full legacy state, including any local changes to the retired demo entries.
+      const backup = db.transaction("collection", "readwrite");
+      backup.objectStore("collection").put(saved, "vor-kuechenstationen");
+    }
+    data = migrate(saved, collection);
+    if (data.cooking && activeRecipe()) {
+      const current = activeRecipe();
+      const progress = progressOf(current);
+      expanded =
+        stationRows(current)[progress.phase].tasks.find(
+          (task) => !progress.done.includes(task.key),
+        )?.key ?? null;
+    }
   } catch {
     $("#storageError").hidden = false;
   }
   render();
   document.addEventListener("click", handleClick);
+  setInterval(tickTimers, 500);
+  document.addEventListener("visibilitychange", tickTimers);
 }
 
 async function save() {
@@ -85,15 +100,14 @@ function notify(text) {
 
 function photo(r) {
   if (r.photo) return `<img class="photo" src="${escapeHtml(r.photo)}" alt="">`;
-  if (r.tile != null)
-    return `<span class="photo atlas" style="--x:${(r.tile % 3) * 50}%;--y:${Math.floor(r.tile / 3) * 50}%"></span>`;
+  if (r.tile != null) return sprite(r.tile);
   return `<span class="photo fallback">${icon(categories[r.category])}</span>`;
 }
 function heart(r) {
-  return `<button class="round heart" data-action="heart" data-id="${r.id}" aria-label="Favorit – ${escapeHtml(r.title)}" aria-pressed="${r.favorite}">${icon("heart")}</button>`;
+  return `<button class="round heart" data-action="heart" data-id="${r.id}" aria-label="Favorit – ${escapeHtml(r.title)}" aria-pressed="${!!r.favorite}">${icon("heart")}</button>`;
 }
 function meta(r) {
-  return `<span class="meta"><span>${icon("clock")}${duration(r.minutes)}</span><span>${icon("chef-hat")}${r.level}</span><span class="tag ${categories[r.category]}">${r.category}</span></span>`;
+  return `<span class="meta"><span>${icon("clock")}${r.timeLabel || duration(r.minutes)}</span><span>${icon("chef-hat")}${r.level}</span><span class="tag ${categories[r.category]}">${r.category}</span></span>`;
 }
 function card(r) {
   return `<article><button class="card" data-action="detail" data-id="${r.id}">
@@ -105,10 +119,21 @@ function empty(symbol, title, hint, action, label) {
 }
 function render() {
   const titles = {
+    kitchen: "Meine Küche",
     recipes: "Meine Rezepte",
     favorites: "Favoriten",
     shopping: "Einkaufsliste",
   };
+  renderTimers();
+  document.body.classList.toggle("inKitchen", page === "kitchen");
+  $("#kitchen").hidden = page !== "kitchen";
+  $(".top").hidden = page === "kitchen";
+  if (page === "kitchen") {
+    document.title = "Meine Küche";
+    $("#shopping").hidden = $("#collection").hidden = true;
+    renderKitchen();
+    return;
+  }
   $("#heading").textContent = titles[page];
   document.title = titles[page] + " · Kochbuch";
   for (const button of document.querySelectorAll("nav button")) {
@@ -132,6 +157,10 @@ function render() {
     Boolean(options.level || options.maxMinutes),
   );
   $("#categories").innerHTML = Object.entries(categories)
+    .filter(
+      ([name]) =>
+        name === "Alle" || data.recipes.some((r) => r.category === name),
+    )
     .map(
       ([name, symbol]) =>
         `<button data-cat="${name}" aria-pressed="${options.category === name}">${icon(symbol)}${name}</button>`,
@@ -261,19 +290,18 @@ function scaled() {
   );
 }
 function updatePortions() {
-  $("#count").textContent = count + (count === 1 ? " Portion" : " Portionen");
+  $("#count").textContent = portions(selected, count);
+  $("#portionNote").hidden = count === selected.portions;
   $("#minus").disabled = count <= 1;
   $("#plus").disabled = count >= 999;
-  $("#ingredients").innerHTML = scaled()
-    .map((line) => `<li>${escapeHtml(line)}</li>`)
-    .join("");
+  $("#ingredients").innerHTML = ingredientList(selected, count);
 }
 function detail(r) {
   selected = r;
-  count = r.portions;
+  count = data.sessions[r.id]?.servings || r.portions;
   openModal(
     "detail",
-    `${photo(r)}${heart(r)}
+    `<div class="detailHero">${photo(r)}</div>${heart(r)}
     <div class="body">
       <h2 id="modalTitle">${escapeHtml(r.title)}</h2>${meta(r)}
       <div class="section"><h3>Zutaten</h3><div class="stepper">
@@ -281,9 +309,11 @@ function detail(r) {
         <span id="count" aria-live="polite"></span>
         <button id="plus" data-action="plus" aria-label="Mehr Portionen">${icon("plus")}</button>
       </div></div>
-      <ul id="ingredients"></ul>
-      <button class="primary" data-action="toList">${icon("shopping-basket")}Auf die Einkaufsliste</button>
-      <h3>Zubereitung</h3><ol>${r.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol>
+      <div class="detail-buttons"><button class="primary" data-action="startRecipe">${data.sessions[r.id]?.started ? "Weiterkochen" : "Kochen starten"} ${icon("arrow")}</button></div>
+      <ul class="ingredient-list" id="ingredients"></ul>
+      <button class="outline buy" data-action="toList">${icon("shopping-basket")}Auf die Einkaufsliste</button>
+      ${r.notes ? `<p class="notes">${escapeHtml(r.notes)}</p>` : ""}
+      <h3>Zubereitung</h3><p class="scaled" id="portionNote" hidden>Die Zutatenliste ist angepasst. Die Anleitung enthält die ursprünglichen Mengen für ${portions(r)}.</p><ol>${r.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol>
       <div class="actions"><button class="danger" data-action="delete">${icon("trash-2")}Löschen</button><button class="outline" data-action="edit">${icon("pencil")}Bearbeiten</button></div>
     </div>`,
   );
@@ -315,15 +345,16 @@ function editor(existing) {
     "editor",
     `<h2 id="modalTitle">${existing ? "Rezept bearbeiten" : "Neues Rezept"}</h2>
     <form>
-      <label>Rezeptname<input name="title" value="${escapeHtml(r.title)}" required maxlength="100" placeholder="z. B. Zitronenpasta"></label>
+      <label>Rezeptname<input name="title" value="${escapeHtml(r.title)}" required maxlength="100" placeholder="Name deines Gerichts"></label>
       <div class="pair">
         <label>Kategorie<select name="category">${choices(Object.keys(categories).slice(1), r.category)}</select></label>
         <label>Schwierigkeit<select name="level">${choices(levels, r.level)}</select></label>
         <label>Gesamtzeit (Min.)<input type="number" name="minutes" min="1" max="99999" required value="${r.minutes}"></label>
         <label>Portionen<input type="number" name="portions" min="1" max="999" required value="${r.portions}"></label>
       </div>
-      <label>Zutaten <small>Eine pro Zeile, Menge zuerst</small><textarea name="ingredients" rows="4" required placeholder="200 g Spaghetti&#10;1 Zitrone">${escapeHtml(r.ingredients.join("\n"))}</textarea></label>
+      <label>Zutaten <small>Eine pro Zeile, Menge zuerst</small><textarea name="ingredients" rows="4" required placeholder="Menge und Zutat">${escapeHtml(r.ingredients.join("\n"))}</textarea></label>
       <label>Zubereitung <small>Ein Schritt pro Zeile</small><textarea name="steps" rows="4" required placeholder="Spaghetti in Salzwasser kochen …">${escapeHtml(r.steps.join("\n"))}</textarea></label>
+      ${r.stations ? "<small>Wenn du die Zubereitung änderst, werden die Kochphasen aus den neuen Zeilen gebildet. Individuelle Ablaufhinweise und der Kochfortschritt werden dabei zurückgesetzt.</small>" : ""}
       <label>${r.photo || r.tile != null ? "Foto ersetzen" : "Foto hinzufügen"} <small>Optional</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
       <p class="danger" role="alert" id="formError" hidden></p>
       <div class="actions"><button type="button" class="outline" data-action="close">Abbrechen</button><button type="submit" class="primary">Rezept speichern</button></div>
@@ -367,6 +398,18 @@ function editor(existing) {
       }
     }
     if (!modal.open || !form.isConnected) return;
+    if (existing) {
+      if (recipe.title !== r.title) recipe.short = null;
+      if (recipe.minutes !== r.minutes) recipe.timeLabel = null;
+      if (recipe.ingredients.join("\n") !== r.ingredients.join("\n"))
+        recipe.groups = {};
+      if (recipe.steps.join("\n") !== r.steps.join("\n")) {
+        recipe.stations = null;
+        delete data.sessions[r.id];
+        data.timers = data.timers.filter((t) => t.recipe !== r.id);
+        if (data.current === r.id) data.cooking = false;
+      }
+    }
     if (existing) Object.assign(existing, recipe);
     else data.recipes.unshift(recipe);
     await save();
@@ -440,7 +483,7 @@ async function handleClick(e) {
       const r = data.recipes.find((r) => r.id === id);
       r.favorite = !r.favorite;
       await save();
-      renderGrid();
+      if (page !== "kitchen") renderGrid();
       if (modal.open) button.setAttribute("aria-pressed", r.favorite);
       else
         document
@@ -481,6 +524,16 @@ async function handleClick(e) {
         "Löschen",
         async () => {
           data.recipes = data.recipes.filter((r) => r.id !== selected.id);
+          delete data.sessions[selected.id];
+          data.timers = data.timers.filter((t) => t.recipe !== selected.id);
+          if (
+            selected.id === data.current ||
+            !data.recipes.some((r) => r.id === data.current)
+          ) {
+            data.current = data.recipes[0]?.id;
+            data.cooking = false;
+            expanded = null;
+          }
           await save();
           modal.close();
           render();
@@ -513,6 +566,8 @@ async function handleClick(e) {
         render();
       });
       break;
+    default:
+      return kitchenAction(button);
   }
 }
 start();

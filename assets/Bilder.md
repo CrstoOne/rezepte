@@ -1,10 +1,59 @@
-# Rezeptfotos
+# Tellerbilder
 
-Die Datei `rezepte.jpg` enthält die neun Beispielbilder als Raster. Sie wurde mit der integrierten Bildgenerierung erstellt und als JPEG gespeichert. Eigene Fotos bleiben im Browser.
+Die Illustrationen wurden mit der integrierten Bildgenerierung erstellt. Die App verwendet Ausschnitte aus den lokal gespeicherten JPEG-Dateien. Die Bilder dienen der Orientierung. Maßgeblich sind die Zutatenlisten der Rezepte.
 
-## Prompt
+## teller-0.jpg
 
-Create one precise, full bleed 3 by 3 photographic contact sheet / sprite atlas for a German recipe book web app. Landscape 3:2 overall. EXACTLY NINE RECTANGULAR editorial food photos in a strict equal grid of 3 columns and 3 rows. Each photo 3:2 landscape. NO whitespace, NO frames, NO gutters. The seams are straight at precisely thirds. No typography, letters, labels, watermarks or people. Gorgeous, natural, highly realistic close up food photography in a modern Mediterranean cookbook. Warm directional window sunlight, authentic shadows, natural linen and stone surfaces or worn wooden tables, handmade ceramics. The food fills every frame generously, colorful, luminous, appetizing and tactile, freshly prepared. Each picture unique styling, angle, texture, color atmosphere. Place food centre in each photo, edges of plates can be cropped.
-TOP row left to right: 1. close-up golden silky spaghetti with glossy red burst cherry tomatoes, big fresh basil leaves and shaved parmesan, ivory rustic plate, cream background. 2. Bright lush green salad with avocado fan, cucumber, pink radish slices, chickpeas, feta, herbs and baby spinach in a bowl, overhead. 3. Stack of thick golden pancakes cascading with maple syrup, fresh blueberries and raspberries, close from a low angle, soft brown background.
-MIDDLE row left to right: 4. Brilliant deep orange pumpkin soup, artistic swirl of cream, scattered pumpkin seeds in rustic bowl viewed from above. 5. Rustic Italian Margherita pizza blistered crust mozzarella tomato sauce basil on dark timber. 6. Delicious square piece of tiramisu with distinct layers of mascarpone cream and sponge, dark cocoa dusting, small silver dessert fork, side view.
-BOTTOM row left to right: 7. Sunny avocado toast topped with a sunny side egg and red pepper flakes. 8. Creamy mushroom risotto with browned wild mushrooms parmesan thyme. 9. Large golden cinnamon rolls in a baking pan with light glaze.
+One square professional overhead flat-lay product photograph to use as an image sprite atlas. Exactly NINE equal-sized round white porcelain plates arranged perfectly in a symmetrical 3 by 3 grid on a PURE WHITE seamless studio background. Square canvas. Plate centers at 1/6, 1/2, 5/6 in both directions. Each plate fills 88 percent of its cell width, 29% of the full image width. White space all around every plate. Each perfect circle is fully visible, equally large, no overlap, no cropping, nothing outside the plates. Absolutely vertical top-down orthographic view, all plates circles. The food fills every plate, vibrant and mouth-watering, beautifully realistic and detailed textures, crisp natural window light from top left, very subtle shadow, premium cooking app food photography. No cutlery, no props, no text, no lines, no borders or captions. Do not mix dishes. EXACT contents in reading order:
+1. spaghetti alla puttanesca tossed with a vivid chunky red tomato sauce, plenty of dark black olives, capers and parsley
+2. six plump golden baked cinnamon swirl rolls with white icing
+3. chicken korma in light creamy golden coconut cream sauce with one green chili
+4. a deep green kale smoothie in a round clear glass from overhead, mint leaf
+5. tri-color quinoa salad, radish, cucumber, blueberries, pomegranate and caramelized walnuts
+6. round French Tarte Tatin with beautifully arranged caramelized apple quarters
+7. mango, avocado and chili salad with diced yellow mango, chunks of avocado, cilantro and spring onion
+8. deep ruby red beet salad with torched goat cheese discs, walnuts and chives
+9. Indian chicken korma in more orangey coconut milk sauce with onions and spices
+
+## teller-1.jpg
+
+One square professional overhead flat-lay product photograph to use as an image sprite atlas. Exactly NINE equal-sized round white porcelain plates arranged perfectly in a symmetrical 3 by 3 grid on a PURE WHITE seamless studio background. Square canvas. Plate centers at 1/6, 1/2, 5/6 in both directions. Each plate fills 88 percent of its cell width, 29% of the full image width. White space all around every plate. Each perfect circle is fully visible, equally large, no overlap, no cropping, nothing outside the plates. Absolutely vertical top-down orthographic view, all plates circles. The food fills every plate, vibrant and mouth-watering, beautifully realistic and detailed textures, crisp natural window light from top left, very subtle shadow, premium cooking app food photography. No cutlery, no props, no text, no lines, no borders or captions. Do not mix dishes. EXACT contents in reading order:
+1. thin cucumber slices, red onion slivers and dill in a creamy dressing
+2. one square piece of classic tiramisu generously covered with cocoa
+3. two thin crêpes rolled around white asparagus and ham with Hollandaise
+4. summer red diced tomato salad with beautiful white burrata and basil
+5. garlic aioli dip smooth off-white with olive oil
+6. slices of grilled garlic baguette with herbs, lightly charred
+7. spaghetti in smooth vivid red tomato sauce with Parmesan
+8. warm sliced octopus salad with golden saffron potatoes, roast cherry tomatoes, celery
+9. Obazda Bavarian orange cheese spread with thin red onion rings and chives
+
+## teller-2.jpg
+
+One square professional overhead flat-lay product photograph to use as an image sprite atlas. Exactly NINE equal-sized round white porcelain plates arranged perfectly in a symmetrical 3 by 3 grid on a PURE WHITE seamless studio background. Square canvas. Plate centers at 1/6, 1/2, 5/6 in both directions. Each plate fills 88 percent of its cell width, 29% of the full image width. White space all around every plate. Each perfect circle is fully visible, equally large, no overlap, no cropping, nothing outside the plates. Absolutely vertical top-down orthographic view, all plates circles. The food fills every plate, vibrant and mouth-watering, beautifully realistic and detailed textures, crisp natural window light from top left, very subtle shadow, premium cooking app food photography. No cutlery, no props, no text, no lines, no borders or captions. Do not mix dishes. EXACT contents in reading order:
+1. creamy hummus swirled in a bowl with olive oil
+2. spaghetti carbonara, yellow silky egg sauce with crispy guanciale cubes, black pepper, parmesan, tiny basil
+3. a bowl of glossy white short grain sushi rice
+4. velvety buttery potato purée, pale yellow ridges and nutmeg
+5. Kaiserschmarrn rustic torn Austrian pancakes caramelized with raisins
+6. creamy Italian risotto with Parmesan
+7. risotto with green asparagus spears and thin folded pink serrano ham
+8. spaghetti Bolognese with rich red minced meat ragù
+9. square ricotta spinach ravioli in brown butter, whole sage leaves, parmesan shavings and balsamic drops
+
+## teller-3.jpg
+
+One square professional overhead flat-lay product photograph to use as an image sprite atlas. Exactly NINE equal-sized round white porcelain plates arranged perfectly in a symmetrical 3 by 3 grid on a PURE WHITE seamless studio background. Square canvas. Plate centers at 1/6, 1/2, 5/6 in both directions. Each plate fills 88 percent of its cell width, 29% of the full image width. White space all around every plate. Each perfect circle is fully visible, equally large, no overlap, no cropping, nothing outside the plates. Absolutely vertical top-down orthographic view, all plates circles. The food fills every plate, vibrant and mouth-watering, beautifully realistic and detailed textures, crisp natural window light from top left, very subtle shadow, premium cooking app food photography. No cutlery, no props, no text, no lines, no borders or captions. Do not mix dishes. EXACT contents in reading order:
+1. creamy salad dressing with finely chopped dill and chives
+2. spaghetti with bacon cubes in a cream sauce
+3. Zwiebelrostbraten, a German steak with dark gravy crisp fried onions on top and golden French fries
+4. German Donauwelle cake square with dark wavy chocolate icing and cherry cream layers
+5. generous triangular slice of baked German plain cheesecake with golden crust
+6. ring shaped chocolate bundt cake with shiny dark chocolate glaze and delicate white chocolate lines
+7. a small white bowl with three peeled garlic cloves, green capers and black olives
+8. a white bowl of peeled red canned plum tomatoes and juice
+9. a white bowl with fresh flat leaf parsley leaves
+
+## zutaten.jpg
+
+One square professional photorealistic overhead flat-lay product photograph to use as an icon atlas. Exactly SIXTEEN equally large round white bowls on pure white background in a perfect symmetrical grid of 4 columns by 4 rows, all seen vertically from the top, no angles. Each bowl occupies most of one square tile, 23 percent of overall image width. White space between bowls. Very clean, natural daylight, fully visible circular rims, soft shadows, vibrant ingredient colors, nothing outside the bowls. No type, no text, no borders. Exact contents in reading order. TOP row: one stainless steel saucepan without handles filled with bubbling boiling clear water, raw onion diced with chopped garlic, bundle of uncooked yellow spaghetti, finely grated Parmesan cheese in bowl. SECOND row: cubed pale yellow butter, two cracked eggs in a white bowl showing yellow yolks, white flour, dark chocolate chunks. THIRD row: small dish golden olive oil, green cucumber slices, bright ground curry spices, heavy whipped cream. FOURTH row: cooked white rice, lemon wedges, peeled chopped potatoes, sliced raw vibrant green asparagus.

@@ -2,12 +2,36 @@ const { test, expect } = require("@playwright/test");
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("article")).toHaveCount(9);
+  await expect(page.locator(".hero-name")).toBeVisible();
+});
+test("Auswahl speichern und die Ofentemperatur während des Backens sehen", async ({
+  page,
+}) => {
+  await button(page, "Zufallsauswahl filtern").click();
+  await button(page, "Alle meine Rezepte").click();
+  await expect(button(page, "Zufallsauswahl filtern")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await page.reload();
+  await expect(button(page, "Zufallsauswahl filtern")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await page.locator(".library").click();
+  await page.locator(".card").filter({ hasText: "Donauwellen" }).click();
+  await button(page.locator("#modal"), "Kochen starten").click();
+  await page.getByRole("checkbox", { name: /Ofen vorheizen/ }).click();
+  await expect(page.locator(".heat")).toContainText("175 °C");
+  await button(page.locator("#guide"), "Backen").click();
+  await expect(page.locator(".hint")).toContainText("Pudding");
+  await button(page, "Ofen ist heiß").click();
+  await expect(page.locator(".heat")).toHaveCount(0);
 });
 test("Kategorien, Suche, Filter und Sortierung", async ({ page }, info) => {
   await page.evaluate(async () => {
     const image = new Image();
-    image.src = "assets/rezepte.jpg";
+    image.src = "assets/teller-0.jpg";
     await image.decode();
     await document.fonts.ready;
   });
@@ -15,36 +39,43 @@ test("Kategorien, Suche, Filter und Sortierung", async ({ page }, info) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     page.viewportSize().width,
   );
+  await page.locator(".library").click();
+  await expect(page.locator("article")).toHaveCount(33);
+  await page.screenshot({ path: info.outputPath("sammlung.png") });
   await button(page, "Salate").click();
-  await expect(page.locator("article")).toHaveCount(1);
+  await expect(page.locator("article")).toHaveCount(6);
   await button(page, "Alle").click();
-  await page.getByRole("searchbox").fill("avocado feta");
+  await page.getByRole("searchbox").fill("mango avocado");
   await expect(page.locator("article")).toHaveCount(1);
   await page.getByRole("searchbox").fill("");
   await button(page, "Filter").click();
   await page.getByLabel("Gesamtzeit").selectOption("15");
   await button(page, "Anwenden").click();
-  await expect(page.locator("article")).toHaveCount(2);
+  await expect(page.locator("article")).toHaveCount(5);
   await page.getByLabel("Sortieren").selectOption("time");
-  await expect(page.locator("article").first()).toContainText("Avocadobrot");
+  await expect(page.locator("article").first()).toContainText(
+    "Basic-Salatdressing",
+  );
 });
 test("Portionen ändern, einkaufen und abhaken", async ({ page }, info) => {
-  await page.locator(".card").first().click();
+  await button(page, "Rezept ansehen").click();
   await button(page, "Mehr Portionen").click();
-  await expect(page.getByText("300 g Spaghetti")).toBeVisible();
+  await expect(
+    page.getByText("500 g Spaghetti", { exact: true }),
+  ).toBeVisible();
   await page.screenshot({ path: info.outputPath("details.png") });
   await button(page, "Auf die Einkaufsliste").click();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
   await page.reload();
-  await expect(page.locator("article")).toHaveCount(9);
+  await expect(page.locator(".hero-name")).toBeVisible();
   await page.getByRole("button", { name: /^Einkaufsliste/ }).click();
   await page
-    .getByRole("checkbox", { name: "300 g Spaghetti", exact: true })
+    .getByRole("checkbox", { name: "500 g Spaghetti", exact: true })
     .check();
   await expect(button(page, "Erledigte löschen")).toBeEnabled();
   await button(page, "Erledigte löschen").click();
   await button(page, "Löschen").click();
-  await expect(page.locator(".item")).toHaveCount(6);
+  await expect(page.locator(".item")).toHaveCount(10);
   await page.getByLabel("Artikel", { exact: true }).fill("Essig");
   await button(page, "Hinzufügen").click();
   await expect(page.getByLabel("Essig", { exact: true })).toBeVisible();
@@ -59,12 +90,13 @@ test("Rezept mit Foto anlegen, favorisieren, bearbeiten und löschen", async ({
   await dialog
     .getByLabel(/Zubereitung/)
     .fill("Äpfel schneiden.\nMit Zimt bestreuen.");
-  await dialog.locator("input[type=file]").setInputFiles("assets/rezepte.jpg");
+  await dialog.locator("input[type=file]").setInputFiles("assets/teller-0.jpg");
   await button(page, "Rezept speichern").click();
   await button(dialog, "Favorit – Test <Kuchen>").click();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
   await page.reload();
-  await expect(page.locator("article")).toHaveCount(10);
+  await page.locator(".library").click();
+  await expect(page.locator("article")).toHaveCount(34);
   await button(page, "Favoriten").click();
   await page.locator(".card").filter({ hasText: "Test <Kuchen>" }).click();
   await expect(dialog.locator("img")).toBeVisible();
@@ -78,5 +110,49 @@ test("Rezept mit Foto anlegen, favorisieren, bearbeiten und löschen", async ({
   await button(page.locator("#confirm"), "Löschen").click();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
   await page.reload();
-  await expect(page.locator("article")).toHaveCount(9);
+  await expect(page.locator(".hero-name")).toBeVisible();
+});
+test("Kochen, fortsetzen und mehrere Timer steuern", async ({ page }, info) => {
+  await button(page, "Kochen starten").click();
+  await expect(page.locator(".instruction")).toContainText("Wasser");
+  await page.screenshot({ path: info.outputPath("kochen.png") });
+  await page.getByRole("checkbox", { name: /Nudelwasser/ }).click();
+  await expect(page.locator(".counter")).toHaveText("1 von 8");
+  await page.reload();
+  await expect(page.locator(".counter")).toHaveText("1 von 8");
+  await button(page, "Kochen").click();
+  await page.locator(".task-line button").first().click();
+  await button(page, "03:00 starten").click();
+  await expect(page.locator(".timerRow")).toHaveCount(1);
+  await page.getByRole("button", { name: /Sauce köcheln/ }).click();
+  await button(page, "15:00 starten").click();
+  await expect(page.locator(".timerRow")).toHaveCount(2);
+  await button(page, "Pausieren").first().click();
+  await expect(button(page, "Fortsetzen")).toBeVisible();
+  await page.reload();
+  await expect(button(page, "Fortsetzen")).toBeVisible();
+  await button(page, "Fortsetzen").click();
+  await expect(button(page, "Pausieren")).toHaveCount(2);
+  await button(page, "Timer entfernen").first().click();
+  await expect(page.locator(".timerRow")).toHaveCount(1);
+  await button(page, "Fortschritt zurücksetzen").click();
+  await button(page, "Zurücksetzen").click();
+  await expect(page.locator(".hero-name")).toBeVisible();
+  await expect(page.locator(".timerRow")).toHaveCount(0);
+  await button(page, "Anderes Rezept auslosen").click();
+  await expect(page.locator(".hero-name")).not.toHaveText(
+    "Spaghetti alla Puttanesca",
+  );
+});
+test("Alle Stationen abschließen", async ({ page }) => {
+  await button(page, "Kochen starten").click();
+  for (const amount of [3, 3, 2]) {
+    for (let i = 0; i < amount; i++) {
+      await page.getByRole("checkbox").nth(i).click();
+      await expect(page.getByRole("checkbox").nth(i)).toBeChecked();
+    }
+    await page.locator(".advance").click();
+  }
+  await expect(page.getByText(/Guten Appetit/)).toBeVisible();
+  await expect(button(page, "Kochen starten")).toBeVisible();
 });
