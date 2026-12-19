@@ -20,7 +20,7 @@ for (const node of document.querySelectorAll("[data-icon]"))
 
 let db;
 let data = migrate(null, collection);
-const APP_NAME = "Nachschlag";
+const APP_NAME = "Signature Dish";
 let page = "start";
 const defaults = {
   category: "Alle",
@@ -253,7 +253,7 @@ function renderStart() {
       <div class="start-text">
         <p class="greet">${greeting()}</p>
         <h1>${APP_NAME}</h1>
-        <p class="claim">Rezepte zum Nachschlagen.<br>Und für den Nachschlag.</p>
+        <p class="claim">Die Gerichte, die nach dir schmecken.<br>Gesammelt, gekocht, geliebt.</p>
         ${
           r
             ? `<div class="today">

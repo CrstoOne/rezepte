@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#start h1")).toHaveText("Nachschlag");
+  await expect(page.locator("#start h1")).toHaveText("Signature Dish");
   await button(page, "Los, wir kochen").click();
   await expect(page.locator(".hero-name")).toBeVisible();
 });
