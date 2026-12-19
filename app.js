@@ -267,7 +267,8 @@ function renderStart() {
   const ornament = `<svg class="ornament" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44M74 7h44" /><path d="M52 7c3-5 5-5 8 0 3 5 5 5 8 0-3-5-5-5-8 0-3 5-5 5-8 0z" /><circle cx="48" cy="7" r="1.4" /><circle cx="72" cy="7" r="1.4" /></svg>`;
   const float = floaters
     .map(
-      (svg, i) => `<svg class="floater f${i}" viewBox="0 0 64 64">${svg}</svg>`,
+      (svg, i) =>
+        `<span class="floater f${i}"><svg viewBox="0 0 64 64">${svg}</svg></span>`,
     )
     .join("");
   $("#start").innerHTML = `
@@ -312,8 +313,86 @@ function renderStart() {
             )
             .join("")}</div></section>`
         : ""
+    }
+    ${
+      r
+        ? `<section class="finale" aria-label="Bon appétit">
+      <div class="place" aria-hidden="true">
+        <svg class="cutlery" viewBox="0 0 300 160"><path d="M20 20v120M12 20v34c0 8 16 8 16 0V20M268 20c12 10 14 40 0 56v64"/></svg>
+        <span class="place-plate"><span class="place-dish">${sprite(r.tile ?? 0)}</span></span>
+      </div>
+      <p class="overline">Bon appétit</p>
+      <button class="finale-name" data-page="kitchen">${escapeHtml(r.short || r.title)}</button>
+    </section>`
+        : ""
     }`;
+  measureFlight();
 }
+// Beim Scrollen fliegt das Gericht nach unten auf den gedeckten Teller,
+// die gezeichneten Zutaten landen rundherum.
+let flight = null;
+const motionOk = matchMedia("(prefers-reduced-motion: no-preference)");
+function measureFlight() {
+  flight = null;
+  const start = $("#start");
+  const dish = start.querySelector(".plate.p0 .dish");
+  const place = start.querySelector(".place-plate");
+  if (page !== "start" || !dish || !place || !motionOk.matches) {
+    start.classList.add("still");
+    return;
+  }
+  start.classList.remove("still");
+  const items = [dish, ...start.querySelectorAll(".floater")];
+  for (const el of items) el.style.transform = "";
+  const box = (el) => {
+    const b = el.getBoundingClientRect();
+    return {
+      x: b.left + b.width / 2 + scrollX,
+      y: b.top + b.height / 2 + scrollY,
+      w: b.width,
+    };
+  };
+  const target = box(place);
+  const from = box(dish);
+  const floaters = [...start.querySelectorAll(".floater")]
+    .filter((el) => el.offsetParent)
+    .map((el, i, all) => {
+      const a = (i / all.length) * Math.PI * 2 - Math.PI / 2;
+      const ring = target.w * 0.68;
+      return {
+        el,
+        from: box(el),
+        to: {
+          x: target.x + Math.cos(a) * ring,
+          y: target.y + Math.sin(a) * ring * 0.62,
+        },
+      };
+    });
+  flight = { dish, from, target, floaters };
+  fly();
+}
+function fly() {
+  if (!flight) return;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const raw = max < 40 ? 1 : Math.min(1, Math.max(0, scrollY / max));
+  const e = raw < 0.5 ? 4 * raw ** 3 : 1 - (-2 * raw + 2) ** 3 / 2;
+  const { dish, from, target } = flight;
+  const scale = 1 + ((target.w * 0.84) / from.w - 1) * e;
+  const sway = Math.sin(Math.PI * e) * -0.18 * innerWidth;
+  dish.style.transform = `translate(${(target.x - from.x) * e + sway}px, ${(target.y - from.y) * e}px) rotate(${e * 200}deg) scale(${scale})`;
+  for (const f of flight.floaters) {
+    const t = Math.min(1, Math.max(0, (raw - 0.1) / 0.85));
+    const k = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    f.el.style.transform = `translate(${(f.to.x - f.from.x) * k}px, ${(f.to.y - f.from.y) * k}px) scale(${1 - 0.3 * k})`;
+  }
+  $("#start").classList.toggle("landed", raw > 0.97);
+}
+addEventListener("scroll", () => requestAnimationFrame(fly), { passive: true });
+addEventListener("resize", () => page === "start" && measureFlight());
+motionOk.addEventListener?.(
+  "change",
+  () => page === "start" && measureFlight(),
+);
 function navigate(target) {
   page = target;
   Object.assign(options, defaults);

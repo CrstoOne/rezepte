@@ -2298,6 +2298,11 @@ dialog,
   position: absolute;
   width: 64px;
   height: 64px;
+  will-change: transform;
+}
+.floater svg {
+  width: 100%;
+  height: 100%;
   fill: none;
   stroke: var(--gilt);
   stroke-width: 1.6;
@@ -2305,10 +2310,12 @@ dialog,
   stroke-linejoin: round;
   opacity: 0.55;
   animation: drift 18s ease-in-out infinite;
+  animation-duration: inherit;
+  animation-delay: inherit;
 }
-.floater:nth-child(3n) {
+.floater:nth-child(3n) svg {
   stroke: var(--wine);
-  opacity: 0.32;
+  opacity: 0.4;
 }
 .f0 {
   left: 4%;
@@ -2415,7 +2422,81 @@ dialog,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .floater {
+  .floater svg {
     animation: none;
   }
+}
+
+/* Das Gericht landet beim Scrollen auf dem gedeckten Teller */
+.start-hero {
+  z-index: 3 !important;
+}
+.plate.p0 .dish {
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+.finale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 8px;
+  text-align: center;
+}
+.place {
+  position: relative;
+  width: min(300px, 76%);
+  aspect-ratio: 300 / 160;
+  display: grid;
+  place-items: center;
+}
+.cutlery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--gilt);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.place-plate {
+  position: relative;
+  width: 53%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fffdf7 0 58%,
+    #f4ecdc 59% 64%,
+    #fffdf7 65%
+  );
+  border: 1px solid var(--gilt);
+  box-shadow:
+    0 0 0 6px #fffaf0,
+    0 0 0 7px #b3946866,
+    0 10px 20px #4a2e1a26;
+}
+.place-dish {
+  position: absolute;
+  inset: 8%;
+  opacity: 0;
+}
+.place-dish .dish {
+  width: 100%;
+}
+.still .place-dish {
+  opacity: 1;
+}
+.finale .overline {
+  margin-top: 16px;
+  transition: color 0.4s;
+}
+.finale-name {
+  font: 600 26px var(--serif);
+  color: var(--sepia);
+}
+.finale-name:hover,
+.landed .finale .overline {
+  color: var(--wine);
 }
