@@ -1773,11 +1773,6 @@ body:has(#timers:not([hidden])) #toast {
   font-display: swap;
 }
 @font-face {
-  font-family: Parisienne;
-  src: url(assets/parisienne.woff2) format("woff2");
-  font-display: swap;
-}
-@font-face {
   font-family: Fell;
   src: url(assets/im-fell-sc.woff2) format("woff2");
   font-display: swap;
@@ -1789,7 +1784,6 @@ body:has(#timers:not([hidden])) #toast {
   --faded: #7a634c;
   --gilt: #b39468;
   --serif: Cormorant, Garamond, "Times New Roman", serif;
-  --script: Parisienne, var(--serif);
   --caps: Fell, Cormorant, Garamond, serif;
   color: var(--sepia);
   background:
@@ -1854,10 +1848,10 @@ body:has(#timers:not([hidden])) #toast {
   color: var(--faded);
 }
 .start-text h1 {
-  font: 400 clamp(64px, 8.4vw, 116px) / 1 var(--script);
+  font: 600 clamp(58px, 8.2vw, 112px) / 0.9 var(--serif);
+  letter-spacing: -0.01em;
   color: var(--wine);
-  margin: 6px 0 4px;
-  padding: 0 0.12em;
+  margin: 10px 0 12px;
 }
 .ornament {
   width: 150px;
@@ -2132,8 +2126,8 @@ body:has(#timers:not([hidden])) #toast {
     margin-top: 8px;
   }
   .start-text h1 {
-    font-size: clamp(58px, 17vw, 84px);
-    margin: 4px 0 4px;
+    font-size: clamp(54px, 16vw, 80px);
+    margin: 6px 0 10px;
   }
   .claim {
     margin: 10px 0 20px;
