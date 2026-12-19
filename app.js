@@ -20,7 +20,8 @@ for (const node of document.querySelectorAll("[data-icon]"))
 
 let db;
 let data = migrate(null, collection);
-let page = "kitchen";
+const APP_NAME = "Signature Dish";
+let page = "start";
 const defaults = {
   category: "Alle",
   query: "",
@@ -68,6 +69,8 @@ async function start() {
   } catch {
     $("#storageError").hidden = false;
   }
+  // Mid-cooking reloads go straight back to the stove.
+  if (data.cooking && activeRecipe()) page = "kitchen";
   render();
   document.addEventListener("click", handleClick);
   setInterval(tickTimers, 500);
@@ -119,23 +122,31 @@ function empty(symbol, title, hint, action, label) {
 }
 function render() {
   const titles = {
-    kitchen: "Meine Küche",
+    kitchen: "Heute kochen",
     recipes: "Meine Rezepte",
     favorites: "Favoriten",
     shopping: "Einkaufsliste",
   };
   renderTimers();
   document.body.classList.toggle("inKitchen", page === "kitchen");
+  document.body.classList.toggle("onStart", page === "start");
   $("#kitchen").hidden = page !== "kitchen";
-  $(".top").hidden = page === "kitchen";
+  $("#start").hidden = page !== "start";
+  $(".top").hidden = page === "kitchen" || page === "start";
+  if (page === "start") {
+    document.title = APP_NAME + " · Mein Kochbuch";
+    $("#shopping").hidden = $("#collection").hidden = true;
+    renderStart();
+    return;
+  }
   if (page === "kitchen") {
-    document.title = "Meine Küche";
+    document.title = titles.kitchen + " · " + APP_NAME;
     $("#shopping").hidden = $("#collection").hidden = true;
     renderKitchen();
     return;
   }
   $("#heading").textContent = titles[page];
-  document.title = titles[page] + " · Kochbuch";
+  document.title = titles[page] + " · " + APP_NAME;
   for (const button of document.querySelectorAll("nav button")) {
     button.setAttribute(
       "aria-current",
@@ -201,6 +212,107 @@ function renderGrid() {
       );
   }
   $("#grid").innerHTML = html;
+}
+const floaters = [
+  // Basilikumblatt
+  '<path d="M32 58C14 46 12 22 32 6c20 16 18 40 0 52z"/><path d="M32 8v50M32 24l-8-6M32 34l-10-6M32 44l-8-5M32 24l8-6M32 34l10-6M32 44l8-5"/>',
+  // Knoblauch
+  '<path d="M32 6c2 6 2 10 6 14 10 6 16 16 14 26-2 10-12 14-20 14s-18-4-20-14c-2-10 4-20 14-26 4-4 4-8 6-14z"/><path d="M32 20c-6 8-8 22-4 38M32 20c6 8 8 22 4 38M24 26c-6 8-8 20-4 30M40 26c6 8 8 20 4 30"/>',
+  // Tomate
+  '<circle cx="32" cy="36" r="22"/><path d="M32 14l-2-8M22 16c4 0 8 2 10 4 2-2 6-4 10-4-2 4-6 6-10 6s-8-2-10-6zM18 22c-4 6-6 14-4 22"/>',
+  // Zitronenscheibe
+  '<circle cx="32" cy="32" r="24"/><circle cx="32" cy="32" r="19"/><path d="M32 13v38M13 32h38M19 19l26 26M45 19 19 45"/>',
+  // Olivenzweig
+  '<path d="M8 56C24 42 38 26 56 8"/><path d="M20 44c-8-2-12-8-12-14 8 0 12 6 12 14zM30 34c8 2 12 8 12 14-8 0-12-6-12-14zM38 24c-6-4-8-10-6-16 6 2 8 8 6 16zM46 16c6 2 10 6 10 12-6 0-10-4-10-12z"/><ellipse cx="26" cy="50" rx="4" ry="6" transform="rotate(-30 26 50)"/><ellipse cx="50" cy="30" rx="4" ry="6" transform="rotate(-30 50 30)"/>',
+  // Rosmarin
+  '<path d="M32 60V4"/><path d="M32 12l-8-6M32 12l8-6M32 22l-10-6M32 22l10-6M32 32l-10-6M32 32l10-6M32 42l-10-6M32 42l10-6M32 52l-8-6M32 52l8-6"/>',
+  // Pilz
+  '<path d="M8 32C8 16 20 8 32 8s24 8 24 24z"/><path d="M24 32c0 10-2 18-4 24h24c-2-6-4-14-4-24"/><circle cx="22" cy="22" r="3"/><circle cx="38" cy="16" r="2.5"/><circle cx="44" cy="26" r="2"/>',
+  // Möhre
+  '<path d="M18 46 46 18c4 4 4 10 0 14L24 54c-4 2-8 0-6-8z"/><path d="M46 18c0-6 2-10 6-12M46 18c6 0 10-2 12-6M46 18c4-4 10-6 14-4M28 36l4 4M34 30l4 4M24 44l3 3"/>',
+  // Weizenähre
+  '<path d="M32 60V10"/><path d="M32 16c-6-2-8-8-6-12 6 2 8 6 6 12zM32 16c6-2 8-8 6-12-6 2-8 6-6 12zM32 28c-6-2-8-8-6-12 6 2 8 6 6 12zM32 28c6-2 8-8 6-12-6 2-8 6-6 12zM32 40c-6-2-8-8-6-12 6 2 8 6 6 12zM32 40c6-2 8-8 6-12-6 2-8 6-6 12z"/>',
+  // Pfefferkörner
+  '<circle cx="22" cy="24" r="7"/><circle cx="40" cy="30" r="7"/><circle cx="28" cy="42" r="7"/><path d="M20 22l3 2M38 28l3 2M26 40l3 2"/>',
+];
+function greeting(hour = new Date().getHours()) {
+  if (hour < 5) return "Späte Lust auf was Gutes?";
+  if (hour < 11) return "Guten Morgen";
+  if (hour < 17) return "Schönen Tag";
+  return "Guten Abend";
+}
+function renderStart() {
+  const r = activeRecipe();
+  const cooking = !!(r && data.cooking && progressOf(r).started);
+  const favorites = data.recipes.filter((f) => f.favorite).length;
+  const open = data.items.filter((i) => !i.done).length;
+  const withTiles = data.recipes.filter((x) => x.tile != null);
+  const preferred = [r, ...data.recipes.filter((x) => x.favorite), ...withTiles]
+    .filter((x) => x && x.tile != null)
+    .filter((x, i, all) => all.findIndex((y) => y.id === x.id) === i);
+  const plates = (preferred.length ? preferred : [])
+    .slice(0, 5)
+    .map((x, i) => `<span class="plate p${i}">${sprite(x.tile)}</span>`)
+    .join("");
+  const cats = Object.entries(categories)
+    .filter(([name]) => name !== "Alle")
+    .map(([name, symbol]) => [
+      name,
+      symbol,
+      data.recipes.filter((x) => x.category === name).length,
+    ])
+    .filter(([, , n]) => n);
+  const count = (n, one, many) => (n === 1 ? "1 " + one : n + " " + many);
+  const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  const ornament = `<svg class="ornament" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44M74 7h44" /><path d="M52 7c3-5 5-5 8 0 3 5 5 5 8 0-3-5-5-5-8 0-3 5-5 5-8 0z" /><circle cx="48" cy="7" r="1.4" /><circle cx="72" cy="7" r="1.4" /></svg>`;
+  const float = floaters
+    .map(
+      (svg, i) => `<svg class="floater f${i}" viewBox="0 0 64 64">${svg}</svg>`,
+    )
+    .join("");
+  $("#start").innerHTML = `
+    <div class="floaters" aria-hidden="true">${float}</div>
+    <div class="start-bar">
+      <span class="start-logo">Livre de cuisine</span>
+      <div class="shortcuts">
+        <button data-page="shopping" aria-label="Einkaufsliste" title="Einkaufsliste">${icon("shopping-basket")}${open ? "<b></b>" : ""}</button>
+        <button data-action="new" aria-label="Neues Rezept" title="Neues Rezept">${icon("plus")}</button>
+      </div>
+    </div>
+    <div class="start-hero">
+      <div class="start-text">
+        <p class="overline">${greeting()}</p>
+        <h1>${APP_NAME}</h1>
+        ${ornament}
+        <p class="claim">Die Gerichte, die nach dir schmecken.<br>Gesammelt, gekocht, geliebt.</p>
+        ${
+          r
+            ? `<div class="today">
+          <button class="today-dish" data-page="kitchen">${photo(r)}<span><small>${cooking ? "Gerade am Herd" : "Plat du jour"}</small><strong>${escapeHtml(r.short || r.title)}</strong><em>${r.timeLabel || duration(r.minutes)}</em></span></button>
+          ${cooking ? "" : `<button class="today-shuffle" data-action="shuffle" aria-label="Anderen Vorschlag auslosen" title="Anderen Vorschlag auslosen" ${data.recipes.length < 2 ? "disabled" : ""}>${icon("shuffle")}</button>`}
+        </div>
+        <button class="primary start-cta" data-page="kitchen">${cooking ? "Weiterkochen" : "Los, wir kochen"}</button>`
+            : `<button class="primary start-cta" data-action="new">Erstes Rezept anlegen</button>`
+        }
+      </div>
+      <div class="plates" aria-hidden="true">${plates}</div>
+    </div>
+    <div class="start-tiles">
+      <button data-page="recipes">${icon("book-open")}<span><strong>Meine Rezepte</strong><small>${count(data.recipes.length, "Rezept", "Rezepte")}</small></span></button>
+      <button data-page="favorites">${icon("heart")}<span><strong>Favoriten</strong><small>${favorites ? count(favorites, "Lieblingsgericht", "Lieblingsgerichte") : "Noch keine"}</small></span></button>
+      <button data-page="shopping">${icon("shopping-basket")}<span><strong>Einkaufsliste</strong><small>${open ? open + " offen" : "Alles erledigt"}</small></span></button>
+      <button data-action="new">${icon("pencil")}<span><strong>Neues Rezept</strong><small>Eigenes festhalten</small></span></button>
+    </div>
+    ${
+      cats.length
+        ? `<section class="start-cats" aria-labelledby="catTitle"><h2 id="catTitle">Inhalt</h2>${ornament}<div>${cats
+            .map(
+              ([name, , n], i) =>
+                `<button data-action="browse" data-index="${name}"><i>${roman[i] || i + 1}.</i>${name}<span class="dots"></span><span>${n}</span></button>`,
+            )
+            .join("")}</div></section>`
+        : ""
+    }`;
 }
 function navigate(target) {
   page = target;
@@ -505,6 +617,11 @@ async function handleClick(e) {
       break;
     case "recipes":
       navigate("recipes");
+      break;
+    case "browse":
+      navigate("recipes");
+      options.category = index;
+      render();
       break;
     case "new":
       editor();

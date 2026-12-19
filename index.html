@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#e0f6fa" />
-    <title>Meine Küche</title>
+    <meta name="theme-color" content="#f3ead7" />
+    <title>Signature Dish · Mein Kochbuch</title>
     <link rel="icon" href="assets/logo.svg" />
     <link rel="preload" as="image" href="assets/teller-0.jpg" />
     <link rel="stylesheet" href="app.css" />
@@ -17,11 +17,14 @@
   <body>
     <header>
       <div class="wrap bar">
-        <button class="brand" data-page="kitchen">
-          <img src="assets/logo.svg" alt="" width="42" height="42" />Meine Küche
+        <button class="brand" data-page="start">
+          <img src="assets/logo.svg" alt="" width="42" height="42" />Signature
+          Dish
         </button>
         <nav aria-label="Hauptmenü">
-          <button data-page="kitchen"><i data-icon="chef-hat"></i>Küche</button>
+          <button data-page="kitchen">
+            <i data-icon="chef-hat"></i>Kochen
+          </button>
           <button data-page="recipes">
             <i data-icon="book-open"></i>Rezepte
           </button>
@@ -45,7 +48,8 @@
         Der Browser kann die Daten gerade nicht speichern. Änderungen gehen beim
         Neuladen verloren.
       </p>
-      <section id="kitchen" aria-label="Meine Küche" hidden>
+      <section id="start" aria-label="Startseite" hidden></section>
+      <section id="kitchen" aria-label="Heute kochen" hidden>
         <div id="home"></div>
         <div id="guide"></div>
       </section>

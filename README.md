@@ -1,13 +1,17 @@
-# Meine Küche
+# Signature Dish
 
-Eine persönliche Rezept-App im hellblauen Design „Küchenstationen“. Die Sammlung enthält die 33 Rezepte aus dem ChatGPT-Projekt „Rezepte“ vom 19. Dezember 2026. Die beiden Varianten von Chicken Korma sind eigene Einträge. Alle 347 Zubereitungsschritte sind in den Kochphasen enthalten. Sieben zusätzliche Aufgaben machen das Vorheizen oder Aufsetzen von Wasser ausdrücklich sichtbar.
+Die Gerichte, die nach dir schmecken. Gesammelt, gekocht, geliebt.
+
+Eine persönliche Rezept-App im Stil eines alten französischen Kochbuchs. Die Sammlung enthält die 33 Rezepte aus dem ChatGPT-Projekt „Rezepte“ vom 19. Dezember 2026. Die beiden Varianten von Chicken Korma sind eigene Einträge. Alle 347 Zubereitungsschritte sind in den Kochphasen enthalten. Sieben zusätzliche Aufgaben machen das Vorheizen oder Aufsetzen von Wasser ausdrücklich sichtbar.
 
 ## Lokal starten
 
-Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Meine Küche öffnen](http://127.0.0.1:4173/). Die App benötigt keine Paketinstallation. Der Server lauscht nur auf diesem Rechner. Die Oberfläche passt sich an schmale und breite Fenster an.
+Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Signature Dish öffnen](http://127.0.0.1:4173/). Die App benötigt keine Paketinstallation. Der Server lauscht nur auf diesem Rechner. Die Oberfläche passt sich an schmale und breite Fenster an.
 
 ## Kochen
 
+- Die **Startseite** im Stil eines alten französischen Kochbuchs begrüßt dich mit dem Plat du jour, führt zu Rezepten, Favoriten, Einkaufsliste und neuem Rezept und führt über das Inhaltsverzeichnis direkt zu den Kategorien. Im Hintergrund schweben gezeichnete Zutaten (bei „Bewegung reduzieren“ stehen sie still). Läuft gerade ein Kochvorgang, öffnet die App beim Neuladen direkt die Küche.
+- **Heute kochen** zeigt den Vorschlag groß mit Kochphasen. Der Pfeil oben links führt zurück zur Startseite.
 - **Anderes Rezept auslosen** wählt ohne direkte Wiederholung aus Pasta, Hauptgerichten, Suppen und Salaten. Über das Filtersymbol lässt sich die Auswahl auf alle Rezepte erweitern.
 - Unter **Meine Rezepte** kannst du nach Namen und Zutaten suchen, nach Kategorie, Dauer und Schwierigkeit filtern und Favoriten markieren.
 - Tippe auf das Gericht, um die Zutaten, den ursprünglichen Ablauf und die Hinweise zu lesen. Die Portionswahl rechnet Mengen am Zeilenanfang für die Zutaten und die Einkaufsliste um. Freitext, Mengen im Anleitungstext, Backformen und Garzeiten bleiben unverändert.
@@ -19,7 +23,7 @@ Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Meine Kü
 
 Der Startbestand steht in [recipes.js](recipes.js). Es gibt keinen automatischen Abgleich mit dem ChatGPT-Projekt. Änderungen an Rezepten, eigene Fotos, Favoriten, Kochfortschritt, Timer und Einkaufsliste bleiben in IndexedDB im verwendeten Browserprofil unter der aufgerufenen Adresse. Beim Löschen der Websitedaten gehen lokale Änderungen verloren. Es gibt keinen Geräteabgleich und keine Cloud-Sicherung.
 
-Die [Illustrationen](assets/Bilder.md) wurden zu den Gerichten und Zutaten generiert. Für das Kochen gelten die Zutatenlisten. DM Sans und die Lucide-Symbole sind lokal eingebunden. Die Lizenztexte liegen unter `assets`.
+Die [Illustrationen](assets/Bilder.md) wurden zu den Gerichten und Zutaten generiert. Für das Kochen gelten die Zutatenlisten. DM Sans, EB Garamond, Cormorant Garamond, IM Fell English SC und die Lucide-Symbole sind lokal eingebunden. Die Lizenztexte liegen unter `assets`.
 
 ## Entwicklung
 
