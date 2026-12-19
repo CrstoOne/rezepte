@@ -4,6 +4,10 @@ Die Gerichte, die nach dir schmecken. Gesammelt, gekocht, geliebt.
 
 Eine persönliche Rezept-App im Stil eines alten französischen Kochbuchs. Die Sammlung enthält die 33 Rezepte aus dem ChatGPT-Projekt „Rezepte“ vom 19. Dezember 2026. Die beiden Varianten von Chicken Korma sind eigene Einträge. Alle 347 Zubereitungsschritte sind in den Kochphasen enthalten. Sieben zusätzliche Aufgaben machen das Vorheizen oder Aufsetzen von Wasser ausdrücklich sichtbar.
 
+## Online öffnen
+
+Nach jedem Merge in `main` veröffentlicht GitHub Actions die App automatisch auf GitHub Pages unter https://crstoone.github.io/rezepte/. Rezepte, Favoriten und Einkaufsliste bleiben auch dort nur im jeweiligen Browser gespeichert.
+
 ## Lokal starten
 
 Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Signature Dish öffnen](http://127.0.0.1:4173/). Die App benötigt keine Paketinstallation. Der Server lauscht nur auf diesem Rechner. Die Oberfläche passt sich an schmale und breite Fenster an.
