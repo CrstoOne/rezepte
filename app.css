@@ -2460,9 +2460,6 @@ dialog,
   will-change: transform;
   --k: 1;
   --swap: 0;
-  /* Hinter dem Text durchscheinend, damit er gut lesbar bleibt; auf dem
-     Teller wieder ganz deckend. */
-  opacity: calc(1 - 0.45 * var(--k));
 }
 .layer .hero-cut {
   opacity: calc(1 - var(--swap));

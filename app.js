@@ -425,6 +425,10 @@ function fly() {
     // Bild: so sieht der Flug ganz aus und die Landung passt pixelgenau.
     const t = clamp01((e - 0.35) / 0.4);
     el.style.setProperty("--swap", (t * t * (3 - 2 * t)).toFixed(3));
+    // Oben ganz deckend; sobald Text davor liegt, durchscheinend; auf dem
+    // Teller wieder deckend.
+    const veil = clamp01(raw / 0.08) * clamp01((1 - e) / 0.3);
+    el.style.opacity = (1 - 0.45 * veil).toFixed(3);
   });
   for (const f of flight.floaters) {
     const k = ease(clamp01((raw - 0.1) / 0.85));
