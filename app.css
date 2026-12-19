@@ -2428,15 +2428,31 @@ dialog,
 }
 
 /* Exploded View: der Pulpo-Salat setzt sich beim Scrollen auf dem Teller zusammen */
-.start-hero {
-  z-index: 3 !important;
-}
-.exploded {
-  pointer-events: none;
-  position: relative;
+.exploded-spot {
   aspect-ratio: 1;
   width: min(100%, 470px);
   justify-self: center;
+}
+/* Hinter Text, Kacheln und Inhaltsverzeichnis, aber über dem Teller */
+.exploded-layer {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0 !important;
+  pointer-events: none;
+}
+.exploded {
+  position: absolute;
+  aspect-ratio: 1;
+}
+#start > .finale {
+  z-index: 0;
+}
+#start .start-tiles button,
+#start .today-dish,
+#start .today-shuffle {
+  background: #fffaf0b8;
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
 }
 .layer {
   position: absolute;
@@ -2509,7 +2525,7 @@ dialog,
   color: var(--wine);
 }
 @media (max-width: 820px) {
-  .exploded {
+  .exploded-spot {
     order: -1;
     width: min(92%, 42svh, 380px);
   }
