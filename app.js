@@ -357,7 +357,6 @@ function measureFlight() {
     start.classList.add("still");
     start.classList.remove("landed");
     start.style.removeProperty("--dish");
-    start.style.removeProperty("--melt");
     return;
   }
   start.classList.remove("still");
@@ -433,8 +432,7 @@ function fly() {
     return t * t * (3 - 2 * t);
   };
   const start = $("#start");
-  start.style.setProperty("--dish", smooth(0.84, 0.99).toFixed(3));
-  start.style.setProperty("--melt", smooth(0.88, 1).toFixed(3));
+  start.style.setProperty("--dish", smooth(0.9, 1).toFixed(3));
   start.classList.toggle("landed", raw > 0.97);
 }
 addEventListener("scroll", () => requestAnimationFrame(fly), { passive: true });
