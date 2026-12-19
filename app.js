@@ -256,7 +256,7 @@ function renderStart() {
   ]
     .map(
       ([name, x, y, rot], i) =>
-        `<span class="layer" style="--x:${x}%;--y:${y}%;--r:${rot}deg;z-index:${i + 1}"><img src="assets/pulpo/${name}.webp" alt="" draggable="false"></span>`,
+        `<span class="layer" style="--x:${x}%;--y:${y}%;--r:${rot}deg;z-index:${i + 1}"><img class="hero-cut" src="assets/pulpo/hero/${name}.webp" alt="" draggable="false"><img class="plate-cut" src="assets/pulpo/${name}.webp" alt="" draggable="false"></span>`,
     )
     .join("");
   const cats = Object.entries(categories)
@@ -357,7 +357,6 @@ function measureFlight() {
     start.classList.add("still");
     start.classList.remove("landed");
     start.style.removeProperty("--dish");
-    start.style.removeProperty("--melt");
     return;
   }
   start.classList.remove("still");
@@ -422,6 +421,10 @@ function fly() {
     const sway = Math.sin(Math.PI * e) * (i % 2 ? 1 : -1) * 0.04 * innerWidth;
     el.style.transform = `translate(${dx * e + sway}px, ${follow * (1 - e) + dy * e}px) scale(${1 + ds * e})`;
     el.style.setProperty("--k", 1 - e);
+    // Unterwegs wird aus der schönen Einzelzutat das Stück aus dem fertigen
+    // Bild: so sieht der Flug ganz aus und die Landung passt pixelgenau.
+    const t = clamp01((e - 0.35) / 0.4);
+    el.style.setProperty("--swap", (t * t * (3 - 2 * t)).toFixed(3));
   });
   for (const f of flight.floaters) {
     const k = ease(clamp01((raw - 0.1) / 0.85));
@@ -433,8 +436,7 @@ function fly() {
     return t * t * (3 - 2 * t);
   };
   const start = $("#start");
-  start.style.setProperty("--dish", smooth(0.84, 0.99).toFixed(3));
-  start.style.setProperty("--melt", smooth(0.88, 1).toFixed(3));
+  start.style.setProperty("--dish", smooth(0.9, 1).toFixed(3));
   start.classList.toggle("landed", raw > 0.97);
 }
 addEventListener("scroll", () => requestAnimationFrame(fly), { passive: true });
