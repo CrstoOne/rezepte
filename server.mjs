@@ -28,7 +28,6 @@ const files = {
   "/assets/pulpo/octopus.webp": "image/webp",
   "/assets/pulpo/tomatoes.webp": "image/webp",
   "/assets/pulpo/celery.webp": "image/webp",
-  "/assets/pulpo/lime.webp": "image/webp",
   "/assets/cormorant-600.woff2": "font/woff2",
   "/assets/cormorant-500-italic.woff2": "font/woff2",
   "/assets/im-fell-sc.woff2": "font/woff2",

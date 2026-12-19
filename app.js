@@ -252,8 +252,7 @@ function renderStart() {
     ["potatoes", 0, 34, -6],
     ["octopus", 6, 6, 8],
     ["tomatoes", -4, -16, -10],
-    ["celery", 3, -34, 6],
-    ["lime", 8, -50, 18],
+    ["celery", 3, -40, 6],
   ]
     .map(
       ([name, x, y, rot], i) =>
