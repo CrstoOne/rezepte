@@ -1,0 +1,10 @@
+# Rezeptfotos
+
+Die Datei `rezepte.jpg` enthält die neun Beispielbilder als Raster. Sie wurde mit der integrierten Bildgenerierung erstellt und als JPEG gespeichert. Eigene Fotos bleiben im Browser.
+
+## Prompt
+
+Create one precise, full bleed 3 by 3 photographic contact sheet / sprite atlas for a German recipe book web app. Landscape 3:2 overall. EXACTLY NINE RECTANGULAR editorial food photos in a strict equal grid of 3 columns and 3 rows. Each photo 3:2 landscape. NO whitespace, NO frames, NO gutters. The seams are straight at precisely thirds. No typography, letters, labels, watermarks or people. Gorgeous, natural, highly realistic close up food photography in a modern Mediterranean cookbook. Warm directional window sunlight, authentic shadows, natural linen and stone surfaces or worn wooden tables, handmade ceramics. The food fills every frame generously, colorful, luminous, appetizing and tactile, freshly prepared. Each picture unique styling, angle, texture, color atmosphere. Place food centre in each photo, edges of plates can be cropped.
+TOP row left to right: 1. close-up golden silky spaghetti with glossy red burst cherry tomatoes, big fresh basil leaves and shaved parmesan, ivory rustic plate, cream background. 2. Bright lush green salad with avocado fan, cucumber, pink radish slices, chickpeas, feta, herbs and baby spinach in a bowl, overhead. 3. Stack of thick golden pancakes cascading with maple syrup, fresh blueberries and raspberries, close from a low angle, soft brown background.
+MIDDLE row left to right: 4. Brilliant deep orange pumpkin soup, artistic swirl of cream, scattered pumpkin seeds in rustic bowl viewed from above. 5. Rustic Italian Margherita pizza blistered crust mozzarella tomato sauce basil on dark timber. 6. Delicious square piece of tiramisu with distinct layers of mascarpone cream and sponge, dark cocoa dusting, small silver dessert fork, side view.
+BOTTOM row left to right: 7. Sunny avocado toast topped with a sunny side egg and red pepper flakes. 8. Creamy mushroom risotto with browned wild mushrooms parmesan thyme. 9. Large golden cinnamon rolls in a baking pan with light glaze.

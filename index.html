@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fcfaf6" />
+    <title>Kochbuch – Meine Rezepte</title>
+    <link rel="icon" href="assets/logo.svg" />
+    <link rel="preload" as="image" href="assets/rezepte.jpg" />
+    <link rel="stylesheet" href="app.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="recipes.js"></script>
+    <script defer src="model.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <button class="brand" data-page="recipes">
+          <img src="assets/logo.svg" alt="" width="42" height="42" />Kochbuch
+        </button>
+        <nav aria-label="Hauptmenü">
+          <button data-page="recipes">
+            <i data-icon="book-open"></i>Rezepte
+          </button>
+          <button data-page="favorites">
+            <i data-icon="heart"></i>Favoriten
+          </button>
+          <button data-page="shopping">
+            <i data-icon="shopping-basket"></i>Einkaufsliste<span
+              id="badge"
+              hidden
+            ></span>
+          </button>
+        </nav>
+        <button class="primary new" data-action="new">
+          <i data-icon="plus"></i>Neues Rezept
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <p id="storageError" role="alert" hidden>
+        Der Browser kann die Daten gerade nicht speichern. Änderungen gehen beim
+        Neuladen verloren.
+      </p>
+      <div class="top">
+        <h1>
+          <span id="heading">Meine Rezepte</span
+          ><svg class="rays" viewBox="0 0 34 36" aria-hidden="true">
+            <path d="M4 13 7 3M13 18 26 7M18 27l12-2" />
+          </svg>
+        </h1>
+        <div id="tools">
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              id="query"
+              aria-label="Rezepte oder Zutaten suchen"
+              type="search"
+              placeholder="Rezepte oder Zutaten suchen …"
+          /></label>
+          <button id="filters" class="outline" data-action="filters">
+            <i data-icon="sliders-horizontal"></i>Filter
+          </button>
+        </div>
+      </div>
+      <section id="collection" aria-label="Rezeptsammlung">
+        <div class="controls">
+          <div id="categories" aria-label="Kategorien"></div>
+          <label class="sort"
+            ><i data-icon="arrow-down-up"></i><span id="sortText"></span
+            ><i data-icon="chevron-down"></i>
+            <select id="sort" aria-label="Sortieren">
+              <option value="new">Neueste zuerst</option>
+              <option value="time">Kürzeste Zeit</option>
+              <option value="title">Name A–Z</option>
+            </select></label
+          >
+        </div>
+        <div id="results" class="sr" role="status"></div>
+        <div id="grid"></div>
+      </section>
+      <section id="shopping" aria-label="Einkaufsliste" hidden>
+        <form id="addItem">
+          <input
+            name="item"
+            aria-label="Artikel"
+            placeholder="Artikel hinzufügen …"
+            maxlength="160"
+            required
+          /><button class="primary"><i data-icon="plus"></i>Hinzufügen</button>
+        </form>
+        <div id="items"></div>
+      </section>
+    </main>
+    <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+    <dialog id="confirm" aria-labelledby="confirmTitle">
+      <h2 id="confirmTitle"></h2>
+      <div class="actions">
+        <button data-action="cancelConfirm" class="outline">Abbrechen</button
+        ><button id="proceed" class="primary"></button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript
+      >Bitte aktiviere JavaScript, um das Kochbuch zu verwenden.</noscript
+    >
+  </body>
+</html>

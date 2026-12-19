@@ -1,0 +1,518 @@
+const $ = (selector) => document.querySelector(selector);
+const icon = (name) =>
+  `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+const escapeHtml = (text) =>
+  String(text).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const lines = (value) =>
+  value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+for (const node of document.querySelectorAll("[data-icon]"))
+  node.outerHTML = icon(node.dataset.icon);
+
+let db;
+let data = { recipes: examples, items: [] };
+let page = "recipes";
+const defaults = {
+  category: "Alle",
+  query: "",
+  level: "",
+  maxMinutes: 0,
+  sort: "new",
+};
+const options = { ...defaults };
+const modal = $("#modal");
+let selected,
+  count,
+  dirty = false;
+let timer;
+
+async function start() {
+  try {
+    db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open("kochbuch", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("collection");
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve(req.result);
+    });
+    const saved = await new Promise((resolve, reject) => {
+      const req = db
+        .transaction("collection")
+        .objectStore("collection")
+        .get("state");
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve(req.result);
+    });
+    if (saved) data = saved;
+  } catch {
+    $("#storageError").hidden = false;
+  }
+  render();
+  document.addEventListener("click", handleClick);
+}
+
+async function save() {
+  if (!db) return;
+  document.body.setAttribute("aria-busy", "true");
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("collection", "readwrite");
+      tx.onabort = () => reject(tx.error);
+      tx.oncomplete = resolve;
+      tx.objectStore("collection").put(data, "state");
+    });
+    $("#storageError").hidden = true;
+  } catch {
+    $("#storageError").hidden = false;
+  } finally {
+    document.body.removeAttribute("aria-busy");
+  }
+}
+function notify(text) {
+  clearTimeout(timer);
+  $("#toast").textContent = text;
+  $("#toast").hidden = false;
+  timer = setTimeout(() => ($("#toast").hidden = true), 2400);
+}
+
+function photo(r) {
+  if (r.photo) return `<img class="photo" src="${escapeHtml(r.photo)}" alt="">`;
+  if (r.tile != null)
+    return `<span class="photo atlas" style="--x:${(r.tile % 3) * 50}%;--y:${Math.floor(r.tile / 3) * 50}%"></span>`;
+  return `<span class="photo fallback">${icon(categories[r.category])}</span>`;
+}
+function heart(r) {
+  return `<button class="round heart" data-action="heart" data-id="${r.id}" aria-label="Favorit – ${escapeHtml(r.title)}" aria-pressed="${r.favorite}">${icon("heart")}</button>`;
+}
+function meta(r) {
+  return `<span class="meta"><span>${icon("clock")}${duration(r.minutes)}</span><span>${icon("chef-hat")}${r.level}</span><span class="tag ${categories[r.category]}">${r.category}</span></span>`;
+}
+function card(r) {
+  return `<article><button class="card" data-action="detail" data-id="${r.id}">
+      ${photo(r)}<span class="caption"><strong>${escapeHtml(r.title)}</strong>${meta(r)}</span>
+    </button>${heart(r)}</article>`;
+}
+function empty(symbol, title, hint, action, label) {
+  return `<div class="empty">${icon(symbol)}<h2>${title}</h2><p>${hint}</p><button class="outline" data-action="${action}">${label}</button></div>`;
+}
+function render() {
+  const titles = {
+    recipes: "Meine Rezepte",
+    favorites: "Favoriten",
+    shopping: "Einkaufsliste",
+  };
+  $("#heading").textContent = titles[page];
+  document.title = titles[page] + " · Kochbuch";
+  for (const button of document.querySelectorAll("nav button")) {
+    button.setAttribute(
+      "aria-current",
+      button.dataset.page === page ? "page" : "false",
+    );
+  }
+  const pending = data.items.filter((i) => !i.done).length;
+  $("#badge").textContent = pending;
+  $("#badge").hidden = !pending;
+  const shopping = page === "shopping";
+  $("#shopping").hidden = !shopping;
+  $("#collection").hidden = $("#tools").hidden = shopping;
+  if (shopping) return renderItems();
+  $("#query").value = options.query;
+  $("#sort").value = options.sort;
+  $("#sortText").textContent = $("#sort").selectedOptions[0].textContent;
+  $("#filters").classList.toggle(
+    "active",
+    Boolean(options.level || options.maxMinutes),
+  );
+  $("#categories").innerHTML = Object.entries(categories)
+    .map(
+      ([name, symbol]) =>
+        `<button data-cat="${name}" aria-pressed="${options.category === name}">${icon(symbol)}${name}</button>`,
+    )
+    .join("");
+  renderGrid();
+}
+function renderGrid() {
+  const favorites = page === "favorites";
+  const list = selectRecipes(data.recipes, { ...options, favorites });
+  $("#results").textContent =
+    list.length === 1 ? "1 Rezept" : list.length + " Rezepte";
+  let html = list.map(card).join("");
+  if (!html) {
+    if (favorites && !data.recipes.some((r) => r.favorite))
+      html = empty(
+        "heart",
+        "Noch keine Favoriten",
+        "Tippe auf das Herz bei einem Rezept, um es hier zu speichern.",
+        "recipes",
+        "Rezepte ansehen",
+      );
+    else if (!data.recipes.length)
+      html = empty(
+        "book-open",
+        "Dein erstes Rezept",
+        "Halte deine Lieblingsgerichte hier fest.",
+        "new",
+        "Neues Rezept",
+      );
+    else
+      html = empty(
+        "search",
+        "Keine passenden Rezepte",
+        "Versuche einen anderen Suchbegriff oder ändere die Filter.",
+        "reset",
+        "Suche und Filter zurücksetzen",
+      );
+  }
+  $("#grid").innerHTML = html;
+}
+function navigate(target) {
+  page = target;
+  Object.assign(options, defaults);
+  render();
+  window.scrollTo(0, 0);
+}
+$("#query").oninput = (e) => {
+  options.query = e.target.value;
+  renderGrid();
+};
+$("#sort").onchange = (e) => {
+  options.sort = e.target.value;
+  render();
+};
+
+function openModal(kind, content) {
+  dirty = false;
+  modal.className = kind;
+  modal.innerHTML =
+    `<button class="round close" aria-label="Schließen" data-action="close">${icon("x")}</button>` +
+    content;
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+  modal
+    .querySelector("input,select,button.close")
+    ?.focus({ preventScroll: true });
+}
+function confirmAction(title, label, action) {
+  const confirm = $("#confirm");
+  $("#confirmTitle").textContent = title;
+  $("#proceed").textContent = label;
+  $("#proceed").onclick = async () => {
+    await action();
+    confirm.close();
+  };
+  confirm.showModal();
+}
+function dismiss() {
+  if (document.body.hasAttribute("aria-busy")) return;
+  if (dirty)
+    confirmAction("Änderungen verwerfen?", "Verwerfen", () => modal.close());
+  else modal.close();
+}
+modal.oncancel = (e) => {
+  e.preventDefault();
+  dismiss();
+};
+modal.onclick = (e) => {
+  if (e.target !== modal) return;
+  const box = modal.getBoundingClientRect();
+  if (
+    e.clientX < box.left ||
+    e.clientX > box.right ||
+    e.clientY < box.top ||
+    e.clientY > box.bottom
+  )
+    dismiss();
+};
+function choices(values, current) {
+  return values
+    .map((v) => `<option ${v === current ? "selected" : ""}>${v}</option>`)
+    .join("");
+}
+function filterForm() {
+  openModal(
+    "filter",
+    `<h2 id="modalTitle">Rezepte filtern</h2>
+    <form><label>Gesamtzeit<select name="time">
+      <option value="0">Beliebig</option>${[15, 30, 45, 60].map((t) => `<option value="${t}" ${options.maxMinutes === t ? "selected" : ""}>Bis ${t} Minuten</option>`).join("")}</select></label>
+    <label>Schwierigkeit<select name="level"><option value="">Alle</option>${choices(levels, options.level)}</select></label>
+    <div class="actions"><button class="outline" type="button" data-action="clearFilters">Zurücksetzen</button><button class="primary">Anwenden</button></div></form>`,
+  );
+  modal.querySelector("form").onsubmit = (e) => {
+    e.preventDefault();
+    const form = new FormData(e.target);
+    options.maxMinutes = Number(form.get("time"));
+    options.level = form.get("level");
+    modal.close();
+    render();
+  };
+}
+
+function scaled() {
+  return selected.ingredients.map((line) =>
+    scaleIngredient(line, selected.portions, count),
+  );
+}
+function updatePortions() {
+  $("#count").textContent = count + (count === 1 ? " Portion" : " Portionen");
+  $("#minus").disabled = count <= 1;
+  $("#plus").disabled = count >= 999;
+  $("#ingredients").innerHTML = scaled()
+    .map((line) => `<li>${escapeHtml(line)}</li>`)
+    .join("");
+}
+function detail(r) {
+  selected = r;
+  count = r.portions;
+  openModal(
+    "detail",
+    `${photo(r)}${heart(r)}
+    <div class="body">
+      <h2 id="modalTitle">${escapeHtml(r.title)}</h2>${meta(r)}
+      <div class="section"><h3>Zutaten</h3><div class="stepper">
+        <button id="minus" data-action="minus" aria-label="Weniger Portionen">${icon("minus")}</button>
+        <span id="count" aria-live="polite"></span>
+        <button id="plus" data-action="plus" aria-label="Mehr Portionen">${icon("plus")}</button>
+      </div></div>
+      <ul id="ingredients"></ul>
+      <button class="primary" data-action="toList">${icon("shopping-basket")}Auf die Einkaufsliste</button>
+      <h3>Zubereitung</h3><ol>${r.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol>
+      <div class="actions"><button class="danger" data-action="delete">${icon("trash-2")}Löschen</button><button class="outline" data-action="edit">${icon("pencil")}Bearbeiten</button></div>
+    </div>`,
+  );
+  updatePortions();
+}
+
+async function photoData(file) {
+  const img = await createImageBitmap(file);
+  const factor = Math.min(1, 1200 / Math.max(img.width, img.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.width * factor));
+  canvas.height = Math.max(1, Math.round(img.height * factor));
+  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+  img.close();
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+function editor(existing) {
+  const r = existing || {
+    title: "",
+    category: "Hauptgerichte",
+    level: "Einfach",
+    minutes: 30,
+    portions: 2,
+    ingredients: [],
+    steps: [],
+    favorite: false,
+  };
+  openModal(
+    "editor",
+    `<h2 id="modalTitle">${existing ? "Rezept bearbeiten" : "Neues Rezept"}</h2>
+    <form>
+      <label>Rezeptname<input name="title" value="${escapeHtml(r.title)}" required maxlength="100" placeholder="z. B. Zitronenpasta"></label>
+      <div class="pair">
+        <label>Kategorie<select name="category">${choices(Object.keys(categories).slice(1), r.category)}</select></label>
+        <label>Schwierigkeit<select name="level">${choices(levels, r.level)}</select></label>
+        <label>Gesamtzeit (Min.)<input type="number" name="minutes" min="1" max="99999" required value="${r.minutes}"></label>
+        <label>Portionen<input type="number" name="portions" min="1" max="999" required value="${r.portions}"></label>
+      </div>
+      <label>Zutaten <small>Eine pro Zeile, Menge zuerst</small><textarea name="ingredients" rows="4" required placeholder="200 g Spaghetti&#10;1 Zitrone">${escapeHtml(r.ingredients.join("\n"))}</textarea></label>
+      <label>Zubereitung <small>Ein Schritt pro Zeile</small><textarea name="steps" rows="4" required placeholder="Spaghetti in Salzwasser kochen …">${escapeHtml(r.steps.join("\n"))}</textarea></label>
+      <label>${r.photo || r.tile != null ? "Foto ersetzen" : "Foto hinzufügen"} <small>Optional</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+      <p class="danger" role="alert" id="formError" hidden></p>
+      <div class="actions"><button type="button" class="outline" data-action="close">Abbrechen</button><button type="submit" class="primary">Rezept speichern</button></div>
+    </form>`,
+  );
+  const form = modal.querySelector("form");
+  form.elements.namedItem("title").focus();
+  form.oninput = () => (dirty = true);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const fields = Object.fromEntries(new FormData(form));
+    const recipe = {
+      ...r,
+      id: r.id || crypto.randomUUID(),
+      title: fields.title.trim(),
+      category: fields.category,
+      level: fields.level,
+      minutes: Number(fields.minutes),
+      portions: Number(fields.portions),
+      ingredients: lines(fields.ingredients),
+      steps: lines(fields.steps),
+    };
+    const error = $("#formError");
+    if (!recipe.title || !recipe.ingredients.length || !recipe.steps.length) {
+      error.textContent =
+        "Bitte gib einen Namen, Zutaten und Zubereitungsschritte ein.";
+      error.hidden = false;
+      return;
+    }
+    const submit = form.querySelector("[type=submit]");
+    submit.disabled = true;
+    if (fields.photo.size) {
+      try {
+        recipe.photo = await photoData(fields.photo);
+      } catch {
+        error.textContent =
+          "Foto konnte nicht geladen werden. Bitte wähle ein JPEG-, PNG- oder WebP-Bild.";
+        error.hidden = false;
+        submit.disabled = false;
+        return;
+      }
+    }
+    if (!modal.open || !form.isConnected) return;
+    if (existing) Object.assign(existing, recipe);
+    else data.recipes.unshift(recipe);
+    await save();
+    if (!existing) navigate("recipes");
+    else render();
+    detail(existing || recipe);
+  };
+}
+
+function renderItems() {
+  const done = data.items.filter((i) => i.done).length;
+  $("#items").innerHTML = data.items.length
+    ? `<div class="section"><span>${done} von ${data.items.length} erledigt</span>
+   <button class="danger" data-action="clearDone" ${done ? "" : "disabled"}>Erledigte löschen</button></div>
+   ${data.items
+     .map(
+       (
+         item,
+         i,
+       ) => `<div class="item"><label><input type="checkbox" data-index="${i}" ${item.done ? "checked" : ""}><span>${escapeHtml(item.text)}</span></label>
+   <button data-action="remove" data-index="${i}" aria-label="Entfernen – ${escapeHtml(item.text)}">${icon("x")}</button></div>`,
+     )
+     .join("")}`
+    : empty(
+        "shopping-basket",
+        "Deine Liste ist leer",
+        "Füge einen Artikel ein oder übernimm Zutaten aus einem Rezept.",
+        "recipes",
+        "Rezepte ansehen",
+      );
+}
+async function addItems(texts) {
+  data.items.push(...texts.map((text) => ({ text, done: false })));
+  await save();
+  render();
+}
+$("#addItem").onsubmit = (e) => {
+  e.preventDefault();
+  const field = e.target.elements.item(0);
+  if (field.value.trim()) addItems([field.value.trim()]);
+  field.value = "";
+  field.focus();
+};
+$("#items").onchange = async (e) => {
+  const i = e.target.dataset.index;
+  data.items[i].done = e.target.checked;
+  await save();
+  render();
+  $("#items input[data-index='" + i + "']").focus({ preventScroll: true });
+};
+async function handleClick(e) {
+  const button = e.target.closest("button");
+  if (document.body.hasAttribute("aria-busy")) {
+    e.preventDefault();
+    return;
+  }
+  if (!button) return;
+  const { action, id, cat, page: target, index } = button.dataset;
+  if (target) return navigate(target);
+  if (cat) {
+    options.category = cat;
+    render();
+    $("#categories [aria-pressed=true]").focus({ preventScroll: true });
+    return;
+  }
+  switch (action) {
+    case "detail":
+      detail(data.recipes.find((r) => r.id === id));
+      break;
+    case "heart": {
+      const r = data.recipes.find((r) => r.id === id);
+      r.favorite = !r.favorite;
+      await save();
+      renderGrid();
+      if (modal.open) button.setAttribute("aria-pressed", r.favorite);
+      else
+        document
+          .querySelector(`#grid .heart[data-id="${id}"]`)
+          ?.focus({ preventScroll: true });
+      break;
+    }
+    case "filters":
+      filterForm();
+      break;
+    case "clearFilters":
+      options.level = "";
+      options.maxMinutes = 0;
+      modal.close();
+      render();
+      break;
+    case "reset":
+      navigate(page);
+      break;
+    case "recipes":
+      navigate("recipes");
+      break;
+    case "new":
+      editor();
+      break;
+    case "edit":
+      editor(selected);
+      break;
+    case "close":
+      dismiss();
+      break;
+    case "cancelConfirm":
+      $("#confirm").close();
+      break;
+    case "delete":
+      confirmAction(
+        "„" + selected.title + "“ löschen?",
+        "Löschen",
+        async () => {
+          data.recipes = data.recipes.filter((r) => r.id !== selected.id);
+          await save();
+          modal.close();
+          render();
+          notify("Rezept gelöscht");
+        },
+      );
+      break;
+    case "minus":
+      count--;
+      updatePortions();
+      break;
+    case "plus":
+      count++;
+      updatePortions();
+      break;
+    case "toList":
+      await addItems(scaled());
+      modal.close();
+      notify("Zutaten zur Einkaufsliste hinzugefügt");
+      break;
+    case "remove":
+      data.items.splice(Number(index), 1);
+      await save();
+      render();
+      break;
+    case "clearDone":
+      confirmAction("Erledigte Artikel löschen?", "Löschen", async () => {
+        data.items = data.items.filter((i) => !i.done);
+        await save();
+        render();
+      });
+      break;
+  }
+}
+start();
