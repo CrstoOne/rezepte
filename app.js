@@ -302,7 +302,7 @@ function renderStart() {
             : `<button class="primary start-cta" data-action="new">Erstes Rezept anlegen</button>`
         }
       </div>
-      <div class="exploded" aria-hidden="true">${layers}</div>
+      <div class="exploded-spot" aria-hidden="true"></div>
     </div>
     <div class="start-tiles">
       <button data-page="recipes">${icon("book-open")}<span><strong>Meine Rezepte</strong><small>${count(data.recipes.length, "Rezept", "Rezepte")}</small></span></button>
@@ -327,7 +327,8 @@ function renderStart() {
       </div>
       <p class="overline">Bon appétit</p>
       ${pulpo ? `<button class="finale-name" data-action="detail" data-id="${pulpo.id}">${escapeHtml(pulpo.short || pulpo.title)}</button>` : ""}
-    </section>`;
+    </section>
+    <div class="exploded-layer" aria-hidden="true"><div class="exploded">${layers}</div></div>`;
   measureFlight();
 }
 // Exploded View: Beim Scrollen fliegen die Schichten des Pulpo-Salats nach
@@ -341,7 +342,18 @@ function measureFlight() {
   flight = null;
   const start = $("#start");
   const stage = start.querySelector(".exploded");
+  const spot = start.querySelector(".exploded-spot");
   const place = start.querySelector(".place");
+  // Die Bühne liegt als Hintergrundebene hinter dem Text, genau über ihrem Platzhalter.
+  if (stage && spot) {
+    const s = spot.getBoundingClientRect(),
+      o = start.getBoundingClientRect();
+    Object.assign(stage.style, {
+      left: s.left - o.left + "px",
+      top: s.top - o.top + "px",
+      width: s.width + "px",
+    });
+  }
   if (page !== "start" || !stage || !place || !motionOk.matches) {
     start.classList.add("still");
     start.classList.remove("landed");
