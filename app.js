@@ -246,13 +246,19 @@ function renderStart() {
   const cooking = !!(r && data.cooking && progressOf(r).started);
   const favorites = data.recipes.filter((f) => f.favorite).length;
   const open = data.items.filter((i) => !i.done).length;
-  const withTiles = data.recipes.filter((x) => x.tile != null);
-  const preferred = [r, ...data.recipes.filter((x) => x.favorite), ...withTiles]
-    .filter((x) => x && x.tile != null)
-    .filter((x, i, all) => all.findIndex((y) => y.id === x.id) === i);
-  const plates = (preferred.length ? preferred : [])
-    .slice(0, 5)
-    .map((x, i) => `<span class="plate p${i}">${sprite(x.tile)}</span>`)
+  const pulpo = data.recipes.find((x) => x.id === "kueche-17");
+  // Exploded View: die Schichten des Pulpo-Salats, von unten nach oben
+  const layers = [
+    ["potatoes", 0, 34, -6],
+    ["octopus", 6, 6, 8],
+    ["tomatoes", -4, -16, -10],
+    ["celery", 3, -34, 6],
+    ["lime", 8, -50, 18],
+  ]
+    .map(
+      ([name, x, y, rot], i) =>
+        `<span class="layer" style="--x:${x}%;--y:${y}%;--r:${rot}deg;z-index:${i + 1}"><img src="assets/pulpo/${name}.webp" alt="" draggable="false"></span>`,
+    )
     .join("");
   const cats = Object.entries(categories)
     .filter(([name]) => name !== "Alle")
@@ -267,7 +273,8 @@ function renderStart() {
   const ornament = `<svg class="ornament" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44M74 7h44" /><path d="M52 7c3-5 5-5 8 0 3 5 5 5 8 0-3-5-5-5-8 0-3 5-5 5-8 0z" /><circle cx="48" cy="7" r="1.4" /><circle cx="72" cy="7" r="1.4" /></svg>`;
   const float = floaters
     .map(
-      (svg, i) => `<svg class="floater f${i}" viewBox="0 0 64 64">${svg}</svg>`,
+      (svg, i) =>
+        `<span class="floater f${i}"><svg viewBox="0 0 64 64">${svg}</svg></span>`,
     )
     .join("");
   $("#start").innerHTML = `
@@ -295,7 +302,7 @@ function renderStart() {
             : `<button class="primary start-cta" data-action="new">Erstes Rezept anlegen</button>`
         }
       </div>
-      <div class="plates" aria-hidden="true">${plates}</div>
+      <div class="exploded" aria-hidden="true">${layers}</div>
     </div>
     <div class="start-tiles">
       <button data-page="recipes">${icon("book-open")}<span><strong>Meine Rezepte</strong><small>${count(data.recipes.length, "Rezept", "Rezepte")}</small></span></button>
@@ -312,8 +319,94 @@ function renderStart() {
             )
             .join("")}</div></section>`
         : ""
-    }`;
+    }
+    <section class="finale" aria-label="Bon appétit">
+      <div class="place" aria-hidden="true">
+        <img class="place-plate" src="assets/pulpo/plate.webp" alt="">
+        <img class="place-dish" src="assets/pulpo/dish.webp" alt="">
+      </div>
+      <p class="overline">Bon appétit</p>
+      ${pulpo ? `<button class="finale-name" data-action="detail" data-id="${pulpo.id}">${escapeHtml(pulpo.short || pulpo.title)}</button>` : ""}
+    </section>`;
+  measureFlight();
 }
+// Exploded View: Beim Scrollen fliegen die Schichten des Pulpo-Salats nach
+// unten, setzen sich zusammen und landen auf dem Teller. Die gezeichneten
+// Zutaten sammeln sich rundherum.
+let flight = null;
+const motionOk = matchMedia("(prefers-reduced-motion: no-preference)");
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+function measureFlight() {
+  flight = null;
+  const start = $("#start");
+  const stage = start.querySelector(".exploded");
+  const place = start.querySelector(".place");
+  if (page !== "start" || !stage || !place || !motionOk.matches) {
+    start.classList.add("still");
+    start.classList.remove("landed");
+    return;
+  }
+  start.classList.remove("still");
+  const layers = [...stage.querySelectorAll(".layer")];
+  const floaterEls = [...start.querySelectorAll(".floater")];
+  for (const el of [...layers, ...floaterEls]) el.style.transform = "";
+  const box = (el) => {
+    const b = el.getBoundingClientRect();
+    return {
+      x: b.left + b.width / 2 + scrollX,
+      y: b.top + b.height / 2 + scrollY,
+      w: b.width,
+    };
+  };
+  const from = box(stage);
+  const target = box(place);
+  const floaters = floaterEls
+    .filter((el) => el.offsetParent)
+    .map((el, i, all) => {
+      const a = (i / all.length) * Math.PI * 2 - Math.PI / 2;
+      const ring = target.w * 0.62;
+      return {
+        el,
+        from: box(el),
+        to: {
+          x: target.x + Math.cos(a) * ring,
+          y: target.y + Math.sin(a) * ring * 0.6,
+        },
+      };
+    });
+  flight = { layers, from, target, floaters };
+  fly();
+}
+function fly() {
+  if (!flight) return;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const raw = max < 40 ? 1 : clamp01(scrollY / max);
+  const { layers, from, target } = flight;
+  const dx = target.x - from.x,
+    ds = target.w / from.w - 1,
+    // Bildschirmabstand zwischen Start und Teller, wenn ganz nach unten gescrollt ist
+    screen = target.y - Math.max(max, 0) - from.y,
+    follow = max < 40 ? 0 : raw * max;
+  layers.forEach((el, i) => {
+    // Die Schichten reisen mit dem Bildschirm mit; die unteren landen zuerst.
+    const e = ease(clamp01((raw - i * 0.04) / 0.8));
+    const sway = Math.sin(Math.PI * e) * (i % 2 ? 1 : -1) * 0.04 * innerWidth;
+    el.style.transform = `translate(${dx * e + sway}px, ${follow + screen * e}px) scale(${1 + ds * e})`;
+    el.style.setProperty("--k", 1 - e);
+  });
+  for (const f of flight.floaters) {
+    const k = ease(clamp01((raw - 0.1) / 0.85));
+    f.el.style.transform = `translate(${(f.to.x - f.from.x) * k}px, ${(f.to.y - f.from.y) * k}px) scale(${1 - 0.3 * k})`;
+  }
+  $("#start").classList.toggle("landed", raw > 0.985);
+}
+addEventListener("scroll", () => requestAnimationFrame(fly), { passive: true });
+addEventListener("resize", () => page === "start" && measureFlight());
+motionOk.addEventListener?.(
+  "change",
+  () => page === "start" && measureFlight(),
+);
 function navigate(target) {
   page = target;
   Object.assign(options, defaults);
