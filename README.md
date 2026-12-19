@@ -10,7 +10,7 @@ Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Signature
 
 ## Kochen
 
-- Die **Startseite** im Stil eines alten französischen Kochbuchs begrüßt dich mit dem Plat du jour, führt zu Rezepten, Favoriten, Einkaufsliste und neuem Rezept und führt über das Inhaltsverzeichnis direkt zu den Kategorien. Läuft gerade ein Kochvorgang, öffnet die App beim Neuladen direkt die Küche.
+- Die **Startseite** im Stil eines alten französischen Kochbuchs begrüßt dich mit dem Plat du jour, führt zu Rezepten, Favoriten, Einkaufsliste und neuem Rezept und führt über das Inhaltsverzeichnis direkt zu den Kategorien. Im Hintergrund schweben gezeichnete Zutaten (bei „Bewegung reduzieren“ stehen sie still). Läuft gerade ein Kochvorgang, öffnet die App beim Neuladen direkt die Küche.
 - **Heute kochen** zeigt den Vorschlag groß mit Kochphasen. Der Pfeil oben links führt zurück zur Startseite.
 - **Anderes Rezept auslosen** wählt ohne direkte Wiederholung aus Pasta, Hauptgerichten, Suppen und Salaten. Über das Filtersymbol lässt sich die Auswahl auf alle Rezepte erweitern.
 - Unter **Meine Rezepte** kannst du nach Namen und Zutaten suchen, nach Kategorie, Dauer und Schwierigkeit filtern und Favoriten markieren.
