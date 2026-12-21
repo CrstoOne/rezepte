@@ -45,26 +45,19 @@ body,
   outline-color: var(--brass);
 }
 
-/* Markise: grün-weiße Streifen mit Bogenkante */
+/* Kopfleiste: grüne Linie mit feiner Messinglinie darunter */
 header::before,
 .onStart::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 18px;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--wine) 0 22px,
-    #f1ebde 22px 44px
+  height: 7px;
+  background: linear-gradient(
+    var(--wine) 0 4px,
+    transparent 4px 5px,
+    var(--brass) 5px 6px,
+    transparent 6px
   );
-  -webkit-mask:
-    linear-gradient(#000 0 0) top / 100% 8px no-repeat,
-    radial-gradient(circle 11px at 11px 7px, #000 98%, #0000) 0 0 / 22px 18px
-      repeat-x;
-  mask:
-    linear-gradient(#000 0 0) top / 100% 8px no-repeat,
-    radial-gradient(circle 11px at 11px 7px, #000 98%, #0000) 0 0 / 22px 18px
-      repeat-x;
   z-index: 2;
   pointer-events: none;
 }
@@ -408,4 +401,7 @@ h3 {
 .exploded-spot {
   order: -1;
   width: min(92%, 40svh, 400px);
+}
+.search input {
+  background: transparent;
 }
