@@ -2542,3 +2542,10 @@ dialog,
     animation: none;
   }
 }
+
+/* Zutaten in der Zubereitung hervorheben */
+ol.steps strong,
+.instruction strong {
+  font-weight: 700;
+  color: var(--ink);
+}

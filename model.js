@@ -97,5 +97,166 @@ function duration(minutes) {
   );
 }
 
+// Highlight ingredients inside a preparation step.
+// Returns escaped HTML: "3 Knoblauchzehen" → <strong>3 Knoblauchzehen</strong>.
+const unitWords = new Set(
+  "g kg mg ml l cl dl el tl msp pck prise prisen bund handvoll stange stangen dose dosen scheibe scheiben zehe zehen stück stücke becher päckchen packung tasse tassen glas gläser zweig zweige blatt blätter cm tropfen spritzer schuss cup cups messerspitze messerspitzen beutel briefchen rolle rollen".split(
+    " ",
+  ),
+);
+const ignoredNouns = new Set(
+  "größe stücken stücke stück bedarf belieben haut saft schale mark zimmertemperatur raumtemperatur garnieren servieren backen".split(
+    " ",
+  ),
+);
+const looseWords = new Set(
+  "die der den dem des das eine einen einer einem eines oder und aber wieder unter über oben etwa ca alle alles jede jeden diese diesen dabei dann danach eben".split(
+    " ",
+  ),
+);
+const numberToken =
+  /^(?:ca\. )?[0-9½¼¾⅓⅔](?:[0-9½¼¾⅓⅔/]|[.,](?=[0-9])|[–-](?=[0-9½¼¾⅓⅔]))*$/;
+const toolEndings =
+  /(?:bad|presse|seite|topf|tuch|tuchs|schüssel|pfanne|blech|form|folie|mixer)$/;
+const wordPattern = /[\p{L}][\p{L}\p{M}]*(?:-[\p{L}][\p{L}\p{M}]*)*|[0-9]+/gu;
+function ingredientKeywords(ingredients) {
+  const words = new Set();
+  const phrases = [];
+  for (const line of ingredients)
+    for (let part of line.split(/ oder |\//)) {
+      part = part
+        .replace(/^(?:ca\.|bis zu|etwas|einige|evtl\.)\s+/i, "")
+        .replace(/^(?:Saft|Mark|abgeriebene Schale|Schale) von\s+/i, "")
+        .split(
+          /,\s|[(;:]| (?:zum|zur|für|aus|ohne|mit|von|vom|in|im|nach|je)\s/,
+        )[0];
+      const phrase = (part.match(wordPattern) || []).map(normalize);
+      if (phrase.length > 1) phrases.push(phrase);
+      for (const word of part.match(wordPattern) || []) {
+        const key = normalize(word);
+        if (/^[0-9]/.test(key)) continue;
+        if (
+          word[0] === word[0].toLocaleLowerCase("de") ||
+          unitWords.has(key) ||
+          ignoredNouns.has(key)
+        )
+          continue;
+        words.add(key);
+        for (const piece of key.split("-"))
+          if (piece.length > 3) words.add(piece);
+      }
+    }
+  return { words: [...words], phrases };
+}
+function sameWord(token, key) {
+  return matchesKey(token, key) || token === key;
+}
+function isIngredientWord(word, keywords) {
+  if (word[0] === word[0].toLocaleLowerCase("de")) return false;
+  const token = normalize(word);
+  if (
+    unitWords.has(token) ||
+    ignoredNouns.has(token) ||
+    toolEndings.test(token)
+  )
+    return false;
+  return keywords.some((key) => matchesKey(token, key));
+}
+function matchesKey(token, key) {
+  if (key.length <= 4)
+    return (
+      token === key ||
+      (/^(?:e|n|en|s|es|er)$/.test(token.slice(key.length)) &&
+        token.startsWith(key))
+    );
+  const stem = key.replace(/(?:en|e|n|s)$/, "");
+  if (token.startsWith(stem)) return true;
+  if (token.length >= 5 && key.startsWith(token.replace(/(?:en|e|n|s)$/, "")))
+    return true;
+  let shared = 0;
+  while (shared < token.length && token[shared] === key[shared]) shared++;
+  return shared >= 7;
+}
+function highlightIngredients(step, ingredients, escape) {
+  const { words: keywords, phrases } = ingredientKeywords(ingredients || []);
+  if (!keywords.length) return escape(step);
+  const pattern =
+    /(?:ca\. )?[0-9½¼¾⅓⅔](?:[0-9½¼¾⅓⅔/]|[.,](?=[0-9])|[–-](?=[0-9½¼¾⅓⅔]))*|[\p{L}][\p{L}\p{M}]*(?:-[\p{L}][\p{L}\p{M}]*)*/gu;
+  const tokens = [...step.matchAll(pattern)].map((m) => ({
+    text: m[0],
+    start: m.index,
+    end: m.index + m[0].length,
+  }));
+  const spans = [];
+  let covered = 0;
+  tokens.forEach((t, i) => {
+    if (
+      i < covered ||
+      numberToken.test(t.text) ||
+      !isIngredientWord(t.text, keywords)
+    )
+      return;
+    let start = i;
+    for (let j = i - 1; j >= 0 && i - j <= 4; j--) {
+      const gap = step.slice(tokens[j].end, tokens[j + 1].start);
+      if (
+        gap.trim() &&
+        !(gap.trim() === "." && unitWords.has(normalize(tokens[j].text)))
+      )
+        break;
+      const word = tokens[j].text;
+      if (numberToken.test(word)) {
+        start = j;
+        break;
+      }
+      const key = normalize(word);
+      const adjective =
+        word[0] === word[0].toLocaleLowerCase("de") &&
+        /(?:e|en|er|es|em)$/.test(key) &&
+        !looseWords.has(key);
+      if (!unitWords.has(key) && !adjective) break;
+    }
+    // Only take over the leading words when they end at a number.
+    if (start !== i && !numberToken.test(tokens[start].text)) start = i;
+    // Continue multi-word names such as "Crème fraîche" or "Fleur de Sel".
+    let end = i;
+    const token = normalize(t.text);
+    for (const phrase of phrases)
+      phrase.forEach((word, k) => {
+        if (!sameWord(token, word)) return;
+        let n = 1;
+        while (
+          tokens[i + n] &&
+          k + n < phrase.length &&
+          !step.slice(tokens[i + n - 1].end, tokens[i + n].start).trim() &&
+          normalize(tokens[i + n].text.replace(/^ca\. /, "")) === phrase[k + n]
+        )
+          n++;
+        end = Math.max(end, i + n - 1);
+      });
+    covered = end + 1;
+    const last = spans[spans.length - 1];
+    if (last && !step.slice(last.end, tokens[start].start).trim())
+      last.end = tokens[end].end;
+    else spans.push({ start: tokens[start].start, end: tokens[end].end });
+  });
+  let html = "";
+  let at = 0;
+  for (const s of spans) {
+    html +=
+      escape(step.slice(at, s.start)) +
+      "<strong>" +
+      escape(step.slice(s.start, s.end)) +
+      "</strong>";
+    at = s.end;
+  }
+  return html + escape(step.slice(at));
+}
+
 if (typeof module !== "undefined")
-  module.exports = { scaleIngredient, selectRecipes, duration };
+  module.exports = {
+    scaleIngredient,
+    selectRecipes,
+    duration,
+    highlightIngredients,
+  };

@@ -560,7 +560,7 @@ function detail(r) {
       <ul class="ingredient-list" id="ingredients"></ul>
       <button class="outline buy" data-action="toList">${icon("shopping-basket")}Auf die Einkaufsliste</button>
       ${r.notes ? `<p class="notes">${escapeHtml(r.notes)}</p>` : ""}
-      <h3>Zubereitung</h3><p class="scaled" id="portionNote" hidden>Die Zutatenliste ist angepasst. Die Anleitung enthält die ursprünglichen Mengen für ${portions(r)}.</p><ol>${r.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol>
+      <h3>Zubereitung</h3><p class="scaled" id="portionNote" hidden>Die Zutatenliste ist angepasst. Die Anleitung enthält die ursprünglichen Mengen für ${portions(r)}.</p><ol class="steps">${r.steps.map((s) => `<li>${highlightIngredients(s, r.ingredients, escapeHtml)}</li>`).join("")}</ol>
       <div class="actions"><button class="danger" data-action="delete">${icon("trash-2")}Löschen</button><button class="outline" data-action="edit">${icon("pencil")}Bearbeiten</button></div>
     </div>`,
   );

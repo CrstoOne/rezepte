@@ -225,7 +225,7 @@ function renderKitchen() {
           <span>${escapeHtml(task.title)}${task.seconds ? `<small>${icon("timer")}${clockText(task.seconds)}</small>` : ""}</span>${icon("chevron-down")}</button>
         <button class="tick" data-action="tick" data-key="${task.key}" role="checkbox" aria-label="${escapeHtml(task.title)} erledigt" aria-checked="${checked}"><span>${checked ? icon("check") : ""}</span></button>
       </div>
-      ${open ? `<div class="instruction">${escapeHtml(task.body)}${timerButton}</div>` : ""}
+      ${open ? `<div class="instruction">${highlightIngredients(task.body, r.ingredients, escapeHtml)}${timerButton}</div>` : ""}
     </div>`;
     })
     .join("");
