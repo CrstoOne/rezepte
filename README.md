@@ -1,8 +1,6 @@
 # Signature Dish
 
-Die Gerichte, die nach dir schmecken. Gesammelt, gekocht, geliebt.
-
-Eine persönliche Rezept-App im Stil eines alten französischen Kochbuchs. Die Sammlung enthält die 33 Rezepte aus dem ChatGPT-Projekt „Rezepte“ vom 19. Dezember 2026. Die beiden Varianten von Chicken Korma sind eigene Einträge. Alle 347 Zubereitungsschritte sind in den Kochphasen enthalten. Sieben zusätzliche Aufgaben machen das Vorheizen oder Aufsetzen von Wasser ausdrücklich sichtbar.
+Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält die 33 Rezepte aus dem ChatGPT-Projekt „Rezepte“ vom 19. Dezember 2026. Die beiden Varianten von Chicken Korma sind eigene Einträge. Alle 347 Zubereitungsschritte sind in den Kochphasen enthalten. Sieben zusätzliche Aufgaben machen das Vorheizen oder Aufsetzen von Wasser ausdrücklich sichtbar.
 
 ## Online öffnen
 
@@ -14,7 +12,7 @@ Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Signature
 
 ## Kochen
 
-- Die **Startseite** im Stil eines alten französischen Kochbuchs begrüßt dich mit dem Plat du jour, führt zu Rezepten, Favoriten, Einkaufsliste und neuem Rezept und führt über das Inhaltsverzeichnis direkt zu den Kategorien. Oben schwebt ein Pulpo-Salat in Einzelteilen (Exploded View). Beim Runterscrollen fliegen Safrankartoffeln, Pulpo, Tomaten und Sellerie hinter Text und Kacheln mit nach unten und setzen sich unten auf dem Teller zum fertigen Gericht zusammen; gezeichnete Zutaten sammeln sich drumherum. Bei „Bewegung reduzieren“ steht alles still und das fertige Gericht liegt direkt auf dem Teller. Läuft gerade ein Kochvorgang, öffnet die App beim Neuladen direkt die Küche.
+- Die **Startseite** im Stil eines modernen französischen Bistros begrüßt dich mit dem Plat du jour, führt zu Rezepten, Favoriten, Einkaufsliste und neuem Rezept und führt über das Inhaltsverzeichnis direkt zu den Kategorien. Oben schwebt ein Pulpo-Salat in Einzelteilen (Exploded View). Beim Runterscrollen fliegen Safrankartoffeln, Pulpo, Tomaten und Sellerie hinter Text und Kacheln mit nach unten und setzen sich unten auf dem Teller zum fertigen Gericht zusammen; gezeichnete Zutaten sammeln sich drumherum. Bei „Bewegung reduzieren“ steht alles still und das fertige Gericht liegt direkt auf dem Teller. Läuft gerade ein Kochvorgang, öffnet die App beim Neuladen direkt die Küche.
 - **Heute kochen** zeigt den Vorschlag groß mit Kochphasen. Der Pfeil oben links führt zurück zur Startseite.
 - **Anderes Rezept auslosen** wählt ohne direkte Wiederholung aus Pasta, Hauptgerichten, Suppen und Salaten. Über das Filtersymbol lässt sich die Auswahl auf alle Rezepte erweitern.
 - Unter **Meine Rezepte** kannst du nach Namen und Zutaten suchen, nach Kategorie, Dauer und Schwierigkeit filtern und Favoriten markieren.

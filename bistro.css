@@ -370,3 +370,10 @@ h3 {
 .stepper button {
   background: #eef1ec;
 }
+.start-text .overline {
+  font-size: clamp(26px, 2.6vw, 34px);
+  margin-bottom: -4px;
+}
+.start-text .ornament {
+  margin: 14px 0 30px;
+}
