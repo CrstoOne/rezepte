@@ -271,24 +271,66 @@ const floaters = [
   // Pfefferkörner
   '<circle cx="22" cy="24" r="7"/><circle cx="40" cy="30" r="7"/><circle cx="28" cy="42" r="7"/><path d="M20 22l3 2M38 28l3 2M26 40l3 2"/>',
 ];
+// Pulpo-Salat in Einzelteilen, von unten nach oben gestapelt; in dieser
+// Reihenfolge landen sie auch. Je Teil: Art (k Kartoffel, t Tomate, c Sellerie,
+// o Pulpo), Platz auf dem Teller (x, y, Breite, Höhe im 640er Bild), Ecke in
+// pieces.webp, dann Platz (Prozent) und Drehung in der schwebenden Anordnung.
+// Wie die Bilder entstehen, steht in assets/pulpo/README.md.
+const ATLAS = [384, 409];
+const CLEAN_POTATO = [61, 63, 63, 79];
+// prettier-ignore
+const PIECES = [
+  ["c", 382, 205, 37, 47, 208, 318, 82, 7, 50],
+  ["c", 229, 205, 28, 28, 84, 369, 30, 11, -40],
+  ["c", 329, 204, 31, 17, 114, 369, 55, 3, 25],
+  ["k", 264, 224, 52, 52, 173, 262, 43, 70, 20],
+  ["k", 316, 240, 53, 53, 61, 262, 57, 71, -15],
+  ["k", 243, 263, 54, 54, 237, 205, 28, 72, 25],
+  ["k", 292, 283, 56, 54, 293, 205, 72, 71, -20],
+  ["k", 233, 209, 44, 47, 247, 318, 10, 75, -20],
+  ["k", 351, 208, 48, 49, 0, 318, 90, 75, 15],
+  ["k", 381, 253, 50, 48, 50, 318, 80, 81, 25],
+  ["k", 375, 295, 52, 52, 227, 262, 65, 80, -15],
+  ["k", 342, 317, 61, 55, 0, 205, 50, 80, 20],
+  ["k", 199, 280, 55, 58, 61, 144, 20, 83, -25],
+  ["c", 179, 371, 47, 40, 0, 369, 10, 17, -35],
+  ["c", 389, 390, 33, 34, 49, 369, 92, 18, 40],
+  ["t", 155, 251, 63, 55, 63, 205, 14, 31, -25],
+  ["t", 186, 213, 54, 55, 128, 205, 33, 23, 20],
+  ["t", 399, 230, 58, 51, 281, 262, 84, 31, 25],
+  ["k", 240, 329, 57, 57, 184, 144, 35, 81, 15],
+  ["k", 148, 295, 61, 63, 0, 79, 12, 91, -20],
+  ["k", 183, 328, 61, 62, 126, 79, 27, 93, 20],
+  ["k", 424, 268, 59, 54, 0, 262, 88, 90, -25],
+  ["t", 420, 309, 60, 60, 313, 79, 68, 23, -20],
+  ["k", 290, 341, 59, 59, 0, 144, 42, 91, 15],
+  ["k", 390, 341, 64, 58, 118, 144, 74, 92, -20],
+  ["k", 341, 361, 60, 62, 189, 79, 58, 91, 25],
+  ["k", 219, 365, 60, 61, 251, 79, 50, 97, -15],
+  ["c", 326, 382, 51, 55, 184, 205, 70, 11, -60],
+  ["t", 273, 185, 56, 43, 293, 318, 50, 15, -30],
+  ["t", 267, 388, 65, 56, 299, 144, 50, 30, 18],
+  ["o", 316, 294, 54, 57, 243, 144, 39, 61, -38],
+  ["o", 357, 279, 55, 53, 116, 262, 65, 60, 42],
+  ["o", 224, 273, 117, 66, 208, 0, 20, 50, -24],
+  ["o", 301, 210, 104, 48, 102, 318, 77, 41, 26],
+  ["o", 221, 227, 87, 74, 119, 0, 33, 41, -32],
+  ["o", 271, 212, 117, 77, 0, 0, 56, 49, 16],
+];
+// Ausschnitt aus pieces.webp, der sein Element ganz füllt
+const cutout = (name, [w, h, x, y]) =>
+  `<i class="${name}" style="background-size:${(ATLAS[0] / w) * 100}% ${(ATLAS[1] / h) * 100}%;background-position:${(x / (ATLAS[0] - w)) * 100}% ${(y / (ATLAS[1] - h)) * 100}%"></i>`;
 function renderStart() {
   const r = activeRecipe();
   const cooking = !!(r && data.cooking && progressOf(r).started);
   const favorites = data.recipes.filter((f) => f.favorite).length;
   const open = data.items.filter((i) => !i.done).length;
   const pulpo = data.recipes.find((x) => x.id === "kueche-17");
-  // Exploded View: die Schichten des Pulpo-Salats, von unten nach oben
-  const layers = [
-    ["potatoes", 0, 34, -6],
-    ["octopus", 6, 6, 8],
-    ["tomatoes", -4, -16, -10],
-    ["celery", 3, -40, 6],
-  ]
-    .map(
-      ([name, x, y, rot], i) =>
-        `<span class="layer" style="--x:${x}%;--y:${y}%;--r:${rot}deg;z-index:${i + 1}"><img class="hero-cut" src="assets/pulpo/hero/${name}.webp" alt="" draggable="false"><img class="plate-cut" src="assets/pulpo/${name}.webp" alt="" draggable="false"></span>`,
-    )
-    .join("");
+  // Exploded View: Jedes Stück des Pulpo-Salats ist ein eigenes Element.
+  const pieces = PIECES.map(
+    ([kind, , , ...box]) =>
+      `<span class="piece"><i class="piece-shadow"></i><span>${cutout("piece-cut", box)}${kind === "k" ? cutout("piece-clean", CLEAN_POTATO) : ""}</span></span>`,
+  ).join("");
   const cats = Object.entries(categories)
     .filter(([name]) => name !== "Alle")
     .map(([name, symbol]) => [
@@ -350,134 +392,163 @@ function renderStart() {
         : ""
     }
     <button class="backup-link" data-action="backup">${icon("download")}<span>Sammlung sichern<small>${data.backupAt ? "Zuletzt am " + dayText(data.backupAt) : "Noch nie gesichert"}</small></span></button>
-    <section class="finale" aria-label="Bon appétit">
+    <div class="finale-track"><section class="finale" aria-label="Bon appétit">
       <div class="place" aria-hidden="true">
         <img class="place-plate" src="assets/pulpo/plate.webp" alt="">
+        <img class="place-shade" src="assets/pulpo/shade.webp" alt="">
         <img class="place-dish" src="assets/pulpo/dish.webp" alt="">
       </div>
       <p class="overline">Bon appétit</p>
       ${pulpo ? `<button class="finale-name" data-action="detail" data-id="${pulpo.id}">${escapeHtml(pulpo.short || pulpo.title)}</button>` : ""}
-    </section>
-    <div class="exploded-layer" aria-hidden="true"><div class="exploded">${layers}</div></div>`;
+    </section></div>
+    <div class="exploded-layer" aria-hidden="true">${pieces}</div>`;
   measureFlight();
 }
-// Exploded View: Beim Scrollen fliegen die Schichten des Pulpo-Salats nach
-// unten, setzen sich zusammen und landen auf dem Teller. Die gezeichneten
-// Zutaten sammeln sich rundherum.
+// Exploded View: Beim Scrollen reisen die Einzelteile des Pulpo-Salats mit dem
+// Bildschirm. Ist der Teller da, bleibt er kurz stehen, und jedes Teil fliegt
+// auf eigener Bahn hinein: erst Kartoffeln und Gemüse, zuletzt Arm für Arm der
+// Pulpo. Die gezeichneten Zutaten sammeln sich rundherum.
 let flight = null;
 const motionOk = matchMedia("(prefers-reduced-motion: no-preference)");
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const smooth = (v, a, b) => {
+  const t = clamp01((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+// Landeplan zwischen 0 und 1: Jedes Teil fällt FALL lang, die Pulpo-Arme
+// kommen mit mehr Abstand.
+const FALL = 0.36;
+const gaps = PIECES.map(([kind], i) => (i ? (kind === "o" ? 2.6 : 1) : 0));
+const total = gaps.reduce((a, b) => a + b);
+let sum = 0;
+const starts = gaps.map((gap) => ((sum += gap) / total) * (1 - FALL));
+// Ab hier liegt alles außer dem Pulpo: Die Schatten unter ihm können kommen.
+const BED_DONE = starts[PIECES.findIndex(([kind]) => kind === "o") - 1] + FALL;
 function measureFlight() {
   flight = null;
   const start = $("#start");
-  const stage = start.querySelector(".exploded");
+  const layer = start.querySelector(".exploded-layer");
+  if (page !== "start" || !layer) return;
   const spot = start.querySelector(".exploded-spot");
   const place = start.querySelector(".place");
-  // Die Bühne liegt als Hintergrundebene hinter dem Text, genau über ihrem Platzhalter.
-  if (stage && spot) {
-    const s = spot.getBoundingClientRect(),
-      o = start.getBoundingClientRect();
-    Object.assign(stage.style, {
-      left: s.left - o.left + "px",
-      top: s.top - o.top + "px",
-      width: s.width + "px",
-    });
-  }
-  if (page !== "start" || !stage || !place || !motionOk.matches) {
-    start.classList.add("still");
-    start.classList.remove("landed");
-    start.style.removeProperty("--dish");
-    return;
-  }
-  start.classList.remove("still");
-  const layers = [...stage.querySelectorAll(".layer")];
-  const floaterEls = [...start.querySelectorAll(".floater")];
-  for (const el of [...layers, ...floaterEls]) el.style.transform = "";
-  const box = (el) => {
-    const b = el.getBoundingClientRect();
+  const finale = start.querySelector(".finale");
+  const track = start.querySelector(".finale-track");
+  const still = !motionOk.matches;
+  start.classList.toggle("still", still);
+  // Der Teller hält an, sobald er mitsamt Unterschrift ganz zu sehen ist.
+  const trackBottom = track.getBoundingClientRect().bottom + scrollY;
+  const below = document.documentElement.scrollHeight - trackBottom;
+  finale.style.top = innerHeight - finale.offsetHeight - below + "px";
+  const size = place.offsetWidth;
+  const unit = size / 640;
+  const o = layer.getBoundingClientRect(),
+    s = spot.getBoundingClientRect();
+  const pieces = [...layer.querySelectorAll(".piece")].map((el, i) => {
+    const [, x, y, w, h, , , hx, hy, turn] = PIECES[i];
+    el.style.width = w * unit + "px";
+    el.style.height = h * unit + "px";
     return {
-      x: b.left + b.width / 2 + scrollX,
-      y: b.top + b.height / 2 + scrollY,
-      w: b.width,
+      el,
+      w: w * unit,
+      h: h * unit,
+      // Platz auf dem Teller, ab dessen Mitte
+      tx: (x + w / 2 - 320) * unit,
+      ty: (y + h / 2 - 320) * unit,
+      // Platz in der schwebenden Anordnung, ab dem Seitenanfang
+      hx: s.left - o.left + (hx / 100) * s.width,
+      hy: s.top - o.top + (hy / 100) * s.height,
+      turn,
+      // Eigenes Treiben, zwischen -1 und 1, bei jedem Besuch gleich
+      drift: Math.sin(i * 12.9898),
     };
+  });
+  const p = place.getBoundingClientRect();
+  const end = {
+    x: p.left + p.width / 2,
+    y:
+      trackBottom -
+      finale.offsetHeight +
+      (p.top - finale.getBoundingClientRect().top) +
+      p.height / 2,
   };
-  const from = box(stage);
-  const target = box(place);
+  const floaterEls = [...start.querySelectorAll(".floater")];
+  for (const el of floaterEls) el.style.transform = "";
   const floaters = floaterEls
-    .filter((el) => el.offsetParent)
+    .filter((el) => !still && el.offsetParent)
     .map((el, i, all) => {
       const a = (i / all.length) * Math.PI * 2 - Math.PI / 2;
-      const ring = target.w * 0.62;
+      const b = el.getBoundingClientRect();
       return {
         el,
-        from: box(el),
-        to: {
-          x: target.x + Math.cos(a) * ring,
-          y: target.y + Math.sin(a) * ring * 0.6,
-        },
+        x: end.x + Math.cos(a) * size * 0.62 - (b.left + b.width / 2),
+        y:
+          end.y +
+          Math.sin(a) * size * 0.37 -
+          (b.top + b.height / 2 + scrollY),
       };
     });
-  flight = { layers, stage, place, floaters };
+  flight = {
+    pieces,
+    floaters,
+    layer,
+    place,
+    still,
+    room: track.offsetHeight - finale.offsetHeight,
+    // Größe der Teile, solange sie oben schweben
+    lift: (s.width / size) * 1.2,
+  };
   fly();
 }
 function fly() {
   flightFrame = 0;
   if (!flight || page !== "start") return;
-  const max = document.documentElement.scrollHeight - innerHeight;
-  const raw = max < 40 ? 1 : clamp01(scrollY / max);
-  // Bühne und Teller jedes Mal frisch messen: Schriften und Bilder können das
-  // Layout nach dem ersten Messen noch verschieben.
-  const { layers, stage, place } = flight;
-  const box = (el) => {
-    const b = el.getBoundingClientRect();
-    return {
-      x: b.left + b.width / 2,
-      y: b.top + b.height / 2 + scrollY,
-      w: b.width,
-    };
-  };
-  const from = box(stage),
-    target = box(place);
-  const dx = target.x - from.x,
-    dy = target.y - from.y,
-    ds = target.w / from.w - 1,
-    follow = max < 40 ? 0 : raw * max;
-  layers.forEach((el, i) => {
-    // Am Anfang reisen die Schichten mit dem Bildschirm, dann gleiten sie
-    // fließend auf den Teller; die unteren landen zuerst, die oberste genau
-    // wenn der Teller ganz zu sehen ist.
-    const e = ease(
-      clamp01((raw - i * 0.03) / (1 - (layers.length - 1) * 0.03)),
-    );
-    const sway =
-      Math.sin(Math.PI * e) *
-      (i % 2 ? 1 : -1) *
-      0.04 *
-      Math.min(innerWidth, 500);
-    el.style.transform = `translate(${dx * e + sway}px, ${follow * (1 - e) + dy * e}px) scale(${1 + ds * e})`;
-    el.style.setProperty("--k", 1 - e);
-    // Unterwegs wird aus der schönen Einzelzutat das Stück aus dem fertigen
-    // Bild: so sieht der Flug ganz aus und die Landung passt pixelgenau.
-    const t = clamp01((e - 0.35) / 0.4);
-    el.style.setProperty("--swap", (t * t * (3 - 2 * t)).toFixed(3));
-    // Oben ganz deckend; sobald Text davor liegt, durchscheinend; auf dem
-    // Teller wieder deckend.
-    const veil = clamp01(raw / 0.08) * clamp01((1 - e) / 0.3);
-    el.style.opacity = (1 - 0.45 * veil).toFixed(3);
-  });
-  for (const f of flight.floaters) {
-    const k = ease(clamp01((raw - 0.1) / 0.85));
-    f.el.style.transform = `translate(${(f.to.x - f.from.x) * k}px, ${(f.to.y - f.from.y) * k}px) scale(${1 - 0.3 * k})`;
-  }
-  // Sanfte Überblendung: Schichten schmelzen ins fertige Gericht, gekoppelt ans Scrollen.
-  const smooth = (a, b) => {
-    const t = clamp01((raw - a) / (b - a));
-    return t * t * (3 - 2 * t);
-  };
+  const { pieces, floaters, layer, place, still, room, lift } = flight;
   const start = $("#start");
-  start.style.setProperty("--dish", smooth(0.9, 1).toFixed(3));
-  start.classList.toggle("landed", raw > 0.97);
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const y = still ? 0 : Math.min(max, Math.max(0, scrollY));
+  // Ebene und Teller jedes Mal frisch messen: Schriften und Bilder können das
+  // Layout nach dem ersten Messen noch verschieben.
+  const o = layer.getBoundingClientRect(),
+    p = place.getBoundingClientRect();
+  const px = p.left + p.width / 2 - o.left,
+    py = p.top + p.height / 2 - o.top;
+  // Die Landung beginnt kurz bevor der Teller steht und endet etwas vor dem
+  // Seitenende; danach kommen nur noch die feinen Schatten dazu.
+  const from = max - room * 1.12,
+    to = max - room * 0.12;
+  const land = still ? 0 : clamp01((y - from) / (to - from));
+  const settle = still ? 0 : clamp01((y - to) / (max - to - 2));
+  const travel = clamp01(y / Math.max(1, from));
+  const loose = Math.sin(Math.PI * travel);
+  const veil = clamp01(y / 100);
+  const shade = smooth(land, BED_DONE, 1);
+  const leave = 1 - smooth(settle, 0.5, 1);
+  pieces.forEach((f, i) => {
+    const t = clamp01((land - starts[i]) / FALL);
+    // Unterwegs lockert sich die Anordnung, jedes Teil treibt für sich.
+    const hx = f.hx + (f.hx - o.width / 2) * 0.2 * loose;
+    const hy = f.hy + y + f.drift * 40 * loose;
+    // Seitlich früh einschwenken, dann wie im freien Fall in den Teller.
+    const ex = 1 - (1 - t) ** 2.4,
+      ey = t * t * (1.6 - 0.6 * t);
+    const cx = hx + (px + f.tx - hx) * ex,
+      cy = hy + (py + f.ty - hy) * ey;
+    const scale = lift + (1 - lift) * ey + 0.16 * Math.sin(Math.PI * t);
+    const turn = (f.turn + f.drift * 60 * travel) * (1 - t) ** 1.3;
+    f.el.style.transform = `translate(${(cx - f.w / 2).toFixed(2)}px, ${(cy - f.h / 2).toFixed(2)}px) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+    f.el.style.setProperty("--k", (1 - ey).toFixed(3));
+    // Oben ganz deckend, vor Text durchscheinend, beim Fallen wieder deckend.
+    // Zuletzt übernimmt das fertige Bild, das dann genau darunter liegt.
+    const seen = 1 - 0.45 * veil * (1 - smooth(land, 0, 0.3));
+    f.el.style.opacity = (seen * leave).toFixed(3);
+  });
+  const gather = ease(clamp01((y / Math.max(1, max) - 0.1) / 0.85));
+  for (const f of floaters)
+    f.el.style.transform = `translate(${f.x * gather}px, ${f.y * gather}px) scale(${1 - 0.3 * gather})`;
+  start.style.setProperty("--shade", shade.toFixed(3));
+  start.style.setProperty("--dish", smooth(settle, 0, 0.5).toFixed(3));
+  start.classList.toggle("landed", land === 1);
 }
 let flightFrame = 0;
 addEventListener(
