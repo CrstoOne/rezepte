@@ -889,7 +889,7 @@ const collection = [
     },
     steps: [
       "Für die Ingwer-Knoblauch-Paste 3 Knoblauchzehen und 20 g frischen Ingwer schälen. Beides fein reiben, mörsern oder mit 1–2 TL Wasser oder neutralem Öl zu einer Paste verarbeiten. Etwa 1 EL davon für die Marinade verwenden und den Rest für die Sauce beiseitestellen.",
-      "Das 800 g Hähnchen in mundgerechte Stücke schneiden. Mit 150 g Naturjoghurt, 1 TL Salz, ½ TL Kurkuma, 1 EL Zitronensaft und 1 EL Ingwer-Knoblauch-Paste vermengen. Mindestens 30 Minuten, besser 2–4 Stunden, im Kühlschrank marinieren.",
+      "Die 800 g Hähnchen in mundgerechte Stücke schneiden. Mit 150 g Naturjoghurt, 1 TL Salz, ½ TL Kurkuma, 1 EL Zitronensaft und 1 EL Ingwer-Knoblauch-Paste vermengen. Mindestens 30 Minuten, besser 2–4 Stunden, im Kühlschrank marinieren.",
       "Für die Kurma-Paste 80 g Cashewkerne, 2 EL Kokosraspeln, 1 TL Fenchelsamen und 100 ml warmes Wasser ca. 15 Minuten einweichen. Danach mit 1–2 grünen Chilis sehr fein pürieren, bis eine glatte Paste entsteht.",
       "Die 2 großen Zwiebeln fein schneiden. Die 2 grünen Chilis fein hacken.",
       "In einem schweren Topf 3 EL Ghee oder neutrales Öl erhitzen. Die 2 fein geschnittenen Zwiebeln bei mittlerer Hitze ca. 10–12 Minuten langsam goldbraun anbraten. Sie sollen Farbe bekommen, aber nicht dunkel oder bitter werden.",

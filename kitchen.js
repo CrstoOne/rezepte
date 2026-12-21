@@ -59,11 +59,23 @@ const renamed = {
   "kueche-3": ["Chicken Korma mit Kokoscreme", "Nordindisches Chicken Korma"],
   "kueche-9": ["Chicken Korma mit Kokosmilch", "Südindisches Chicken Kurma"],
 };
+// Sprachlich korrigierte Schritte der Sammlung: alter Text → neuer Text,
+// solange der gespeicherte Schritt nicht von Hand geändert wurde.
+const reworded = {
+  "kueche-9": [
+    [
+      "Das 800 g Hähnchen in mundgerechte Stücke schneiden. Mit 150 g Naturjoghurt, 1 TL Salz, ½ TL Kurkuma, 1 EL Zitronensaft und 1 EL Ingwer-Knoblauch-Paste vermengen. Mindestens 30 Minuten, besser 2–4 Stunden, im Kühlschrank marinieren.",
+      "Die 800 g Hähnchen in mundgerechte Stücke schneiden. Mit 150 g Naturjoghurt, 1 TL Salz, ½ TL Kurkuma, 1 EL Zitronensaft und 1 EL Ingwer-Knoblauch-Paste vermengen. Mindestens 30 Minuten, besser 2–4 Stunden, im Kühlschrank marinieren.",
+    ],
+  ],
+};
 function migrate(saved, base) {
   if (saved?.version === 2) {
     for (const r of saved.recipes) {
       const [old, title] = renamed[r.id] || [];
       if (old && r.title === old) r.title = title;
+      for (const [before, after] of reworded[r.id] || [])
+        r.steps = r.steps?.map((step) => (step === before ? after : step));
     }
     return saved;
   }

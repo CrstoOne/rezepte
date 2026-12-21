@@ -97,6 +97,20 @@ test("Alte Demos ausblenden, eigene Einträge und Einkäufe behalten", () => {
   assert.equal(result.items[0].text, "Öl");
   assert.equal(migrate(result, recipes), result);
 });
+test("Gespeicherte Rezepte bekommen korrigierte Schritte, eigene Änderungen bleiben", () => {
+  const korma = recipes.find((r) => r.id === "kueche-9");
+  const old = korma.steps[1].replace(/^Die /, "Das ");
+  const saved = {
+    version: 2,
+    recipes: [
+      { ...korma, steps: [korma.steps[0], old] },
+      { ...korma, id: "kueche-9", steps: ["Eigener Text"] },
+    ],
+  };
+  const result = migrate(saved, recipes);
+  assert.match(result.recipes[0].steps[1], /^Die 800 g Hähnchen/);
+  assert.deepEqual(result.recipes[1].steps, ["Eigener Text"]);
+});
 test("Zufallsauswahl überspringt das zuletzt gezeigte Gericht", () => {
   for (const r of recipes) {
     assert.notEqual(drawRecipe(recipes, r.id, () => 0).id, r.id);
@@ -149,6 +163,13 @@ test("Hebt Zutaten mit Menge in der Zubereitung fett hervor", () => {
       "Wasser",
     ]),
     "[10 g Hefe] oder [3,5 g Trockenhefe] im Wasserbad",
+  );
+  assert.equal(
+    bold("Für die Ingwer-Knoblauch-Paste 3 Knoblauchzehen schälen.", [
+      "3 Knoblauchzehen",
+      "1 TL Ingwer-Knoblauch-Paste",
+    ]),
+    "Für die [Ingwer-Knoblauch-Paste] [3 Knoblauchzehen] schälen.",
   );
   assert.equal(
     highlightIngredients("<b>Salz</b>", ["Salz"], (t) =>
