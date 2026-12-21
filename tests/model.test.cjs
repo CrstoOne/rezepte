@@ -106,3 +106,15 @@ test("Timer berücksichtigen abgelaufene Zeit, Pausen und Stunden", () => {
   assert.equal(clockText(3605), "01:00:05");
   assert.equal(clockText(30), "00:30");
 });
+test("Gespeicherte Korma-Rezepte bekommen die neuen Titel, eigene Titel bleiben", () => {
+  const saved = {
+    version: 2,
+    recipes: [
+      { id: "kueche-3", title: "Chicken Korma mit Kokoscreme" },
+      { id: "kueche-9", title: "Mein Kurma" },
+    ],
+  };
+  const result = migrate(saved, recipes);
+  assert.equal(result.recipes[0].title, "Nordindisches Chicken Korma");
+  assert.equal(result.recipes[1].title, "Mein Kurma");
+});

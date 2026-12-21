@@ -222,7 +222,7 @@ const collection = [
   },
   {
     id: "kueche-3",
-    title: "Chicken Korma mit Kokoscreme",
+    title: "Nordindisches Chicken Korma",
     category: "Hauptgerichte",
     level: "Mittel",
     portions: 2,
@@ -836,7 +836,7 @@ const collection = [
   },
   {
     id: "kueche-9",
-    title: "Chicken Korma mit Kokosmilch",
+    title: "Südindisches Chicken Kurma",
     category: "Hauptgerichte",
     level: "Mittel",
     portions: 4,

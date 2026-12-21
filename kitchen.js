@@ -53,8 +53,20 @@ function clockText(seconds) {
 function remaining(t, now = Date.now()) {
   return Math.max(0, t.end == null ? t.left : Math.ceil((t.end - now) / 1000));
 }
+// Umbenannte Rezepte der Sammlung: alter Titel → neuer Titel, solange
+// der gespeicherte Titel nicht von Hand geändert wurde.
+const renamed = {
+  "kueche-3": ["Chicken Korma mit Kokoscreme", "Nordindisches Chicken Korma"],
+  "kueche-9": ["Chicken Korma mit Kokosmilch", "Südindisches Chicken Kurma"],
+};
 function migrate(saved, base) {
-  if (saved?.version === 2) return saved;
+  if (saved?.version === 2) {
+    for (const r of saved.recipes) {
+      const [old, title] = renamed[r.id] || [];
+      if (old && r.title === old) r.title = title;
+    }
+    return saved;
+  }
   // Retain personal records and shopping items. Keep legacy examples out of the new collection.
   const own = saved?.recipes.filter((r) => !r.id.startsWith("demo-")) || [];
   return {
