@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#faf7f1" />
     <title>Signature Dish · Mein Kochbuch</title>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=5" />
@@ -14,8 +19,22 @@
     />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4" />
     <meta name="apple-mobile-web-app-title" content="Signature Dish" />
-    <link rel="manifest" href="assets/manifest.webmanifest" />
-    <link rel="preload" as="image" href="assets/teller-0.jpg" />
+    <link rel="manifest" href="assets/manifest.webmanifest?v=5" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="assets/instrument-serif.woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="assets/dm-sans.woff2"
+      crossorigin
+    />
+    <link rel="preload" as="image" href="assets/teller-0.webp" />
     <link rel="stylesheet" href="app.css?v=dev" />
     <link rel="stylesheet" href="bistro.css?v=dev" />
     <script defer src="icons.js?v=dev"></script>

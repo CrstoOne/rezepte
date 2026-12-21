@@ -4,7 +4,7 @@ Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die 
 
 ## Online öffnen
 
-Nach jedem Merge in `main` veröffentlicht GitHub Actions die App automatisch auf GitHub Pages unter https://crstoone.github.io/rezepte/. Rezepte, Favoriten und Einkaufsliste bleiben auch dort nur im jeweiligen Browser gespeichert.
+Nach jedem Merge in `main` veröffentlicht GitHub Actions die App automatisch auf GitHub Pages unter https://crstoone.github.io/rezepte/. Rezepte, Favoriten und Einkaufsliste bleiben auch dort nur im jeweiligen Browser gespeichert. Nach dem ersten Besuch startet die App auch ohne Netz.
 
 ## Lokal starten
 
@@ -18,18 +18,18 @@ Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Signature
 - Unter **Meine Rezepte** kannst du nach Namen und Zutaten suchen, nach Kategorie, Dauer und Schwierigkeit filtern und Favoriten markieren.
 - Tippe auf das Gericht, um die Zutaten, den ursprünglichen Ablauf und die Hinweise zu lesen. Die Portionswahl rechnet Mengen am Zeilenanfang für die Zutaten und die Einkaufsliste um. Freitext, Mengen im Anleitungstext, Backformen und Garzeiten bleiben unverändert.
 - **Kochen starten** öffnet die erste offene Aufgabe. Tippe auf eine Zeile für die Anleitung und hake den Schritt rechts ab. Die Hinweise zeigen, welche Arbeiten sich während Wartezeiten anbieten. Beim Vorheizen bestätigst du selbst, wann der Ofen heiß ist.
-- Timer lassen sich einzeln starten, pausieren und parallel nutzen. Tippe auf den laufenden Timer, um zum Schritt zurückzukehren. Bei Zeitspannen ist der Timer ein erster Kontrollpunkt. Halte die Seite für den Signalton geöffnet und im Vordergrund. Hintergrundtabs und gesperrte Geräte können Meldungen verzögern.
+- Timer lassen sich einzeln starten, pausieren und parallel nutzen. Tippe auf den laufenden Timer, um zum Schritt zurückzukehren. Bei Zeitspannen ist der Timer ein erster Kontrollpunkt. Halte die Seite für den Signalton geöffnet und im Vordergrund. Beim Kochen und bei laufenden Timern bleibt der Bildschirm an, wenn der Browser das unterstützt. Hintergrundtabs und gesperrte Geräte können Meldungen verzögern.
 - **Neues Rezept** speichert einen eigenen Eintrag mit optionalem Foto. Verwende je Zutat und Schritt eine eigene Zeile. Wenn du die Zubereitung änderst, werden die Phasen aus den neuen Zeilen gebildet. Die individuellen Ablaufhinweise und der Kochfortschritt dieses Rezepts entfallen dabei.
 
 ## Daten und Bilder
 
 Der Startbestand steht in [recipes.js](recipes.js). Es gibt keinen automatischen Abgleich mit dem ChatGPT-Projekt. Änderungen an Rezepten, eigene Fotos, Favoriten, Kochfortschritt, Timer und Einkaufsliste bleiben in IndexedDB im verwendeten Browserprofil unter der aufgerufenen Adresse. Beim Löschen der Websitedaten gehen lokale Änderungen verloren. Es gibt keinen Geräteabgleich und keine Cloud-Sicherung.
 
-Die [Illustrationen](assets/Bilder.md) wurden zu den Gerichten und Zutaten generiert. Für das Kochen gelten die Zutatenlisten. DM Sans, EB Garamond, Cormorant Garamond, IM Fell English SC und die Lucide-Symbole sind lokal eingebunden. Die Lizenztexte liegen unter `assets`.
+Die [Illustrationen](assets/Bilder.md) wurden zu den Gerichten und Zutaten generiert. Für das Kochen gelten die Zutatenlisten. DM Sans, Instrument Serif und die Lucide-Symbole sind lokal eingebunden. Die Lizenztexte liegen unter `assets`.
 
 ## Entwicklung
 
-HTML, CSS und JavaScript laufen ohne Build-Schritt. Die Kochphasen und Timer stehen in `kitchen.js`, die Suche und die Mengenberechnung in `model.js`, die übrige Bedienung und Datenspeicherung in `app.js`.
+HTML, CSS und JavaScript laufen ohne Build-Schritt. Die Kochphasen und Timer stehen in `kitchen.js`, die Suche und die Mengenberechnung in `model.js`, die übrige Bedienung und Datenspeicherung in `app.js`. `sw.js` hält die Dateien für den Offline-Betrieb bereit; neue Dateien gehören dort, in `server.mjs` und in den Pages-Workflow. Die Content-Security-Policy in `index.html` erlaubt nur eigene Dateien.
 
 ```sh
 npm test

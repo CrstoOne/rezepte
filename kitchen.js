@@ -16,21 +16,27 @@ function stationsFor(recipe) {
       tasks: recipe.steps
         .slice(start, Math.floor(((i + 1) * length) / phases.length))
         .map((s, j) => {
-          const time = s.match(
-            /\b(\d+)\s*(Minuten?|Min\.|Sekunden?|Stunden?)\b/i,
-          );
-          const seconds = time
-            ? +time[1] *
-              (/^min/i.test(time[2]) ? 60 : /^st/i.test(time[2]) ? 3600 : 1)
-            : 0;
           return {
             step: start + j,
             title: "Schritt " + (start + j + 1),
-            seconds,
+            seconds: secondsIn(s),
           };
         }),
     };
   });
+}
+// Erste Zeitangabe eines Schritts. Bei Spannen zählt der kleinere Wert.
+function secondsIn(text) {
+  const time = text.match(
+    /(\d*\s?[½¼¾]|\d+(?:[.,]\d+)?)(?:\s*(?:[-–]|bis)\s*[\d.,½¼¾]+)?\s*(Min|Sek|Stunde|Std)(?:uten?|unden?|n)?(?![a-zäöü])/i,
+  );
+  if (!time) return 0;
+  const part = { "½": 0.5, "¼": 0.25, "¾": 0.75 }[time[1].slice(-1)];
+  const amount = part
+    ? Number(time[1].slice(0, -1)) + part
+    : Number(time[1].replace(",", "."));
+  const unit = time[2].toLowerCase();
+  return Math.round(amount * (unit === "min" ? 60 : unit === "sek" ? 1 : 3600));
 }
 function portions(r, n = r.portions) {
   if (r.unit === "Stück") return n + " Stück";
@@ -117,7 +123,7 @@ function stationRows(r) {
 function sprite(tile, isIngredient = false) {
   const size = isIngredient ? 4 : 3;
   const url = isIngredient ? "zutaten" : "teller-" + Math.floor(tile / 9);
-  return `<span aria-hidden="true" class="dish" style="background-image:url(assets/${url}.jpg);background-size:${size * 100}%;background-position:${((tile % size) * 100) / (size - 1)}% ${((Math.floor(tile / size) % size) * 100) / (size - 1)}%"></span>`;
+  return `<span aria-hidden="true" class="dish" style="background-image:url(assets/${url}.webp);background-size:${size * 100}%;background-position:${((tile % size) * 100) / (size - 1)}% ${((Math.floor(tile / size) % size) * 100) / (size - 1)}%"></span>`;
 }
 function stepPicture(r, t) {
   if (r.tile === 0 && t.step === 0) return sprite(33);
@@ -243,7 +249,7 @@ function renderKitchen() {
     .join("");
   guide.innerHTML = `<div class="guide-head">
     <button class="mobile-back" aria-label="Zurück zur Küche" data-action="home">${icon("arrow-left")}</button>
-    <button class="guide-title" ${showDetails}>${title}</button>
+    <${data.cooking ? "h1" : "div"} class="guide-heading"><button class="guide-title" ${showDetails}>${title}</button></${data.cooking ? "h1" : "div"}>
     <button class="ingredients-link" ${showDetails}>${icon("list")}Zutaten</button>
     ${state.started ? `<button class="iconBtn" data-action="restart" aria-label="Fortschritt zurücksetzen" title="Fortschritt zurücksetzen">${icon("reset")}</button>` : ""}
     </div>
@@ -418,7 +424,7 @@ async function kitchenAction(button) {
         data.current = t.recipe;
         showTask(activeRecipe(), t.key);
         data.cooking = true;
-        page = "kitchen";
+        enter("kitchen");
       } else if (action === "timerClose") data.timers.splice(i, 1);
       else if (t.end == null) t.end = Date.now() + t.left * 1000;
       else {
@@ -454,6 +460,7 @@ function startChime() {
 function chime() {
   if (!audioContext) return;
   const ctx = audioContext;
+  ctx.resume().catch(() => {});
   for (let i = 0; i < 3; i++) {
     const oscillator = ctx.createOscillator(),
       gain = ctx.createGain(),
@@ -464,6 +471,27 @@ function chime() {
     oscillator.connect(gain).connect(ctx.destination);
     oscillator.start(time);
     oscillator.stop(time + 0.35);
+  }
+}
+// Beim Kochen und bei laufenden Timern bleibt der Bildschirm an. Das System
+// gibt die Sperre frei, sobald die Seite in den Hintergrund geht.
+let wakeLock = null;
+function keepAwake() {
+  if (!navigator.wakeLock) return;
+  const wanted =
+    document.visibilityState === "visible" &&
+    ((page === "kitchen" && data.cooking) ||
+      data.timers.some((t) => t.end != null && remaining(t) > 0));
+  if (wanted && !wakeLock) {
+    const request = navigator.wakeLock.request("screen");
+    wakeLock = request;
+    const clear = () => {
+      if (wakeLock === request) wakeLock = null;
+    };
+    request.then((lock) => lock.addEventListener("release", clear), clear);
+  } else if (!wanted && wakeLock) {
+    wakeLock.then((lock) => lock.release()).catch(() => {});
+    wakeLock = null;
   }
 }
 function renderTimers() {
@@ -496,11 +524,13 @@ function tickTimers() {
   });
   if (changed) {
     renderTimers();
+    keepAwake();
     save();
   }
 }
 if (typeof module !== "undefined")
   module.exports = {
+    secondsIn,
     stationsFor,
     stationRows,
     drawRecipe,

@@ -2,7 +2,7 @@
 
 Die Illustrationen wurden mit der integrierten Bildgenerierung erstellt. Die App verwendet Ausschnitte aus den lokal gespeicherten JPEG-Dateien. Die Bilder dienen der Orientierung. Maßgeblich sind die Zutatenlisten der Rezepte.
 
-## teller-0.jpg
+## teller-0.webp
 
 One square professional overhead flat-lay product photograph to use as an image sprite atlas. Exactly NINE equal-sized round white porcelain plates arranged perfectly in a symmetrical 3 by 3 grid on a PURE WHITE seamless studio background. Square canvas. Plate centers at 1/6, 1/2, 5/6 in both directions. Each plate fills 88 percent of its cell width, 29% of the full image width. White space all around every plate. Each perfect circle is fully visible, equally large, no overlap, no cropping, nothing outside the plates. Absolutely vertical top-down orthographic view, all plates circles. The food fills every plate, vibrant and mouth-watering, beautifully realistic and detailed textures, crisp natural window light from top left, very subtle shadow, premium cooking app food photography. No cutlery, no props, no text, no lines, no borders or captions. Do not mix dishes. EXACT contents in reading order:
 1. spaghetti alla puttanesca tossed with a vivid chunky red tomato sauce, plenty of dark black olives, capers and parsley
@@ -15,7 +15,7 @@ One square professional overhead flat-lay product photograph to use as an image 
 8. deep ruby red beet salad with torched goat cheese discs, walnuts and chives
 9. Indian chicken korma in more orangey coconut milk sauce with onions and spices
 
-## teller-1.jpg
+## teller-1.webp
 
 One square professional overhead flat-lay product photograph to use as an image sprite atlas. Exactly NINE equal-sized round white porcelain plates arranged perfectly in a symmetrical 3 by 3 grid on a PURE WHITE seamless studio background. Square canvas. Plate centers at 1/6, 1/2, 5/6 in both directions. Each plate fills 88 percent of its cell width, 29% of the full image width. White space all around every plate. Each perfect circle is fully visible, equally large, no overlap, no cropping, nothing outside the plates. Absolutely vertical top-down orthographic view, all plates circles. The food fills every plate, vibrant and mouth-watering, beautifully realistic and detailed textures, crisp natural window light from top left, very subtle shadow, premium cooking app food photography. No cutlery, no props, no text, no lines, no borders or captions. Do not mix dishes. EXACT contents in reading order:
 1. thin cucumber slices, red onion slivers and dill in a creamy dressing
@@ -28,7 +28,7 @@ One square professional overhead flat-lay product photograph to use as an image 
 8. warm sliced octopus salad with golden saffron potatoes, roast cherry tomatoes, celery
 9. Obazda Bavarian orange cheese spread with thin red onion rings and chives
 
-## teller-2.jpg
+## teller-2.webp
 
 One square professional overhead flat-lay product photograph to use as an image sprite atlas. Exactly NINE equal-sized round white porcelain plates arranged perfectly in a symmetrical 3 by 3 grid on a PURE WHITE seamless studio background. Square canvas. Plate centers at 1/6, 1/2, 5/6 in both directions. Each plate fills 88 percent of its cell width, 29% of the full image width. White space all around every plate. Each perfect circle is fully visible, equally large, no overlap, no cropping, nothing outside the plates. Absolutely vertical top-down orthographic view, all plates circles. The food fills every plate, vibrant and mouth-watering, beautifully realistic and detailed textures, crisp natural window light from top left, very subtle shadow, premium cooking app food photography. No cutlery, no props, no text, no lines, no borders or captions. Do not mix dishes. EXACT contents in reading order:
 1. creamy hummus swirled in a bowl with olive oil
@@ -41,7 +41,7 @@ One square professional overhead flat-lay product photograph to use as an image 
 8. spaghetti Bolognese with rich red minced meat ragù
 9. square ricotta spinach ravioli in brown butter, whole sage leaves, parmesan shavings and balsamic drops
 
-## teller-3.jpg
+## teller-3.webp
 
 One square professional overhead flat-lay product photograph to use as an image sprite atlas. Exactly NINE equal-sized round white porcelain plates arranged perfectly in a symmetrical 3 by 3 grid on a PURE WHITE seamless studio background. Square canvas. Plate centers at 1/6, 1/2, 5/6 in both directions. Each plate fills 88 percent of its cell width, 29% of the full image width. White space all around every plate. Each perfect circle is fully visible, equally large, no overlap, no cropping, nothing outside the plates. Absolutely vertical top-down orthographic view, all plates circles. The food fills every plate, vibrant and mouth-watering, beautifully realistic and detailed textures, crisp natural window light from top left, very subtle shadow, premium cooking app food photography. No cutlery, no props, no text, no lines, no borders or captions. Do not mix dishes. EXACT contents in reading order:
 1. creamy salad dressing with finely chopped dill and chives
@@ -54,6 +54,6 @@ One square professional overhead flat-lay product photograph to use as an image 
 8. a white bowl of peeled red canned plum tomatoes and juice
 9. a white bowl with fresh flat leaf parsley leaves
 
-## zutaten.jpg
+## zutaten.webp
 
 One square professional photorealistic overhead flat-lay product photograph to use as an icon atlas. Exactly SIXTEEN equally large round white bowls on pure white background in a perfect symmetrical grid of 4 columns by 4 rows, all seen vertically from the top, no angles. Each bowl occupies most of one square tile, 23 percent of overall image width. White space between bowls. Very clean, natural daylight, fully visible circular rims, soft shadows, vibrant ingredient colors, nothing outside the bowls. No type, no text, no borders. Exact contents in reading order. TOP row: one stainless steel saucepan without handles filled with bubbling boiling clear water, raw onion diced with chopped garlic, bundle of uncooked yellow spaghetti, finely grated Parmesan cheese in bowl. SECOND row: cubed pale yellow butter, two cracked eggs in a white bowl showing yellow yolks, white flour, dark chocolate chunks. THIRD row: small dish golden olive oil, green cucumber slices, bright ground curry spices, heavy whipped cream. FOURTH row: cooked white rice, lemon wedges, peeled chopped potatoes, sliced raw vibrant green asparagus.
