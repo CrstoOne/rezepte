@@ -306,6 +306,20 @@ async function kitchenAction(button) {
       modal.close();
       break;
     case "shuffle": {
+      if (index === "favorites") {
+        const favs = data.recipes.filter((f) => f.favorite);
+        if (!favs.some((f) => f.id !== r.id)) {
+          notify(
+            favs.length
+              ? "Das ist schon dein einziger Favorit. Markiere weitere Gerichte mit dem Herz."
+              : "Noch keine Favoriten. Markiere Gerichte mit dem Herz, dann losen wir daraus.",
+          );
+          return;
+        }
+        data.current = drawRecipe(favs, r.id).id;
+        expanded = null;
+        break;
+      }
       const meals = data.recipes.filter((r) =>
         ["Pasta", "Hauptgerichte", "Salate", "Suppen"].includes(r.category),
       );
