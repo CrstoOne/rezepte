@@ -295,3 +295,36 @@ test("Sammlung sichern, auf neuem Gerät einlesen und rückgängig machen", asyn
   await expect(favorites).toContainText("Noch keine");
   await fresh.close();
 });
+
+test("Der Pulpo-Salat landet Teil für Teil auf dem Teller", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".piece").first()).toBeAttached();
+  // Wie viele Teile liegen schon, und wie sichtbar ist das fertige Bild?
+  const state = async (share) => {
+    await page.evaluate((share) => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const room = document.querySelector(".finale-track").offsetHeight -
+        document.querySelector(".finale").offsetHeight;
+      scrollTo(0, max - room * (1 - share));
+      fly();
+    }, share);
+    return page.evaluate(() => ({
+      total: document.querySelectorAll(".piece").length,
+      landed: [...document.querySelectorAll(".piece")].filter(
+        (el) => el.style.getPropertyValue("--k") === "0.000",
+      ).length,
+      dish: Number(getComputedStyle(document.querySelector(".place-dish")).opacity),
+      plate: Math.round(document.querySelector(".place").getBoundingClientRect().top),
+    }));
+  };
+  const early = await state(0.1);
+  const middle = await state(0.5);
+  const end = await state(1);
+  expect(early.landed).toBe(0);
+  expect(middle.landed).toBeGreaterThan(0);
+  expect(middle.landed).toBeLessThan(middle.total);
+  expect(middle.dish).toBe(0);
+  expect(middle.plate).toBe(end.plate);
+  expect(end.landed).toBe(end.total);
+  expect(end.dish).toBe(1);
+});

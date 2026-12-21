@@ -30,14 +30,8 @@ const files = {
   "/assets/dm-sans.woff2": "font/woff2",
   "/assets/pulpo/dish.webp": "image/webp",
   "/assets/pulpo/plate.webp": "image/webp",
-  "/assets/pulpo/potatoes.webp": "image/webp",
-  "/assets/pulpo/octopus.webp": "image/webp",
-  "/assets/pulpo/tomatoes.webp": "image/webp",
-  "/assets/pulpo/celery.webp": "image/webp",
-  "/assets/pulpo/hero/potatoes.webp": "image/webp",
-  "/assets/pulpo/hero/octopus.webp": "image/webp",
-  "/assets/pulpo/hero/tomatoes.webp": "image/webp",
-  "/assets/pulpo/hero/celery.webp": "image/webp",
+  "/assets/pulpo/pieces.webp": "image/webp",
+  "/assets/pulpo/shade.webp": "image/webp",
 };
 createServer(async (req, res) => {
   const path = req.url.split("?")[0];

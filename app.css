@@ -2166,6 +2166,8 @@ dialog,
 #start {
   position: relative;
   overflow: hidden;
+  /* clip statt hidden, sonst kann der Teller am Ende nicht stehen bleiben */
+  overflow: clip;
 }
 #start > :not(.floaters) {
   position: relative;
@@ -2323,11 +2325,7 @@ dialog,
   z-index: 0 !important;
   pointer-events: none;
 }
-.exploded {
-  position: absolute;
-  aspect-ratio: 1;
-}
-#start > .finale {
+#start > .finale-track {
   z-index: 0;
 }
 #start .start-tiles button,
@@ -2335,45 +2333,59 @@ dialog,
 #start .today-shuffle {
   background: #ffffffb8;
 }
-.layer {
+.piece {
   position: absolute;
-  inset: 0;
-  will-change: transform;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
   --k: 1;
-  --swap: 0;
 }
-/* Nur die sichtbare Einzelzutat wirft Schatten: spart beim Scrollen die Hälfte. */
-.layer .hero-cut {
-  filter: drop-shadow(
-    0 calc(26px * var(--k)) calc(14px * var(--k))
-      rgb(74 46 26 / calc(0.25 * var(--k)))
-  );
-  opacity: calc(1 - var(--swap));
-}
-.layer .plate-cut {
-  opacity: var(--swap);
-}
-.layer img {
+.piece > span,
+.piece i {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
   display: block;
-  transform: translate(calc(var(--x) * var(--k)), calc(var(--y) * var(--k)))
-    rotate(calc(var(--r) * var(--k)));
 }
-.layer:nth-child(odd) img {
+.piece > span {
   animation: hover 6s ease-in-out infinite;
 }
-.layer:nth-child(even) img {
+.piece:nth-child(3n) > span {
   animation: hover 7s ease-in-out -3s infinite;
+}
+.piece:nth-child(3n + 1) > span {
+  animation: hover 5.4s ease-in-out -1.6s infinite;
+}
+.piece-cut,
+.piece-clean {
+  background-image: url("assets/pulpo/pieces.webp");
+  background-repeat: no-repeat;
+}
+/* Im Flug ist jede Kartoffel ganz und hell. Der Schatten aus dem fertigen Bild
+   kommt erst, wenn der Pulpo über ihr landet. */
+.piece-clean {
+  opacity: calc(1 - var(--shade, 0));
+}
+.piece-shadow {
+  background: radial-gradient(closest-side, rgb(74 46 26 / 0.22), transparent);
+  transform: translateY(calc(34px * var(--k))) scale(1.25);
+  opacity: var(--k);
 }
 @keyframes hover {
   50% {
-    translate: 0 calc(-8px * var(--k));
+    translate: 0 calc(-7px * var(--k));
   }
 }
+/* Zusätzlicher Scrollweg: Solange steht der Teller, und die Teile landen. */
+.finale-track::after {
+  content: "";
+  display: block;
+  height: 85svh;
+}
+.still .finale-track::after {
+  display: none;
+}
 .finale {
+  position: sticky;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2393,10 +2405,12 @@ dialog,
   width: 100%;
   height: 100%;
 }
-/* Überblendung aufs fertige Gericht folgt dem Scrollen, ohne harten Wechsel */
+/* Die Schatten zwischen den Teilen kommen mit den letzten Landungen. Das
+   fertige Bild erscheint erst, wenn alles liegt, und ist dann deckungsgleich. */
+.place-shade {
+  opacity: var(--shade, 0);
+}
 .place-dish {
-  /* Die Schichten sind aus diesem Bild ausgeschnitten: am Ende kommen nur
-     noch die feinen Schatten auf dem Teller dazu. */
   opacity: var(--dish, 0);
 }
 .still .place-dish {
@@ -2420,7 +2434,7 @@ dialog,
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .layer img {
+  .piece > span {
     animation: none;
   }
 }

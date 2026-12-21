@@ -1,9 +1,11 @@
 # Pulpo-Salat als Exploded View
 
-Generiert am 19. Dezember 2026 über kie.ai: das fertige Gericht mit `google/nano-banana`, die Einzelteile (Teller, Pulpo, Cherrytomaten, Sellerie) mit `google/nano-banana-edit` aus diesem Bild, freigestellt mit `recraft/remove-background`. Alle Ebenen liegen auf derselben quadratischen Leinwand (640 × 640, WebP mit Transparenz).
+`dish.webp` ist das fertige Gericht, am 19. Dezember 2026 über kie.ai mit `google/nano-banana` erzeugt und mit `recraft/remove-background` freigestellt (640 × 640, WebP mit Transparenz).
 
-Am 19. Dezember 2026 überarbeitet: Gericht und Kartoffel-Schicht zeigen jetzt rund ausgestochene, in Safranwasser gegarte Kartoffeln statt Bratkartoffeln, und die Limette ist entfernt.
+Seit dem 21. Dezember 2026 besteht der Flug aus Einzelteilen statt aus vier Schichten:
 
-Seit dem 19. Dezember 2026 sind die Schichten Kartoffeln, Pulpo, Tomaten und Sellerie direkt aus `dish.webp` ausgeschnitten (Watershed-Segmentierung mit Hand-Startpunkten pro Zutat), und `plate.webp` ist derselbe Teller mit leerer Mitte. Übereinandergelegt ergeben sie genau das fertige Bild, so dass die Animation ohne sichtbaren Wechsel ins Bild übergeht.
+- `pieces.webp`: jeder Pulpo-Arm, jede Kartoffel, Tomate und jedes Selleriestück einzeln, aus `dish.webp` ausgeschnitten. Verdeckte Stellen sind ergänzt, sichtbare unverändert. Vier Kartoffeln liegen ganz unter dem Pulpo. Dazu eine ganze, unbeschattete Kartoffel für den Flug. Die Koordinaten stehen in `PIECES` in `app.js`.
+- `shade.webp`: die Schatten zwischen den Teilen. Sie kommen, während der Pulpo landet.
+- `plate.webp`: derselbe Teller, leer.
 
-`hero/` enthält die ursprünglichen, vollständigen Einzelzutaten. Sie sind oben im Bild und am Anfang des Flugs zu sehen; unterwegs blenden sie in die ausgeschnittenen Stücke über, die dann pixelgenau auf dem Teller landen.
+Teller, Schatten und Teile übereinander ergeben wieder `dish.webp`, daher ist der Übergang am Ende nicht zu sehen.

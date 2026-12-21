@@ -25,14 +25,8 @@ const assets = [
   "zutaten.webp",
   "pulpo/dish.webp",
   "pulpo/plate.webp",
-  "pulpo/potatoes.webp",
-  "pulpo/octopus.webp",
-  "pulpo/tomatoes.webp",
-  "pulpo/celery.webp",
-  "pulpo/hero/potatoes.webp",
-  "pulpo/hero/octopus.webp",
-  "pulpo/hero/tomatoes.webp",
-  "pulpo/hero/celery.webp",
+  "pulpo/pieces.webp",
+  "pulpo/shade.webp",
 ].map((file) => "assets/" + file);
 
 self.addEventListener("install", (event) => {
