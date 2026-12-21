@@ -50,7 +50,7 @@ test("Auswahl speichern und die Ofentemperatur während des Backens sehen", asyn
 test("Kategorien, Suche, Filter und Sortierung", async ({ page }, info) => {
   await page.evaluate(async () => {
     const image = new Image();
-    image.src = "assets/teller-0.jpg";
+    image.src = "assets/teller-0.webp";
     await image.decode();
     await document.fonts.ready;
   });
@@ -111,7 +111,9 @@ test("Rezept mit Foto anlegen, favorisieren, bearbeiten und löschen", async ({
   await dialog
     .getByLabel(/Zubereitung/)
     .fill("Äpfel schneiden.\nMit Zimt bestreuen.");
-  await dialog.locator("input[type=file]").setInputFiles("assets/teller-0.jpg");
+  await dialog
+    .locator("input[type=file]")
+    .setInputFiles("assets/teller-0.webp");
   await button(page, "Rezept speichern").click();
   await button(dialog, "Favorit – Test <Kuchen>").click();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
@@ -178,4 +180,68 @@ test("Alle Stationen abschließen", async ({ page }) => {
   }
   await expect(page.getByText(/Guten Appetit/)).toBeVisible();
   await expect(button(page, "Kochen starten")).toBeVisible();
+});
+test("Zurück schließt erst das Fenster und wechselt dann die Seite", async ({
+  page,
+}) => {
+  await page.locator(".library").click();
+  await page.locator(".card").first().click();
+  await expect(page.locator("#modal")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#modal")).toBeHidden();
+  await expect(page.locator("#collection")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#kitchen")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#start")).toBeVisible();
+});
+test("Zurück verwirft keine Eingaben ohne Nachfrage", async ({ page }) => {
+  await button(page, "Neues Rezept").click();
+  await page.getByLabel("Rezeptname").fill("Halb fertig");
+  await page.goBack();
+  await expect(page.locator("#confirm")).toBeVisible();
+  await button(page, "Abbrechen").last().click();
+  await expect(page.getByLabel("Rezeptname")).toHaveValue("Halb fertig");
+});
+test("Herz im Finale der Startseite zählt sofort als Favorit", async ({
+  page,
+}) => {
+  await button(page, "Zur Startseite").click();
+  await page.locator(".finale-name").click();
+  await page.locator("#modal .heart").click();
+  await expect(page.locator("#modal .heart")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await button(page, "Schließen").click();
+  await expect(
+    page.locator(".start-tiles button", { hasText: "Favoriten" }),
+  ).toContainText("1 Lieblingsgericht");
+});
+test("Zwei offene Tabs überschreiben sich nicht", async ({ page, context }) => {
+  const other = await context.newPage();
+  await other.goto("/");
+  await other
+    .locator(".start-tiles button", { hasText: "Einkaufsliste" })
+    .click();
+  await page.locator("#kitchen .shortcuts [data-page=shopping]").click();
+  await page.getByLabel("Artikel", { exact: true }).fill("Essig");
+  await button(page, "Hinzufügen").click();
+  await expect(other.getByLabel("Essig", { exact: true })).toBeVisible();
+  await other.getByLabel("Artikel", { exact: true }).fill("Öl");
+  await button(other, "Hinzufügen").click();
+  await expect(page.locator(".item")).toHaveCount(2);
+});
+test("Startet auch ohne Netz", async ({ page, context }) => {
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator("#start h1")).toHaveText("Signature Dishes");
+  await page
+    .locator(".start-tiles button", { hasText: "Meine Rezepte" })
+    .click();
+  await expect(page.locator("article")).toHaveCount(33);
 });

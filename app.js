@@ -44,14 +44,7 @@ async function start() {
       req.onerror = () => reject(req.error);
       req.onsuccess = () => resolve(req.result);
     });
-    const saved = await new Promise((resolve, reject) => {
-      const req = db
-        .transaction("collection")
-        .objectStore("collection")
-        .get("state");
-      req.onerror = () => reject(req.error);
-      req.onsuccess = () => resolve(req.result);
-    });
+    const saved = await load();
     if (saved && !saved.version) {
       // Preserve the full legacy state, including any local changes to the retired demo entries.
       const backup = db.transaction("collection", "readwrite");
@@ -71,12 +64,50 @@ async function start() {
   }
   // Mid-cooking reloads go straight back to the stove.
   if (data.cooking && activeRecipe()) page = "kitchen";
+  history.replaceState({ page }, "");
   render();
+  tabs?.addEventListener("message", syncTab);
+  addEventListener("popstate", goBack);
   document.addEventListener("click", handleClick);
   setInterval(tickTimers, 500);
-  document.addEventListener("visibilitychange", tickTimers);
+  document.addEventListener("visibilitychange", () => {
+    tickTimers();
+    keepAwake();
+  });
+  // Nach dem Neuladen braucht der Signalton wieder eine Berührung.
+  document.addEventListener("pointerdown", () => {
+    if (data.timers.length) startChime();
+  });
 }
 
+function load() {
+  return new Promise((resolve, reject) => {
+    const req = db
+      .transaction("collection")
+      .objectStore("collection")
+      .get("state");
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => resolve(req.result);
+  });
+}
+// Ist die App in mehreren Tabs offen, übernehmen die anderen jede Änderung.
+// Sonst würde der zuletzt speichernde Tab die übrigen überschreiben.
+const tabs =
+  typeof BroadcastChannel === "undefined"
+    ? null
+    : new BroadcastChannel("kochbuch");
+async function syncTab() {
+  const saved = db && (await load().catch(() => null));
+  if (!saved) return;
+  data = migrate(saved, collection);
+  if (selected) {
+    const current = data.recipes.find((r) => r.id === selected.id);
+    if (!current && modal.open && modal.className === "detail") modal.close();
+    selected = current || selected;
+  }
+  render();
+}
+let persistAsked = false;
 async function save() {
   if (!db) return;
   document.body.setAttribute("aria-busy", "true");
@@ -88,6 +119,12 @@ async function save() {
       tx.objectStore("collection").put(data, "state");
     });
     $("#storageError").hidden = true;
+    tabs?.postMessage("saved");
+    if (!persistAsked) {
+      // Bittet den Browser, die Sammlung bei Speicherdruck nicht zu löschen.
+      persistAsked = true;
+      navigator.storage?.persist?.().catch(() => {});
+    }
   } catch {
     $("#storageError").hidden = false;
   } finally {
@@ -128,8 +165,10 @@ function render() {
     shopping: "Einkaufsliste",
   };
   renderTimers();
+  keepAwake();
   document.body.classList.toggle("inKitchen", page === "kitchen");
   document.body.classList.toggle("onStart", page === "start");
+  document.body.classList.toggle("onShopping", page === "shopping");
   $("#kitchen").hidden = page !== "kitchen";
   $("#start").hidden = page !== "start";
   $(".top").hidden = page === "kitchen" || page === "start";
@@ -385,7 +424,8 @@ function measureFlight() {
   fly();
 }
 function fly() {
-  if (!flight) return;
+  flightFrame = 0;
+  if (!flight || page !== "start") return;
   const max = document.documentElement.scrollHeight - innerHeight;
   const raw = max < 40 ? 1 : clamp01(scrollY / max);
   // Bühne und Teller jedes Mal frisch messen: Schriften und Bilder können das
@@ -441,8 +481,24 @@ function fly() {
   start.style.setProperty("--dish", smooth(0.9, 1).toFixed(3));
   start.classList.toggle("landed", raw > 0.97);
 }
-addEventListener("scroll", () => requestAnimationFrame(fly), { passive: true });
-addEventListener("resize", () => page === "start" && measureFlight());
+let flightFrame = 0;
+addEventListener(
+  "scroll",
+  () => {
+    if (flight && page === "start" && !flightFrame)
+      flightFrame = requestAnimationFrame(fly);
+  },
+  { passive: true },
+);
+// Auf dem Handy ändert schon das Einklappen der Adressleiste die Höhe. Neu
+// messen nur bei neuer Breite, sonst ruckelt das Scrollen.
+let measuredWidth = innerWidth;
+addEventListener("resize", () => {
+  if (page !== "start") return;
+  if (innerWidth === measuredWidth) return fly();
+  measuredWidth = innerWidth;
+  measureFlight();
+});
 // Schriften und Bilder verschieben das Layout nach dem ersten Messen: danach neu messen.
 document.fonts?.ready.then(() => page === "start" && measureFlight());
 addEventListener("load", () => page === "start" && measureFlight());
@@ -450,8 +506,27 @@ motionOk.addEventListener?.(
   "change",
   () => page === "start" && measureFlight(),
 );
-function navigate(target) {
+function enter(target) {
+  if (page !== target) history.pushState({ page: target }, "");
   page = target;
+}
+function navigate(target) {
+  enter(target);
+  show();
+}
+// Die Zurück-Geste schließt zuerst ein offenes Fenster, dann wechselt sie die Seite.
+function goBack(e) {
+  const confirm = $("#confirm");
+  if (confirm.open || modal.open) {
+    history.pushState({ page }, "");
+    if (confirm.open) confirm.close();
+    else dismiss();
+    return;
+  }
+  page = e.state?.page || "start";
+  show();
+}
+function show() {
   Object.assign(options, defaults);
   render();
   window.scrollTo(0, 0);
@@ -552,12 +627,12 @@ function detail(r) {
     `<div class="detailHero">${photo(r)}</div>${heart(r)}
     <div class="body">
       <h2 id="modalTitle">${escapeHtml(r.title)}</h2>${meta(r)}
+      <div class="detail-buttons"><button class="primary" data-action="startRecipe">${data.sessions[r.id]?.started ? "Weiterkochen" : "Kochen starten"} ${icon("arrow")}</button></div>
       <div class="section"><h3>Zutaten</h3><div class="stepper">
         <button id="minus" data-action="minus" aria-label="Weniger Portionen">${icon("minus")}</button>
         <span id="count" aria-live="polite"></span>
         <button id="plus" data-action="plus" aria-label="Mehr Portionen">${icon("plus")}</button>
       </div></div>
-      <div class="detail-buttons"><button class="primary" data-action="startRecipe">${data.sessions[r.id]?.started ? "Weiterkochen" : "Kochen starten"} ${icon("arrow")}</button></div>
       <ul class="ingredient-list" id="ingredients"></ul>
       <button class="outline buy" data-action="toList">${icon("shopping-basket")}Auf die Einkaufsliste</button>
       ${r.notes ? `<p class="notes">${escapeHtml(r.notes)}</p>` : ""}
@@ -647,6 +722,9 @@ function editor(existing) {
     }
     if (!modal.open || !form.isConnected) return;
     if (existing) {
+      // Ein anderer Tab kann die Sammlung inzwischen neu geladen haben.
+      existing = data.recipes.find((x) => x.id === r.id);
+      recipe.favorite = !!(existing || r).favorite;
       if (recipe.title !== r.title) recipe.short = null;
       if (recipe.minutes !== r.minutes) recipe.timeLabel = null;
       if (recipe.ingredients.join("\n") !== r.ingredients.join("\n"))
@@ -731,7 +809,8 @@ async function handleClick(e) {
       const r = data.recipes.find((r) => r.id === id);
       r.favorite = !r.favorite;
       await save();
-      if (page !== "kitchen") renderGrid();
+      if (page === "start") renderStart();
+      else if (page !== "kitchen") renderGrid();
       if (modal.open) button.setAttribute("aria-pressed", r.favorite);
       else
         document
@@ -824,3 +903,8 @@ async function handleClick(e) {
   }
 }
 start();
+// Offline-Betrieb: siehe sw.js
+if ("serviceWorker" in navigator && window === top)
+  addEventListener("load", () =>
+    navigator.serviceWorker.register("sw.js").catch(() => {}),
+  );

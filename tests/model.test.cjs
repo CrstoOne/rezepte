@@ -62,6 +62,7 @@ const {
   remaining,
   migrate,
   clockText,
+  secondsIn,
 } = require("../kitchen.js");
 test("Jedes der 33 Rezepte hat genau drei Stationen und enthält alle Originalschritte", () => {
   assert.equal(new Set(recipes.map((r) => r.id)).size, 33);
@@ -177,4 +178,19 @@ test("Hebt Zutaten mit Menge in der Zubereitung fett hervor", () => {
     ),
     "&lt;b><strong>Salz</strong>&lt;/b>",
   );
+});
+
+test("Liest Zeiten eigener Schritte, bei Spannen den kleineren Wert", () => {
+  for (const [text, seconds] of [
+    ["Bei 180 °C 20 Minuten backen.", 1200],
+    ["15–20 Min. köcheln", 900],
+    ["15 bis 20 Minuten köcheln", 900],
+    ["1,5 Stunden ruhen lassen", 5400],
+    ["1 ½ Stunden ruhen lassen", 5400],
+    ["½ Std. kühlen", 1800],
+    ["30 Sekunden mixen", 30],
+    ["2 Minzblätter hacken", 0],
+    ["Umrühren", 0],
+  ])
+    assert.equal(secondsIn(text), seconds, text);
 });
