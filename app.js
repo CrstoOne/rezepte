@@ -411,7 +411,8 @@ function fly() {
     const e = ease(
       clamp01((raw - i * 0.03) / (1 - (layers.length - 1) * 0.03)),
     );
-    const sway = Math.sin(Math.PI * e) * (i % 2 ? 1 : -1) * 0.04 * innerWidth;
+    const sway =
+      Math.sin(Math.PI * e) * (i % 2 ? 1 : -1) * 0.04 * Math.min(innerWidth, 500);
     el.style.transform = `translate(${dx * e + sway}px, ${follow * (1 - e) + dy * e}px) scale(${1 + ds * e})`;
     el.style.setProperty("--k", 1 - e);
     // Unterwegs wird aus der schönen Einzelzutat das Stück aus dem fertigen
