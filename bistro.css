@@ -405,9 +405,26 @@ h3 {
 .search input {
   background: transparent;
 }
-/* Drei Knöpfe nebeneinander: Plat du jour, Favoriten-Zufall, Zufall */
+/* Drei Knöpfe nebeneinander: Plat du jour, Favoriten-Zufall (klein), Zufall (groß) */
+.today-shuffle {
+  width: 66px;
+}
+.today-shuffle .icon {
+  width: 28px;
+  height: 28px;
+}
+.today-fav {
+  width: 44px;
+}
+.today-fav .icon {
+  width: 19px;
+  height: 19px;
+}
 @media (max-width: 480px) {
   .today-shuffle {
-    width: 48px;
+    width: 56px;
+  }
+  .today-fav {
+    width: 40px;
   }
 }
