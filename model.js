@@ -1,15 +1,15 @@
 const categories = {
   Alle: "layout-grid",
+  Getränke: "glass",
+  Dips: "soup",
+  Salate: "salad",
+  Suppen: "soup",
   Pasta: "wheat",
   Hauptgerichte: "cooking-pot",
-  Salate: "salad",
   Beilagen: "carrot",
-  Dips: "soup",
-  Getränke: "glass",
   Desserts: "cake-slice",
   Backen: "croissant",
   Frühstück: "croissant",
-  Suppen: "soup",
 };
 const levels = ["Einfach", "Mittel", "Anspruchsvoll"];
 function normalize(value) {

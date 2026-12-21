@@ -126,7 +126,10 @@ h1,
 .cook,
 .start-cta,
 #start .start-cta {
-  font: 600 16px DM, system-ui, sans-serif;
+  font:
+    600 16px DM,
+    system-ui,
+    sans-serif;
   letter-spacing: 0;
   background: var(--wine);
   color: #fff;
@@ -150,7 +153,10 @@ h1,
 }
 .tag,
 .meta .tag {
-  font: 600 12px DM, system-ui, sans-serif;
+  font:
+    600 12px DM,
+    system-ui,
+    sans-serif;
   letter-spacing: 0;
   border-radius: 999px;
   background: #e9efe9;
@@ -226,7 +232,10 @@ dialog,
   fill: var(--brass);
 }
 .claim {
-  font: 400 clamp(17px, 1.6vw, 19px) / 1.5 DM, system-ui, sans-serif;
+  font:
+    400 clamp(17px, 1.6vw, 19px) / 1.5 DM,
+    system-ui,
+    sans-serif;
   color: var(--muted);
 }
 .today-dish small {
@@ -238,7 +247,10 @@ dialog,
   font: 400 23px/1.1 var(--display);
 }
 .today-dish em {
-  font: 500 14px DM, system-ui, sans-serif;
+  font:
+    500 14px DM,
+    system-ui,
+    sans-serif;
   font-style: normal;
   color: var(--muted);
 }
@@ -260,7 +272,10 @@ dialog,
   font: 400 24px/1.1 var(--display);
 }
 .start-tiles small {
-  font: 500 14px DM, system-ui, sans-serif;
+  font:
+    500 14px DM,
+    system-ui,
+    sans-serif;
   font-style: normal;
   color: var(--muted);
 }
@@ -274,7 +289,10 @@ dialog,
   border-bottom-color: var(--line);
 }
 .start-cats i {
-  font: 500 14px DM, system-ui, sans-serif;
+  font:
+    500 14px DM,
+    system-ui,
+    sans-serif;
   font-style: normal;
   color: var(--brass);
 }
@@ -282,7 +300,10 @@ dialog,
   border-bottom-color: #b48a4366;
 }
 .start-cats button span:last-child {
-  font: 500 15px DM, system-ui, sans-serif;
+  font:
+    500 15px DM,
+    system-ui,
+    sans-serif;
   font-style: normal;
   color: var(--muted);
 }
@@ -376,4 +397,15 @@ h3 {
 }
 .start-text .ornament {
   margin: 14px 0 30px;
+}
+
+/* Auch im Browser liegt das Gericht über dem Titel und fällt senkrecht
+   auf den Teller, genau wie auf dem Handy. */
+.start-hero {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.exploded-spot {
+  order: -1;
+  width: min(92%, 40svh, 400px);
 }
