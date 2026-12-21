@@ -25,7 +25,7 @@ jobs:
       - name: Seite zusammenstellen
         run: |
           mkdir -p _site
-          cp index.html app.css bistro.css app.js icons.js kitchen.js model.js recipes.js sw.js _site/
+          cp index.html app.css bistro.css app.js backup.js icons.js kitchen.js model.js recipes.js sw.js _site/
           cp -r assets _site/assets
           find _site/assets -name '*.md' -delete
           # Neue Version erzwingen, damit Handys keine alten Skripte aus dem Cache nehmen

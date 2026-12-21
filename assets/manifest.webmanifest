@@ -2,6 +2,8 @@
   "name": "Signature Dish",
   "short_name": "Signature Dish",
   "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
   "background_color": "#faf7f1",
   "theme_color": "#faf7f1",
   "icons": [

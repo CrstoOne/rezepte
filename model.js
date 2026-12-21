@@ -259,6 +259,8 @@ function highlightIngredients(step, ingredients, escape) {
 
 if (typeof module !== "undefined")
   module.exports = {
+    categories,
+    levels,
     scaleIngredient,
     selectRecipes,
     duration,

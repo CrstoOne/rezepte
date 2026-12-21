@@ -194,3 +194,60 @@ test("Liest Zeiten eigener Schritte, bei Spannen den kleineren Wert", () => {
   ])
     assert.equal(secondsIn(text), seconds, text);
 });
+
+const { categories, levels } = require("../model.js");
+Object.assign(globalThis, { categories, levels });
+const { makeBackup, parseBackup } = require("../backup.js");
+test("Sicherung gibt die ganze Sammlung unverändert zurück", () => {
+  const state = {
+    recipes: recipes.map((r, i) => ({ ...r, favorite: i === 2 })),
+    items: [{ text: "Öl", done: true }],
+    mealsOnly: false,
+    current: "kueche-9",
+  };
+  state.recipes.unshift({
+    ...recipes[0],
+    id: "eigenes-1",
+    photo: "data:image/jpeg;base64,AAAA",
+  });
+  const { data } = parseBackup(makeBackup(state));
+  const plain = (list) =>
+    list.map((r) => ({
+      ...r,
+      favorite: !!r.favorite,
+      notes: r.notes || undefined,
+    }));
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(plain(data.recipes))),
+    JSON.parse(JSON.stringify(plain(state.recipes))),
+  );
+  assert.deepEqual(data.items, state.items);
+  assert.equal(data.current, "kueche-9");
+  assert.equal(data.mealsOnly, false);
+});
+test("Beschädigte oder manipulierte Sicherungen werden abgelehnt", () => {
+  const good = JSON.parse(makeBackup({ recipes: [recipes[0]], items: [] }));
+  const broken = (change) => {
+    const file = structuredClone(good);
+    change(file, file.data.recipes[0]);
+    return JSON.stringify(file);
+  };
+  assert.doesNotThrow(() => parseBackup(broken(() => {})));
+  for (const text of [
+    "kein json",
+    "null",
+    "{}",
+    broken((f) => (f.app = "andere")),
+    broken((f) => (f.data = null)),
+    broken((f) => (f.savedAt = "gestern")),
+    broken((f, r) => f.data.recipes.push(r)),
+    broken((f, r) => (r.id = '"><img src=x>')),
+    broken((f, r) => (r.photo = "https://example.com/a.png")),
+    broken((f, r) => (r.category = "constructor")),
+    broken((f, r) => (r.steps = "Text")),
+    broken((f, r) => (r.tile = 99)),
+    broken((f, r) => (r.stations[0].tasks[1].step = 99)),
+    broken((f) => (f.data.items = [{}])),
+  ])
+    assert.throws(() => parseBackup(text), undefined, text.slice(0, 60));
+});

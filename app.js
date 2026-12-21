@@ -80,12 +80,9 @@ async function start() {
   });
 }
 
-function load() {
+function load(key = "state") {
   return new Promise((resolve, reject) => {
-    const req = db
-      .transaction("collection")
-      .objectStore("collection")
-      .get("state");
+    const req = db.transaction("collection").objectStore("collection").get(key);
     req.onerror = () => reject(req.error);
     req.onsuccess = () => resolve(req.result);
   });
@@ -147,7 +144,7 @@ function heart(r) {
   return `<button class="round heart" data-action="heart" data-id="${r.id}" aria-label="Favorit – ${escapeHtml(r.title)}" aria-pressed="${!!r.favorite}">${icon("heart")}</button>`;
 }
 function meta(r) {
-  return `<span class="meta"><span>${icon("clock")}${r.timeLabel || duration(r.minutes)}</span><span>${icon("chef-hat")}${r.level}</span><span class="tag ${categories[r.category]}">${r.category}</span></span>`;
+  return `<span class="meta"><span>${icon("clock")}${escapeHtml(r.timeLabel || duration(r.minutes))}</span><span>${icon("chef-hat")}${r.level}</span><span class="tag ${categories[r.category]}">${r.category}</span></span>`;
 }
 function card(r) {
   return `<article><button class="card" data-action="detail" data-id="${r.id}">
@@ -326,7 +323,7 @@ function renderStart() {
         ${
           r
             ? `<div class="today">
-          <button class="today-dish" data-page="kitchen">${photo(r)}<span><small>${cooking ? "Gerade am Herd" : "Plat du jour"}</small><strong>${escapeHtml(r.short || r.title)}</strong><em>${r.timeLabel || duration(r.minutes)}</em></span></button>
+          <button class="today-dish" data-page="kitchen">${photo(r)}<span><small>${cooking ? "Gerade am Herd" : "Plat du jour"}</small><strong>${escapeHtml(r.short || r.title)}</strong><em>${escapeHtml(r.timeLabel || duration(r.minutes))}</em></span></button>
           ${cooking ? "" : `<button class="today-shuffle today-fav" data-action="shuffle" data-index="favorites" aria-label="Vorschlag aus meinen Favoriten" title="Vorschlag aus meinen Favoriten">${icon("heart")}</button>`}
           ${cooking ? "" : `<button class="today-shuffle" data-action="shuffle" aria-label="Anderen Vorschlag auslosen" title="Anderen Vorschlag auslosen" ${data.recipes.length < 2 ? "disabled" : ""}>${icon("shuffle")}</button>`}
         </div>
@@ -352,6 +349,7 @@ function renderStart() {
             .join("")}</div></section>`
         : ""
     }
+    <button class="backup-link" data-action="backup">${icon("download")}<span>Sammlung sichern<small>${data.backupAt ? "Zuletzt am " + dayText(data.backupAt) : "Noch nie gesichert"}</small></span></button>
     <section class="finale" aria-label="Bon appétit">
       <div class="place" aria-hidden="true">
         <img class="place-plate" src="assets/pulpo/plate.webp" alt="">
@@ -818,6 +816,15 @@ async function handleClick(e) {
           ?.focus({ preventScroll: true });
       break;
     }
+    case "backup":
+      await backupDialog();
+      break;
+    case "backupSave":
+      await saveBackup();
+      break;
+    case "backupUndo":
+      await undoRestore();
+      break;
     case "filters":
       filterForm();
       break;
