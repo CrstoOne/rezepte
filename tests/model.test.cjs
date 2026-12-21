@@ -1,6 +1,11 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { scaleIngredient, selectRecipes, duration } = require("../model.js");
+const {
+  scaleIngredient,
+  selectRecipes,
+  duration,
+  highlightIngredients,
+} = require("../model.js");
 test("Skaliert Dezimalzahlen, Brüche und Mengen ohne Leerzeichen", () => {
   for (const [source, expected] of [
     ["200 g Mehl", "300 g Mehl"],
@@ -117,4 +122,38 @@ test("Gespeicherte Korma-Rezepte bekommen die neuen Titel, eigene Titel bleiben"
   const result = migrate(saved, recipes);
   assert.equal(result.recipes[0].title, "Nordindisches Chicken Korma");
   assert.equal(result.recipes[1].title, "Mein Kurma");
+});
+
+test("Hebt Zutaten mit Menge in der Zubereitung fett hervor", () => {
+  const bold = (step, ingredients) =>
+    highlightIngredients(step, ingredients, (t) => t)
+      .replaceAll("<strong>", "[")
+      .replaceAll("</strong>", "]");
+  assert.equal(
+    bold("3 Knoblauchzehen und 20 g frischen Ingwer fein hacken.", [
+      "3 Knoblauchzehen",
+      "20 g frischer Ingwer, geschält",
+    ]),
+    "[3 Knoblauchzehen] und [20 g frischen Ingwer] fein hacken.",
+  );
+  assert.equal(
+    bold("Den Knoblauch 3–5 Minuten anschwitzen, 2 EL Crème fraîche dazu.", [
+      "2 Knoblauchzehen",
+      "2 EL Crème fraîche",
+    ]),
+    "Den [Knoblauch] 3–5 Minuten anschwitzen, [2 EL Crème fraîche] dazu.",
+  );
+  assert.equal(
+    bold("10 g Hefe oder 3,5 g Trockenhefe im Wasserbad", [
+      "10 g Hefe oder 3,5 g Trockenhefe",
+      "Wasser",
+    ]),
+    "[10 g Hefe] oder [3,5 g Trockenhefe] im Wasserbad",
+  );
+  assert.equal(
+    highlightIngredients("<b>Salz</b>", ["Salz"], (t) =>
+      t.replaceAll("<", "&lt;"),
+    ),
+    "&lt;b><strong>Salz</strong>&lt;/b>",
+  );
 });
