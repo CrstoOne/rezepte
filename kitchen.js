@@ -212,7 +212,7 @@ function renderKitchen() {
     </div>
     <button class="hero-photo" ${showDetails} aria-label="Rezept ansehen">${photo(r)}</button>
     <button class="hero-name" ${showDetails}>${title}</button>
-    <div class="facts">${r.timeLabel || duration(r.minutes)}<span>•</span>${portions(r, state.servings)}</div>
+    <div class="facts">${escapeHtml(r.timeLabel || duration(r.minutes))}<span>•</span>${portions(r, state.servings)}</div>
     <button class="primary cook" data-action="cook">${state.started ? "Weiterkochen" : "Kochen starten"}</button>
     <div class="lucky"><button class="random" data-action="shuffle" ${data.recipes.length < 2 ? "disabled" : ""}>${icon("shuffle")}Anderes Rezept auslosen</button>
     <button class="draw-options-btn" data-action="drawOptions" aria-label="Zufallsauswahl filtern" aria-pressed="${!!data.mealsOnly}" title="Zufallsauswahl filtern">${icon("sliders-horizontal")}</button></div>
@@ -259,7 +259,7 @@ function renderKitchen() {
     ${preheatInfo(rows, state)}
     ${state.servings !== r.portions ? `<p class="scaled">Zutaten für ${portions(r, state.servings)}. Im Originaltext stehen die Mengen für ${portions(r)}.</p>` : ""}
     <div class="tasks">${taskHtml}</div>
-    <button class="primary advance" data-action="nextPhase">${allDone ? "Kochen abschließen" : next ? "Weiter · " + next.name : "Offene Schritte ansehen"}${icon(allDone ? "check" : "arrow")}</button>`;
+    <button class="primary advance" data-action="nextPhase">${allDone ? "Kochen abschließen" : next ? "Weiter · " + escapeHtml(next.name) : "Offene Schritte ansehen"}${icon(allDone ? "check" : "arrow")}</button>`;
 }
 function showTask(r, key) {
   const progress = progressOf(r);

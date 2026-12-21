@@ -10,6 +10,7 @@ const versioned = [
   "recipes.js",
   "model.js",
   "kitchen.js",
+  "backup.js",
   "app.js",
 ].map((file) => file + "?v=" + VERSION);
 const assets = [

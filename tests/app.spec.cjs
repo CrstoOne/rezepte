@@ -1,3 +1,4 @@
+const { readFile } = require("node:fs/promises");
 const { test, expect } = require("@playwright/test");
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 test.beforeEach(async ({ page }) => {
@@ -244,4 +245,53 @@ test("Startet auch ohne Netz", async ({ page, context }) => {
     .locator(".start-tiles button", { hasText: "Meine Rezepte" })
     .click();
   await expect(page.locator("article")).toHaveCount(33);
+});
+
+test("Sammlung sichern, auf neuem Gerät einlesen und rückgängig machen", async ({
+  page,
+  browser,
+}, info) => {
+  await button(page, "Rezept ansehen").click();
+  await page.locator("#modal .heart").click();
+  await button(page, "Auf die Einkaufsliste").click();
+  await expect(page.locator("#modal")).toBeHidden();
+  await button(page, "Zur Startseite").click();
+  await page.locator(".backup-link").click();
+  const waiting = page.waitForEvent("download");
+  await button(page, "Sicherung speichern").click();
+  const path = info.outputPath("sicherung.json");
+  await (await waiting).saveAs(path);
+  await expect(page.locator(".backup-link")).toContainText("Zuletzt am");
+
+  const fresh = await browser.newContext({ locale: "de-DE" });
+  const other = await fresh.newPage();
+  await other.goto("/");
+  const favorites = other.locator(".start-tiles button", {
+    hasText: "Favoriten",
+  });
+  await expect(favorites).toContainText("Noch keine");
+  await other.locator(".backup-link").click();
+  await other.locator("#backupFile").setInputFiles({
+    name: "kaputt.json",
+    mimeType: "application/json",
+    buffer: Buffer.from('{"app":"signature-dish","format":1}'),
+  });
+  await expect(other.locator("#backupError")).toContainText("unverändert");
+  // Als Inhalt übergeben: Chromium liest Pfade mit Umlauten nicht überall.
+  await other.locator("#backupFile").setInputFiles({
+    name: "sicherung.json",
+    mimeType: "application/json",
+    buffer: await readFile(path),
+  });
+  await expect(other.locator("#confirmTitle")).toContainText("33 Rezepten");
+  await button(other, "Ersetzen").click();
+  await expect(favorites).toContainText("1 Lieblingsgericht");
+  await other.reload();
+  await expect(favorites).toContainText("1 Lieblingsgericht");
+  await other.locator(".backup-link").click();
+  await button(other, "Letztes Einlesen rückgängig machen").click();
+  await expect(favorites).toContainText("Noch keine");
+  await other.reload();
+  await expect(favorites).toContainText("Noch keine");
+  await fresh.close();
 });

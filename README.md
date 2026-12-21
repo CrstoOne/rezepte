@@ -23,13 +23,15 @@ Im Projektordner mit Node.js ab Version 20 `npm start` ausführen und [Signature
 
 ## Daten und Bilder
 
-Der Startbestand steht in [recipes.js](recipes.js). Es gibt keinen automatischen Abgleich mit dem ChatGPT-Projekt. Änderungen an Rezepten, eigene Fotos, Favoriten, Kochfortschritt, Timer und Einkaufsliste bleiben in IndexedDB im verwendeten Browserprofil unter der aufgerufenen Adresse. Beim Löschen der Websitedaten gehen lokale Änderungen verloren. Es gibt keinen Geräteabgleich und keine Cloud-Sicherung.
+Der Startbestand steht in [recipes.js](recipes.js). Es gibt keinen automatischen Abgleich mit dem ChatGPT-Projekt. Änderungen an Rezepten, eigene Fotos, Favoriten, Kochfortschritt, Timer und Einkaufsliste bleiben in IndexedDB im verwendeten Browserprofil unter der aufgerufenen Adresse. Beim Löschen der Websitedaten gehen lokale Änderungen verloren. Es gibt keinen Geräteabgleich und keine Cloud-Sicherung. **Sammlung sichern** auf der Startseite speichert Rezepte mit Fotos, Favoriten und Einkaufsliste in eine Datei und liest sie wieder ein. Das Einlesen ersetzt die vorhandene Sammlung und lässt sich einmal rückgängig machen. Kochfortschritt und Timer sind nicht enthalten.
+
+Vom iPhone-Homescreen startet die App im Vollbild. Dort hat sie einen eigenen Speicher, getrennt von Safari: vor dem Umzug sichern und danach in der neuen App einlesen.
 
 Die [Illustrationen](assets/Bilder.md) wurden zu den Gerichten und Zutaten generiert. Für das Kochen gelten die Zutatenlisten. DM Sans, Instrument Serif und die Lucide-Symbole sind lokal eingebunden. Die Lizenztexte liegen unter `assets`.
 
 ## Entwicklung
 
-HTML, CSS und JavaScript laufen ohne Build-Schritt. Die Kochphasen und Timer stehen in `kitchen.js`, die Suche und die Mengenberechnung in `model.js`, die übrige Bedienung und Datenspeicherung in `app.js`. `sw.js` hält die Dateien für den Offline-Betrieb bereit; neue Dateien gehören dort, in `server.mjs` und in den Pages-Workflow. Die Content-Security-Policy in `index.html` erlaubt nur eigene Dateien.
+HTML, CSS und JavaScript laufen ohne Build-Schritt. Die Kochphasen und Timer stehen in `kitchen.js`, die Suche und die Mengenberechnung in `model.js`, die übrige Bedienung und Datenspeicherung in `app.js`, die Sicherung in `backup.js`. `sw.js` hält die Dateien für den Offline-Betrieb bereit; neue Dateien gehören dort, in `server.mjs` und in den Pages-Workflow. Die Content-Security-Policy in `index.html` erlaubt nur eigene Dateien.
 
 ```sh
 npm test

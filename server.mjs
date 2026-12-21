@@ -13,6 +13,7 @@ const files = {
   "/recipes.js": "text/javascript",
   "/model.js": "text/javascript",
   "/sw.js": "text/javascript",
+  "/backup.js": "text/javascript",
   "/app.js": "text/javascript",
   "/assets/logo.svg": "image/svg+xml",
   "/assets/favicon.svg": "image/svg+xml",
