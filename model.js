@@ -236,7 +236,11 @@ function highlightIngredients(step, ingredients, escape) {
       });
     covered = end + 1;
     const last = spans[spans.length - 1];
-    if (last && !step.slice(last.end, tokens[start].start).trim())
+    if (
+      last &&
+      start === i &&
+      !step.slice(last.end, tokens[start].start).trim()
+    )
       last.end = tokens[end].end;
     else spans.push({ start: tokens[start].start, end: tokens[end].end });
   });
