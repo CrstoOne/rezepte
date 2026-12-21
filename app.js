@@ -235,12 +235,6 @@ const floaters = [
   // Pfefferkörner
   '<circle cx="22" cy="24" r="7"/><circle cx="40" cy="30" r="7"/><circle cx="28" cy="42" r="7"/><path d="M20 22l3 2M38 28l3 2M26 40l3 2"/>',
 ];
-function greeting(hour = new Date().getHours()) {
-  if (hour < 5) return "Späte Lust auf was Gutes?";
-  if (hour < 11) return "Guten Morgen";
-  if (hour < 17) return "Schönen Tag";
-  return "Guten Abend";
-}
 function renderStart() {
   const r = activeRecipe();
   const cooking = !!(r && data.cooking && progressOf(r).started);
@@ -287,10 +281,9 @@ function renderStart() {
     </div>
     <div class="start-hero">
       <div class="start-text">
-        <p class="overline">${greeting()}</p>
-        <h1>${APP_NAME}</h1>
+        <p class="overline">Christians</p>
+        <h1>Signature Dishes</h1>
         ${ornament}
-        <p class="claim">Die Gerichte, die nach dir schmecken.<br>Gesammelt, gekocht, geliebt.</p>
         ${
           r
             ? `<div class="today">

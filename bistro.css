@@ -1,0 +1,379 @@
+/* Néo-Bistro: modernes Petit-Restaurant statt altem Kochbuch.
+   Liegt über app.css. Bistro-Grün statt Weinrot, Messing als Akzent,
+   klare Flächen statt Doppelrahmen, Instrument Serif + DM Sans. */
+@font-face {
+  font-family: Instrument;
+  src: url(assets/instrument-serif.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Instrument;
+  src: url(assets/instrument-serif-italic.woff2) format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+:root {
+  --ink: #1c2420;
+  --sepia: #1c2420;
+  --muted: #5f6862;
+  --faded: #6b7069;
+  --bg: #faf7f1;
+  --paper: #faf7f1;
+  --line: #e7e1d5;
+  --wine: #1f4a3a;
+  --accent: #1f4a3a;
+  --orange: #1f4a3a;
+  --green-deep: #163a2d;
+  --brass: #b48a43;
+  --gilt: #b48a43;
+  --tomato: #d4553a;
+  --card: #ffffff;
+  --display: Instrument, Garamond, "Times New Roman", serif;
+  --serif: Instrument, Garamond, "Times New Roman", serif;
+  --caps: DM, system-ui, sans-serif;
+  --radius: 16px;
+  font-family: DM, system-ui, sans-serif;
+  font-size: 16px;
+  font-size-adjust: none;
+}
+body,
+.onStart {
+  background: var(--bg);
+  background-attachment: scroll;
+}
+:focus-visible {
+  outline-color: var(--brass);
+}
+
+/* Markise: grün-weiße Streifen mit Bogenkante */
+header::before,
+.onStart::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--wine) 0 22px,
+    #f1ebde 22px 44px
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% 8px no-repeat,
+    radial-gradient(circle 11px at 11px 7px, #000 98%, #0000) 0 0 / 22px 18px
+      repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% 8px no-repeat,
+    radial-gradient(circle 11px at 11px 7px, #000 98%, #0000) 0 0 / 22px 18px
+      repeat-x;
+  z-index: 2;
+  pointer-events: none;
+}
+.onStart {
+  position: relative;
+}
+header {
+  position: sticky;
+  background: #faf7f1f2;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+  padding-top: 14px;
+}
+.card .caption {
+  background: var(--card);
+}
+.search {
+  background: var(--card);
+  border-radius: 999px;
+}
+.brand {
+  font: italic 28px var(--display);
+  letter-spacing: 0;
+  color: var(--wine);
+}
+.brand img {
+  display: inline;
+  width: 30px;
+  height: 30px;
+}
+nav button {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Überschriften */
+h1,
+h2,
+h3,
+.caption strong,
+.hero-name,
+.home-head h1,
+.cooking-hero strong {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+h1,
+.home-head h1 {
+  color: var(--ink);
+}
+.caption strong {
+  font-size: 25px;
+  line-height: 1.1;
+}
+
+/* Knöpfe: Pillen statt Rahmen-Rechtecke */
+.primary,
+.cook,
+.start-cta,
+#start .start-cta {
+  font: 600 16px DM, system-ui, sans-serif;
+  letter-spacing: 0;
+  background: var(--wine);
+  color: #fff;
+  border-radius: 999px;
+  box-shadow: none;
+}
+.primary:hover,
+#start .start-cta:hover {
+  background: var(--green-deep);
+}
+.outline {
+  border-radius: 999px;
+}
+#categories button {
+  border-radius: 999px;
+}
+#categories button[aria-pressed="true"] {
+  background: var(--wine);
+  border-color: var(--wine);
+  color: #fff;
+}
+.tag,
+.meta .tag {
+  font: 600 12px DM, system-ui, sans-serif;
+  letter-spacing: 0;
+  border-radius: 999px;
+  background: #e9efe9;
+  color: var(--wine);
+}
+
+/* Flächen: eine feine Linie, runde Ecken, kein Doppelrahmen */
+.card,
+#home,
+#guide,
+dialog,
+.task,
+.today-dish,
+.today-shuffle,
+.start-tiles button {
+  border: 1px solid var(--line);
+  outline: none;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 1px 2px #1c24200a;
+}
+.card:hover,
+.start-tiles button:hover {
+  box-shadow: 0 10px 28px #1c242014;
+}
+#home {
+  background: #f1ede3;
+}
+#home,
+#guide {
+  border-radius: 22px;
+}
+.card .dish,
+.hero-photo .dish,
+.detailHero .dish,
+.cooking-hero .dish,
+.plate .dish {
+  filter: none;
+}
+
+/* Startseite */
+#start {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding-top: clamp(34px, 4vw, 56px);
+}
+.onStart main {
+  width: min(1180px, 100%);
+}
+.start-bar {
+  border-bottom: 1px solid var(--line);
+}
+.start-logo {
+  font: italic 26px var(--display);
+  letter-spacing: 0;
+  color: var(--wine);
+}
+.overline {
+  font: italic 22px var(--display);
+  letter-spacing: 0;
+  color: var(--brass);
+}
+.start-text h1 {
+  font: 400 clamp(64px, 9vw, 124px) / 0.88 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--wine);
+}
+.ornament {
+  stroke: var(--brass);
+}
+.ornament circle {
+  fill: var(--brass);
+}
+.claim {
+  font: 400 clamp(17px, 1.6vw, 19px) / 1.5 DM, system-ui, sans-serif;
+  color: var(--muted);
+}
+.today-dish small {
+  font: italic 18px var(--display);
+  letter-spacing: 0;
+  color: var(--brass);
+}
+.today-dish strong {
+  font: 400 23px/1.1 var(--display);
+}
+.today-dish em {
+  font: 500 14px DM, system-ui, sans-serif;
+  font-style: normal;
+  color: var(--muted);
+}
+.today-shuffle {
+  color: var(--wine);
+}
+#start .start-cta {
+  min-height: 56px;
+  font-size: 17px;
+}
+.plates::before {
+  border-color: #b48a4355;
+  outline-color: #b48a4333;
+}
+.start-tiles .icon {
+  color: var(--wine);
+}
+.start-tiles strong {
+  font: 400 24px/1.1 var(--display);
+}
+.start-tiles small {
+  font: 500 14px DM, system-ui, sans-serif;
+  font-style: normal;
+  color: var(--muted);
+}
+.start-cats h2 {
+  font: italic 40px var(--display);
+  letter-spacing: 0;
+  color: var(--wine);
+}
+.start-cats button {
+  font: 400 24px var(--display);
+  border-bottom-color: var(--line);
+}
+.start-cats i {
+  font: 500 14px DM, system-ui, sans-serif;
+  font-style: normal;
+  color: var(--brass);
+}
+.start-cats .dots {
+  border-bottom-color: #b48a4366;
+}
+.start-cats button span:last-child {
+  font: 500 15px DM, system-ui, sans-serif;
+  font-style: normal;
+  color: var(--muted);
+}
+#start .shortcuts b {
+  background: var(--tomato);
+}
+.heart[aria-pressed="true"] {
+  color: var(--tomato);
+}
+@media (max-width: 820px) {
+  .start-text h1 {
+    font-size: clamp(60px, 18vw, 88px);
+  }
+}
+@media (max-width: 670px) {
+  .brand {
+    font-size: 24px;
+  }
+  header .new {
+    font-size: 15px;
+  }
+}
+
+/* Küche und Details: neutrale Flächen statt Pergament */
+.inKitchen {
+  background: var(--bg);
+}
+#categories button,
+dialog,
+select,
+.item,
+.random,
+.lucky,
+.heat button,
+.detailHero,
+dialog .close {
+  background: var(--card);
+}
+.round:hover,
+.ingredients-link,
+.step-icon,
+.startTimer,
+.heat,
+.hint {
+  background: #eef1ec;
+}
+.ingredients-link,
+.hint,
+.random,
+.lucky {
+  border-radius: 12px;
+}
+.segments {
+  background: #eef1ec;
+  border-radius: 999px;
+  padding: 4px;
+}
+.segments button {
+  border-radius: 999px;
+}
+.segments [aria-pressed="true"] {
+  background: var(--wine);
+}
+.segments [aria-pressed="false"]:hover {
+  background: #e0e7e0;
+}
+#kitchen h2,
+h1,
+h2,
+h3 {
+  font-weight: 400;
+}
+.task {
+  border-radius: 14px;
+}
+.startTimer,
+.ingredients-link {
+  color: var(--wine);
+}
+#kitchen .primary,
+#kitchen .cook,
+.stepper button {
+  border-radius: 999px;
+}
+.stepper button {
+  background: #eef1ec;
+}
+.start-text .overline {
+  font-size: clamp(26px, 2.6vw, 34px);
+  margin-bottom: -4px;
+}
+.start-text .ornament {
+  margin: 14px 0 30px;
+}
