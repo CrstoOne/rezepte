@@ -14,6 +14,7 @@ const files = {
   "/model.js": "text/javascript",
   "/app.js": "text/javascript",
   "/assets/logo.svg": "image/svg+xml",
+  "/assets/favicon.svg": "image/svg+xml",
   "/assets/apple-touch-icon.png": "image/png",
   "/assets/icon-192.png": "image/png",
   "/assets/icon-512.png": "image/png",

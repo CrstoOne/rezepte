@@ -223,7 +223,7 @@ dialog,
 .start-text h1 {
   font: 400 clamp(64px, 9vw, 124px) / 0.88 var(--display);
   letter-spacing: -0.02em;
-  color: var(--wine);
+  color: var(--brass);
 }
 .ornament {
   stroke: var(--brass);
