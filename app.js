@@ -288,6 +288,7 @@ function renderStart() {
           r
             ? `<div class="today">
           <button class="today-dish" data-page="kitchen">${photo(r)}<span><small>${cooking ? "Gerade am Herd" : "Plat du jour"}</small><strong>${escapeHtml(r.short || r.title)}</strong><em>${r.timeLabel || duration(r.minutes)}</em></span></button>
+          ${cooking ? "" : `<button class="today-shuffle today-fav" data-action="shuffle" data-index="favorites" aria-label="Vorschlag aus meinen Favoriten" title="Vorschlag aus meinen Favoriten">${icon("heart")}</button>`}
           ${cooking ? "" : `<button class="today-shuffle" data-action="shuffle" aria-label="Anderen Vorschlag auslosen" title="Anderen Vorschlag auslosen" ${data.recipes.length < 2 ? "disabled" : ""}>${icon("shuffle")}</button>`}
         </div>
         <button class="primary start-cta" data-page="kitchen">${cooking ? "Weiterkochen" : "Los, wir kochen"}</button>`

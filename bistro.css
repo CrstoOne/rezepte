@@ -405,3 +405,9 @@ h3 {
 .search input {
   background: transparent;
 }
+/* Drei Knöpfe nebeneinander: Plat du jour, Favoriten-Zufall, Zufall */
+@media (max-width: 480px) {
+  .today-shuffle {
+    width: 48px;
+  }
+}
