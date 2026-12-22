@@ -22,6 +22,7 @@ const files = {
   "/assets/icon-512.png": "image/png",
   "/assets/manifest.webmanifest": "application/manifest+json",
   "/kitchen.js": "text/javascript",
+  "/assets/blumenburger.jpg": "image/jpeg",
   "/assets/zutaten.webp": "image/webp",
   "/assets/teller-0.webp": "image/webp",
   "/assets/teller-1.webp": "image/webp",

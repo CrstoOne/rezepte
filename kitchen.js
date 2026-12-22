@@ -76,7 +76,18 @@ const reworded = {
   ],
 };
 function migrate(saved, base) {
+  // Fehlende ältere Rezepte können absichtlich gelöscht worden sein.
+  const revision = Math.max(1, ...base.map((r) => r.addedIn ?? 1));
   if (saved?.version === 2) {
+    const previous = saved.collectionRevision ?? 1;
+    if (previous < revision) {
+      const existing = new Set(saved.recipes.map((r) => r.id));
+      for (const r of base) {
+        if (r.addedIn > previous && !existing.has(r.id))
+          saved.recipes.push({ ...r, favorite: false });
+      }
+      saved.collectionRevision = revision;
+    }
     for (const r of saved.recipes) {
       const [old, title] = renamed[r.id] || [];
       if (old && r.title === old) r.title = title;
@@ -89,6 +100,7 @@ function migrate(saved, base) {
   const own = saved?.recipes.filter((r) => !r.id.startsWith("demo-")) || [];
   return {
     version: 2,
+    collectionRevision: revision,
     recipes: [...own, ...base.map((r) => ({ ...r, favorite: false }))],
     items: saved?.items || [],
     mealsOnly: true,

@@ -1,6 +1,9 @@
 # Signature Dish
 
-Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält die 33 Rezepte aus dem ChatGPT-Projekt „Rezepte“ vom 19. Dezember 2026. Die beiden Varianten von Chicken Korma sind eigene Einträge. Alle 347 Zubereitungsschritte sind in den Kochphasen enthalten. Sieben zusätzliche Aufgaben machen das Vorheizen oder Aufsetzen von Wasser ausdrücklich sichtbar.
+Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält 35 Rezepte mit 371 Zubereitungsschritten. Zu den 33 Rezepten aus dem ChatGPT-Projekt „Rezepte“ kommen zwei Blumenburger für jeweils vier Personen. Beide finden sich unter **Meine Rezepte → Hauptgerichte**.
+
+- **Blumenburger für jeden Tag** gelingt in rund 35 Minuten mit fertigen Sesam-Buns und Comté.
+- **Blumenburger nach Heston Blumenthal** braucht rund 30 Stunden einschließlich der Ruhezeiten. Grundlage sind die [Abschrift des TV-Rezepts](https://www.bbq-brethren.com/threads/hamburger-the-heston-blumenthal-way.33075/), der [Bericht von J. Kenji López-Alt](https://www.seriouseats.com/the-blumenburger-the-most-laborintensive-hamburger-in-the-world) und der [Küchentest von In Search of Heston](https://insearchofheston.wordpress.com/2014/05/02/how-to-make-hestons-perfect-cheeseburger-recipe-from-in-search-of-perfection/). Die Mengen sind je Komponente angepasst. Beide Varianten folgen beim Durchgaren der [Empfehlung des BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden).
 
 ## Online öffnen
 

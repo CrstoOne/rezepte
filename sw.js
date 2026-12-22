@@ -23,6 +23,7 @@ const assets = [
   "teller-2.webp",
   "teller-3.webp",
   "zutaten.webp",
+  "blumenburger.jpg",
   "pulpo/dish.webp",
   "pulpo/plate.webp",
   "pulpo/pieces.webp",

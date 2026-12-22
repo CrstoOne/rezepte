@@ -1,12 +1,12 @@
 // Sicherung: die ganze Sammlung als eine Datei speichern und wieder einlesen.
 const BACKUP_APP = "signature-dish";
 function makeBackup(state, now = new Date()) {
-  const { recipes, items, mealsOnly, current } = state;
+  const { recipes, items, mealsOnly, current, collectionRevision } = state;
   return JSON.stringify({
     app: BACKUP_APP,
     format: 1,
     savedAt: now.toISOString(),
-    data: { version: 2, recipes, items, mealsOnly, current },
+    data: { version: 2, recipes, items, mealsOnly, current, collectionRevision },
   });
 }
 // Liest eine Sicherung und übernimmt nur bekannte Felder mit passendem Typ.
@@ -45,6 +45,7 @@ function parseBackup(text) {
     );
     check(
       optional(r.photo, (p) =>
+        p === "assets/blumenburger.jpg" ||
         /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p),
       ),
       "Foto",
@@ -60,6 +61,10 @@ function parseBackup(text) {
       steps: r.steps,
       favorite: r.favorite === true,
     };
+    if (r.addedIn != null) {
+      check(isCount(r.addedIn, 99999), "Rezeptversion");
+      recipe.addedIn = r.addedIn;
+    }
     if (r.tile != null) recipe.tile = r.tile;
     if (r.photo) recipe.photo = r.photo;
     for (const key of ["unit", "short", "timeLabel", "notes"]) {
@@ -110,6 +115,10 @@ function parseBackup(text) {
     Array.isArray(source?.recipes) && Array.isArray(source.items),
     "Inhalt",
   );
+  check(
+    optional(source.collectionRevision, (n) => isCount(n, 99999)),
+    "Sammlungsversion",
+  );
   const recipes = source.recipes.map(cleanRecipe);
   const items = source.items.map((item) => {
     check(isText(item?.text), "Einkaufsliste");
@@ -121,6 +130,7 @@ function parseBackup(text) {
     savedAt,
     data: {
       version: 2,
+      collectionRevision: source.collectionRevision ?? 1,
       recipes,
       items,
       mealsOnly: source.mealsOnly !== false,
