@@ -340,7 +340,7 @@ function renderStart() {
     ])
     .filter(([, , n]) => n);
   const count = (n, one, many) => (n === 1 ? "1 " + one : n + " " + many);
-  const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
   const ornament = `<svg class="ornament" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44M74 7h44" /><path d="M52 7c3-5 5-5 8 0 3 5 5 5 8 0-3-5-5-5-8 0-3 5-5 5-8 0z" /><circle cx="48" cy="7" r="1.4" /><circle cx="72" cy="7" r="1.4" /></svg>`;
   const float = floaters
     .map(

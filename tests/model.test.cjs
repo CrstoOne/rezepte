@@ -295,11 +295,11 @@ test("Die bisherige Sammlung enthält nur einen Cheeseburger und behält den Fav
 
 test("Schweinebauch ergänzt bestehende Kochbücher einmal und bleibt nach Löschung entfernt", () => {
   const saved = migrate(null, recipes.filter((r) => r.addedIn !== 3));
-  assert.equal(saved.collectionRevision, 2);
+  saved.collectionRevision = 2; // Stand vor Aufnahme des Schweinebauchs
   saved.recipes[0].favorite = true;
   const pork = migrate(saved, recipes).recipes.at(-1);
   assert.equal(pork.id, "kueche-36");
-  assert.equal(pork.category, "Hauptgerichte");
+  assert.equal(pork.category, "Zwischengang");
   assert.equal(saved.recipes[0].favorite, true);
   assert.equal(migrate(saved, recipes).recipes.length, recipes.length);
   const stations = stationRows(pork);
@@ -310,4 +310,25 @@ test("Schweinebauch ergänzt bestehende Kochbücher einmal und bleibt nach Lösc
   const restored = parseBackup(makeBackup(saved)).data;
   assert.equal(restored.recipes.pop().photo, "assets/schweinebauch.jpg");
   assert.ok(!migrate(restored, recipes).recipes.some((r) => r.id === pork.id));
+});
+
+test("Zwischengang aktualisiert alte Sammlungen und Sicherungen genau einmal", () => {
+  const saved = migrate(null, recipes);
+  saved.collectionRevision = 3;
+  const pulpo = saved.recipes.find((r) => r.id === "kueche-17");
+  const pork = saved.recipes.find((r) => r.id === "kueche-36");
+  pulpo.category = "Salate";
+  pulpo.favorite = true;
+  pork.category = "Hauptgerichte";
+  pork.notes = "Vier kleine Zwischengänge à 60 g nach Jan Hartwig. Die Bouillon braucht drei Ansätze von je 6 Stunden.";
+  const restored = parseBackup(makeBackup(saved)).data;
+  for (const state of [saved, restored]) {
+    const list = migrate(state, recipes).recipes;
+    const courses = list.filter((r) => r.category === "Zwischengang");
+    assert.deepEqual(courses.map((r) => r.id), ["kueche-17", "kueche-36"]);
+    assert.equal(courses[0].favorite, true);
+    assert.equal(courses[1].notes, "");
+    courses[0].category = "Salate";
+    assert.equal(migrate(state, recipes).recipes.find((r) => r.id === "kueche-17").category, "Salate");
+  }
 });

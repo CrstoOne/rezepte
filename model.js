@@ -4,6 +4,7 @@ const categories = {
   Dips: "soup",
   Salate: "salad",
   Suppen: "soup",
+  Zwischengang: "cloche",
   Pasta: "wheat",
   Hauptgerichte: "cooking-pot",
   Beilagen: "carrot",

@@ -15,7 +15,7 @@ test("Startseite führt zu Bereichen und zurück", async ({ page }, info) => {
     page.viewportSize().width,
   );
   await page.locator(".start-cats button", { hasText: "Salate" }).click();
-  await expect(page.locator("article")).toHaveCount(6);
+  await expect(page.locator("article")).toHaveCount(5);
   await page.locator(".brand").click();
   await expect(page.locator("#start")).toBeVisible();
   await page
@@ -63,7 +63,7 @@ test("Kategorien, Suche, Filter und Sortierung", async ({ page }, info) => {
   await expect(page.locator("article")).toHaveCount(35);
   await page.screenshot({ path: info.outputPath("sammlung.png") });
   await button(page, "Salate").click();
-  await expect(page.locator("article")).toHaveCount(6);
+  await expect(page.locator("article")).toHaveCount(5);
   await button(page, "Alle").click();
   await page.getByRole("searchbox").fill("mango avocado");
   await expect(page.locator("article")).toHaveCount(1);
@@ -377,12 +377,13 @@ test("Bestehende Sammlung bekommt den Cheeseburger genau einmal", async ({ page 
 
 test("Schweinebauch mit Dashi, Reduktion und Sous-vide-Timern", async ({ page }, info) => {
   await page.locator(".library").click();
-  await button(page, "Hauptgerichte").click();
+  await button(page, "Zwischengang").click();
   await page.getByRole("searchbox").fill("Schweinebauch");
   const card = page.locator("article");
   await expect(card).toHaveCount(1);
   await card.locator("img.photo").evaluate((el) => el.decode());
   await card.locator(".card").click();
+  await expect(page.locator("#modal .notes")).toHaveCount(0);
   await expect(page.locator("#ingredients")).toContainText("16 g getrockneter Kombu");
   await expect(page.locator("#ingredients")).toContainText("Weißweinreduktion");
   await expect(page.locator(".steps")).toContainText("Genau 30 ml");
@@ -404,4 +405,18 @@ test("Schweinebauch mit Dashi, Reduktion und Sous-vide-Timern", async ({ page },
   await button(page.locator("#guide"), "Sous-vide").click();
   await expect(page.locator("#guide")).toContainText("48:00:00");
   await expect(page.locator("#guide")).toContainText("12:00:00");
+});
+
+test("Zwischengang zeigt Pulpo und Schweinebauch im Inhaltsverzeichnis und Filter", async ({ page }) => {
+  await button(page, "Zur Startseite").click();
+  await page.locator(".start-cats button", { hasText: "Zwischengang" }).click();
+  await expect(button(page, "Zwischengang")).toHaveAttribute("aria-pressed", "true");
+  const cards = page.locator("article");
+  await expect(cards).toHaveCount(2);
+  await expect(cards).toContainText(["Lauwarmer Pulpo-Salat", "Schweinebauch à la Chinoise"]);
+  await button(page, "Hauptgerichte").click();
+  await expect(cards).toHaveCount(7);
+  await expect(cards.filter({ hasText: "Schweinebauch" })).toHaveCount(0);
+  await button(page, "Salate").click();
+  await expect(cards.filter({ hasText: "Pulpo-Salat" })).toHaveCount(0);
 });

@@ -101,7 +101,8 @@ function mergeBurgerRecipes(saved, base) {
 
 function migrate(saved, base) {
   // Fehlende ältere Rezepte können absichtlich gelöscht worden sein.
-  const revision = Math.max(1, ...base.map((r) => r.addedIn ?? 1));
+  // Stand 4 ändert die Rubriken, ohne ein neues Rezept hinzuzufügen.
+  const revision = Math.max(4, ...base.map((r) => r.addedIn ?? 1));
   if (saved?.version === 2) {
     const previous = saved.collectionRevision ?? 1;
     if (previous < revision) {
@@ -109,6 +110,17 @@ function migrate(saved, base) {
       for (const r of base) {
         if (r.addedIn > previous && !existing.has(r.id))
           saved.recipes.push({ ...r, favorite: false });
+      }
+      if (previous < 4) {
+        for (const r of saved.recipes) {
+          if (r.id === "kueche-17" && r.category === "Salate")
+            r.category = "Zwischengang";
+          if (r.id === "kueche-36") {
+            if (r.category === "Hauptgerichte") r.category = "Zwischengang";
+            if (r.notes?.startsWith("Vier kleine Zwischengänge à 60 g nach Jan Hartwig."))
+              r.notes = "";
+          }
+        }
       }
       saved.collectionRevision = revision;
     }
@@ -339,7 +351,7 @@ async function kitchenAction(button) {
       openModal(
         "filter",
         `<h2 id="modalTitle">Was soll in die Auswahl?</h2>
-      <div class="draw-options"><button data-action="scope" data-index="meals" class="${data.mealsOnly ? "primary" : "outline"}">Pasta, Hauptgerichte, Suppen und Salate</button>
+      <div class="draw-options"><button data-action="scope" data-index="meals" class="${data.mealsOnly ? "primary" : "outline"}">Pasta, Hauptgerichte, Zwischengänge, Suppen und Salate</button>
       <button data-action="scope" data-index="all" class="${data.mealsOnly ? "outline" : "primary"}">Alle meine Rezepte</button></div>`,
       );
       return;
@@ -364,7 +376,7 @@ async function kitchenAction(button) {
         break;
       }
       const meals = data.recipes.filter((r) =>
-        ["Pasta", "Hauptgerichte", "Salate", "Suppen"].includes(r.category),
+        ["Pasta", "Hauptgerichte", "Zwischengang", "Salate", "Suppen"].includes(r.category),
       );
       if (data.mealsOnly && !meals.some((m) => m.id !== r.id)) {
         notify(
