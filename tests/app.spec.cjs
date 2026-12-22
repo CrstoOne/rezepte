@@ -21,7 +21,7 @@ test("Startseite führt zu Bereichen und zurück", async ({ page }, info) => {
   await page
     .locator(".start-tiles button", { hasText: "Meine Rezepte" })
     .click();
-  await expect(page.locator("article")).toHaveCount(35);
+  await expect(page.locator("article")).toHaveCount(34);
 });
 test("Auswahl speichern und die Ofentemperatur während des Backens sehen", async ({
   page,
@@ -60,7 +60,7 @@ test("Kategorien, Suche, Filter und Sortierung", async ({ page }, info) => {
     page.viewportSize().width,
   );
   await page.locator(".library").click();
-  await expect(page.locator("article")).toHaveCount(35);
+  await expect(page.locator("article")).toHaveCount(34);
   await page.screenshot({ path: info.outputPath("sammlung.png") });
   await button(page, "Salate").click();
   await expect(page.locator("article")).toHaveCount(6);
@@ -122,7 +122,7 @@ test("Rezept mit Foto anlegen, favorisieren, bearbeiten und löschen", async ({
   await page
     .locator(".start-tiles button", { hasText: "Meine Rezepte" })
     .click();
-  await expect(page.locator("article")).toHaveCount(36);
+  await expect(page.locator("article")).toHaveCount(35);
   await button(page, "Favoriten").click();
   await page.locator(".card").filter({ hasText: "Test <Kuchen>" }).click();
   await expect(dialog.locator("img")).toBeVisible();
@@ -244,8 +244,8 @@ test("Startet auch ohne Netz", async ({ page, context }) => {
   await page
     .locator(".start-tiles button", { hasText: "Meine Rezepte" })
     .click();
-  await expect(page.locator("article")).toHaveCount(35);
-  await page.getByRole("searchbox").fill("Blumenburger");
+  await expect(page.locator("article")).toHaveCount(34);
+  await page.getByRole("searchbox").fill("Cheeseburger");
   await page.locator("article img.photo").first().evaluate((el) => el.decode());
 });
 
@@ -285,7 +285,7 @@ test("Sammlung sichern, auf neuem Gerät einlesen und rückgängig machen", asyn
     mimeType: "application/json",
     buffer: await readFile(path),
   });
-  await expect(other.locator("#confirmTitle")).toContainText("35 Rezepten");
+  await expect(other.locator("#confirmTitle")).toContainText("34 Rezepten");
   await button(other, "Ersetzen").click();
   await expect(favorites).toContainText("1 Lieblingsgericht");
   await other.reload();
@@ -331,24 +331,24 @@ test("Der Pulpo-Salat landet Teil für Teil auf dem Teller", async ({ page }) =>
   expect(end.dish).toBe(1);
 });
 
-test("Blumenburger mit Foto, Portionswahl und Vorteig-Timer", async ({ page }, info) => {
+test("Cheeseburger mit Foto, Portionswahl und Timer", async ({ page }, info) => {
   await page.locator(".library").click();
-  await page.getByRole("searchbox").fill("Blumenburger");
+  await page.getByRole("searchbox").fill("Cheeseburger");
   const cards = page.locator("article");
-  await expect(cards).toHaveCount(2);
+  await expect(cards).toHaveCount(1);
   for (const img of await cards.locator("img.photo").all())
     await img.evaluate((el) => el.decode());
-  await expect(cards.locator("img.photo")).toHaveCount(2);
-  await page.screenshot({ path: info.outputPath("blumenburger.png") });
-  await page.locator(".card").filter({ hasText: "Blumenthal" }).click();
+  await expect(cards.locator("img.photo")).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath("cheeseburger.png") });
+  await page.locator(".card").filter({ hasText: "Cheeseburger" }).click();
   await button(page, "Weniger Portionen").click();
-  await expect(page.locator("#ingredients")).toContainText("225 g ausgelöste Rinderquerrippe");
+  await expect(page.locator("#ingredients")).toContainText("450 g frisches, grob gewolftes Rinderhack");
   await button(page.locator("#modal"), "Kochen starten").click();
-  await expect(page.locator(".instruction")).toContainText("24 Stunden");
-  await expect(button(page, "24:00:00 starten")).toBeVisible();
+  await expect(page.locator(".instruction")).toContainText("20 Sekunden");
+  await expect(button(page, "00:20 starten")).toBeVisible();
 });
 
-test("Bestehende Sammlung bekommt beide Burger genau einmal", async ({ page }) => {
+test("Bestehende Sammlung bekommt den Cheeseburger genau einmal", async ({ page }) => {
   // Im temporären Testprofil einen älteren Datenstand mit eigenem Favoriten speichern.
   await page.evaluate(async () => {
     data.recipes = data.recipes.filter((r) => !r.addedIn);
@@ -362,15 +362,15 @@ test("Bestehende Sammlung bekommt beide Burger genau einmal", async ({ page }) =
   await page.reload();
   await expect(button(page, "Einkaufsliste 1 offen")).toBeVisible();
   await page.locator(".start-tiles button", { hasText: "Meine Rezepte" }).click();
-  await expect(page.locator("article")).toHaveCount(34);
-  await expect(page.locator("article", { hasText: "Blumenburger" })).toHaveCount(2);
-  await page.locator(".card").filter({ hasText: "Blumenburger für jeden Tag" }).click();
+  await expect(page.locator("article")).toHaveCount(33);
+  await expect(page.locator("article", { hasText: "Cheeseburger" })).toHaveCount(1);
+  await page.locator(".card").filter({ hasText: "Cheeseburger" }).click();
   await button(page.locator("#modal"), "Löschen").click();
   await button(page.locator("#confirm"), "Löschen").click();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
   await page.reload();
   await page.locator(".start-tiles button", { hasText: "Meine Rezepte" }).click();
-  await expect(page.locator("article", { hasText: "Blumenburger" })).toHaveCount(1);
+  await expect(page.locator("article", { hasText: "Cheeseburger" })).toHaveCount(0);
   await button(page, "Favoriten").click();
   await expect(page.locator("article")).toContainText("Meine Lieblingspasta");
 });

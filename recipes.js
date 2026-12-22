@@ -3637,7 +3637,7 @@ const collection = [
   {
     id: "kueche-34",
     addedIn: 2,
-    title: "Blumenburger für jeden Tag",
+    title: "Cheeseburger",
     category: "Hauptgerichte",
     level: "Einfach",
     portions: 4,
@@ -3674,7 +3674,7 @@ const collection = [
       "Mit einem sauberen Thermometer seitlich bis in die Mitte messen. Die Patties auch im Kern mindestens 2 Minuten bei 70 °C oder darüber halten. Für die letzten 2 Minuten je eine Scheibe Comté auflegen und den Deckel schließen. Je nach Dicke insgesamt etwa 7–10 Minuten einplanen.",
       "Auf jede untere Hälfte die Ketchupmischung, Senf und Mayo streichen. Darauf Gurken, Salat, Tomate und Zwiebeln schichten. Das Patty mit dem geschmolzenen Comté daraufsetzen, den Deckel auflegen und sofort servieren."
     ],
-    notes: "Alltagsvariante nach dem Blumenburger von Heston Blumenthal. Mit einer großen Pfanne für zwei Patties in zwei Durchgängen braten. Die ersten beiden Burger gleich servieren. Für vier gleichzeitig zwei Pfannen verwenden. Beim Metzger kannst du für die schnelle Version auch 300 g Querrippe, 150 g Nacken und 150 g Brust zusammen grob wolfen lassen. So bekommst du die Fleischmischung der langen Variante ohne eigenen Fleischwolf.",
+    notes: "Für vier Burger gleichzeitig zwei große Pfannen verwenden. Wer das Hack beim Metzger frisch wolfen lässt, kann 300 g Querrippe, 150 g Rindernacken und 150 g Rinderbrust mischen lassen.",
     stations: [
       {
         name: "Vorbereiten",
@@ -3723,184 +3723,6 @@ const collection = [
           {
             title: "Burger anrichten",
             step: 6
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: "kueche-35",
-    addedIn: 2,
-    title: "Blumenburger nach Heston Blumenthal",
-    category: "Hauptgerichte",
-    level: "Anspruchsvoll",
-    portions: 4,
-    unit: "Stück",
-    minutes: 1800,
-    photo: "assets/blumenburger.jpg",
-    ingredients: [
-      "80 g backstarkes Weizenmehl (z. B. Manitoba)",
-      "80 g kaltes Wasser",
-      "0,2 g Instant-Trockenhefe",
-      "40 g Eigelb",
-      "12 g Wasser (20 °C)",
-      "80 g backstarkes Weizenmehl",
-      "20 g feiner Zucker",
-      "14 g Magermilchpulver",
-      "3 g feines Salz",
-      "2,8 g Instant-Trockenhefe",
-      "6 g Traubenkernöl",
-      "7 g weiches, neutrales Pflanzenfett",
-      "10 g verquirltes Vollei",
-      "4 g Eigelb",
-      "2 g Wasser",
-      "1 Prise Salz",
-      "8 g Sesam",
-      "150 g Rindernacken (Chuck)",
-      "6 g feines Salz",
-      "300 g ausgelöste Rinderquerrippe (Short Ribs), möglichst 30 Tage trocken gereift",
-      "150 g Rinderbrust (Brisket)",
-      "150 ml trockener Manzanilla-Sherry",
-      "2 Knoblauchzehen, angedrückt",
-      "2 schwarze Pfefferkörner",
-      "1 großer Zweig Thymian",
-      "3,2 g Trinatriumcitrat (E331 iii, Lebensmittelqualität)",
-      "170 g Comté, fein gerieben",
-      "1,5 kg sehr reife Tomaten für das Konzentrat",
-      "1 Prise Salz",
-      "1 große Tomate (ca. 180 g)",
-      "60 g weiße Zwiebel",
-      "80 g Eisbergsalat",
-      "80 g Gewürzgurken, abgetropft",
-      "40 g Mayonnaise",
-      "20 g mittelscharfer Senf",
-      "70 g Butter zum Bräunen für Teig, Buns und Patties",
-      "10 ml Traubenkernöl"
-    ],
-    groups: {
-      "0": "Vorteig",
-      "3": "Hauptteig mit 140 g Vorteig und 12 g brauner Butter",
-      "12": "Glasur",
-      "17": "Patties",
-      "21": "Comté-Scheiben",
-      "27": "Tomaten und Belag",
-      "35": "Butter und Bratöl"
-    },
-    steps: [
-      "80 g Mehl und 0,2 g Hefe mit 80 g kaltem Wasser glatt rühren. In einem ausreichend großen Gefäß abgedeckt an einem kühlen Ort etwa 24 Stunden reifen lassen. Der Teig soll viele kleine Blasen zeigen. Für den Hauptteig 140 g abwiegen.",
-      "Nacken in etwa 3 cm große Würfel schneiden, mit 6 g Salz mischen und zugedeckt 6 Stunden in den Kühlschrank stellen. Brust und Querrippe bleiben ungesalzen und gut gekühlt.",
-      "Sherry mit Knoblauch, Pfeffer und Thymian kurz aufkochen. Vom Herd nehmen, 10 Minuten ziehen lassen und durch ein Sieb gießen. Abkühlen lassen und genau 100 ml abmessen. Mehr Flüssigkeit macht die Scheiben zu weich.",
-      "Trinatriumcitrat in den 100 ml Sherry auflösen und sanft erhitzen. Unter Rühren den Comté portionsweise schmelzen. Erst dann weiteren Käse zugeben, wenn die Masse wieder glatt ist. Auf Backpapier etwa 3 mm dünn ausstreichen (ca. 30 × 30 cm), abkühlen lassen und mindestens 2 Stunden kalt stellen. Acht Quadrate à 10 cm ausschneiden.",
-      "Die 1,5 kg Tomaten waschen und halbieren. Die weichen Kerne samt Gel herauslöffeln und durch ein Sieb streichen. Den aufgefangenen Saft in einer breiten Pfanne 30–60 Minuten sanft einkochen, bis er wie Ketchup am Löffel haftet. Zum Schluss häufig rühren und salzen. Das übrige Fruchtfleisch etwa für Pastasauce aufheben.",
-      "70 g Butter schmelzen und erhitzen, bis die Milchbestandteile am Topfboden goldbraun sind und nussig duften. Durch ein feines Sieb gießen. 12 g für den Teig abwiegen und auf Zimmertemperatur abkühlen lassen. Den Rest zum Rösten und Braten aufheben.",
-      "140 g Vorteig mit Eigelb und Wasser aus der Hauptteigliste 2 Minuten langsam verrühren. Mehl, Zucker, Milchpulver, Salz und Hefe mischen und nach und nach einarbeiten. 3 Minuten auf mittlerer Stufe kneten. Die 12 g braune Butter, Traubenkernöl und Pflanzenfett zugeben, 4 Minuten kneten, 10 Minuten ruhen lassen und nochmals 4 Minuten kneten.",
-      "Abgedeckt 30 Minuten kalt stellen.",
-      "Vier Backringe von 11–12 cm Durchmesser auf ein mit Backpapier belegtes Blech setzen. Den klebrigen Teig in vier Stücke à rund 84 g teilen. Mit leicht bemehlten Händen rund formen, in die Ringe setzen und mit feuchten Fingern sanft flach drücken. Zugedeckt bei 20–22 °C etwa 90–120 Minuten gehen lassen, bis sie deutlich aufgegangen sind.",
-      "Den Backofen auf 225 °C Ober-/Unterhitze vorheizen.",
-      "Eine kleine ofenfeste Metallschale mit heißem Wasser unten in den Ofen stellen. Buns auf mittlerer Schiene 7 Minuten backen.",
-      "Vollei, Eigelb, Wasser und Salz für die Glasur verquirlen. Buns dünn bestreichen, Sesam aufstreuen und weitere 6–7 Minuten goldbraun backen. Auf einem Gitter auskühlen lassen.",
-      "Querrippe und Brust in 3 cm große Würfel schneiden. Zweimal durch die 3-mm-Scheibe des gekühlten Fleischwolfs drehen und wieder gut kühlen. Mit dem gewürfelten Nacken mischen und zusammen durch die 8-mm-Scheibe wolfen. Die austretenden Stränge auf Backpapier möglichst parallel auffangen, am besten zu zweit.",
-      "Mit dem Papier eine kompakte Rolle von etwa 10–11 cm Durchmesser formen. Die Stränge sollen längs durch die Rolle laufen. Eingewickelt etwa 30 Minuten kalt stellen. Papier entfernen und mit einem scharfen Messer quer in vier gleich schwere Scheiben schneiden. Behutsam an die Brötchengröße anpassen. Bis zum Braten kühl halten.",
-      "Die Zwiebel in feine Ringe schneiden, 20 Sekunden in kochendes Wasser geben, kalt abschrecken und trocken tupfen. Salat waschen, trocknen und fein schneiden. Aus der Tomate vier breite Scheiben schneiden, die Gurken längs dünn aufschneiden. Buns halbieren, die Schnittseiten mit etwas flüssiger brauner Butter bestreichen und unter dem heißen Ofengrill kurz goldgelb rösten. Auf jede Schnittfläche eine Comté-Scheibe legen.",
-      "Zwei schwere Pfannen vorheizen und mit Traubenkernöl ausstreichen. Patties kräftig anbraten, alle 30 Sekunden wenden und bei guter Bräunung die Hitze reduzieren. Mit einem sauberen Thermometer seitlich bis in die Mitte messen. Die Patties auch im Kern mindestens 2 Minuten bei 70 °C oder darüber halten. Zum Schluss dünn mit brauner Butter bepinseln und pro Seite 15 Sekunden nachbraten.",
-      "Die belegten Brötchenhälften kurz unter den Grill schieben, bis der Käse schmilzt. Auf jeden Boden etwa 1 TL Tomatenkonzentrat, Senf und Mayonnaise geben. Gurken, Salat, Tomatenscheibe und Zwiebeln auflegen. Mit dem heißen Patty und dem zweiten Käse-Bun abschließen. Sofort servieren."
-    ],
-    notes: "Rekonstruktion nach Heston Blumenthals TV-Rezept und dem Küchentest von J. Kenji López-Alt bei Serious Eats. Mengen für vier Burger angepasst. Für Samstag um 19 Uhr am Freitag um 14 Uhr den Vorteig ansetzen. Samstag um 11.30 Uhr den Nacken salzen, mittags Käse und Tomaten vorbereiten, um 14 Uhr den Hauptteig anrühren. Ab 17.30 Uhr das Fleisch wolfen und gegen 18.40 Uhr die Pfannen erhitzen. Falls die Käsemasse nach dem Kühlen weich bleibt, als warme Sauce dünn auf die gerösteten Hälften streichen. Für die Zubereitung brauchst du eine Feinwaage, eine Küchenmaschine mit Knethaken, vier Backringe, einen Fleischwolf mit zwei Lochscheiben, ein Sieb und ein Einstichthermometer.",
-    stations: [
-      {
-        name: "Vorbereiten",
-        tip: "Den Vorteig am Vortag ansetzen. Am Kochtag den Nacken schon 6 Stunden vor dem Wolfen salzen. Während der Käse kühlt, die Tomaten einkochen.",
-        tasks: [
-          {
-            title: "Vorteig ansetzen",
-            step: 0,
-            seconds: 86400
-          },
-          {
-            title: "Rindernacken salzen",
-            step: 1,
-            seconds: 21600
-          },
-          {
-            title: "Sherry aromatisieren",
-            step: 2,
-            seconds: 600
-          },
-          {
-            title: "Comté-Scheiben kühlen",
-            step: 3,
-            seconds: 7200
-          },
-          {
-            title: "Tomaten einkochen",
-            step: 4,
-            seconds: 1800
-          }
-        ]
-      },
-      {
-        name: "Buns backen",
-        tip: "Nach 24 Stunden den Vorteig verarbeiten. Gegen Ende der Gehzeit den Backofen vorheizen. Nach den ersten 7 Minuten die Buns glasieren.",
-        tasks: [
-          {
-            title: "Butter bräunen",
-            step: 5
-          },
-          {
-            title: "Hauptteig kneten",
-            step: 6
-          },
-          {
-            title: "Teig kühlen",
-            step: 7,
-            seconds: 1800
-          },
-          {
-            title: "Buns formen und gehen lassen",
-            step: 8,
-            seconds: 5400
-          },
-          {
-            title: "Ofen vorheizen",
-            step: 9
-          },
-          {
-            title: "Buns vorbacken",
-            step: 10,
-            seconds: 420
-          },
-          {
-            title: "Mit Sesam fertig backen",
-            step: 11,
-            seconds: 360
-          }
-        ]
-      },
-      {
-        name: "Burger braten",
-        tip: "Nach 6 Stunden Salzzeit das Fleisch wolfen. Während die Rolle kühlt, den Belag vorbereiten. Die Brötchen kurz vor dem Servieren übergrillen.",
-        tasks: [
-          {
-            title: "Fleisch wolfen",
-            step: 12
-          },
-          {
-            title: "Rolle kühlen und schneiden",
-            step: 13,
-            seconds: 1800
-          },
-          {
-            title: "Belag und Buns vorbereiten",
-            step: 14
-          },
-          {
-            title: "Patties braten",
-            step: 15,
-            seconds: 30
-          },
-          {
-            title: "Burger anrichten",
-            step: 16
           }
         ]
       }

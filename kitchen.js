@@ -62,6 +62,7 @@ function remaining(t, now = Date.now()) {
 // Umbenannte Rezepte der Sammlung: alter Titel → neuer Titel, solange
 // der gespeicherte Titel nicht von Hand geändert wurde.
 const renamed = {
+  "kueche-34": ["Blumenburger für jeden Tag", "Cheeseburger"],
   "kueche-3": ["Chicken Korma mit Kokoscreme", "Nordindisches Chicken Korma"],
   "kueche-9": ["Chicken Korma mit Kokosmilch", "Südindisches Chicken Kurma"],
 };
@@ -75,6 +76,29 @@ const reworded = {
     ],
   ],
 };
+// Bei geänderten Zutaten oder Schritten entfernt der Editor Gruppen bzw.
+// Stationen. Diese persönlichen Varianten und laufende Kochvorgänge behalten.
+function mergeBurgerRecipes(saved, base) {
+  const burger = saved.recipes.find((r) => r.id === "kueche-34");
+  if (burger?.notes?.startsWith("Alltagsvariante nach dem Blumenburger"))
+    burger.notes = base.find((r) => r.id === burger.id)?.notes ?? "";
+  const old = saved.recipes.find((r) => r.id === "kueche-35");
+  if (
+    old?.title !== "Blumenburger nach Heston Blumenthal" ||
+    old.category !== "Hauptgerichte" || old.level !== "Anspruchsvoll" ||
+    old.minutes !== 1800 || old.portions !== 4 ||
+    old.photo !== "assets/blumenburger.jpg" ||
+    !old.groups?.[0] || !old.stations ||
+    saved.sessions?.[old.id]?.started ||
+    saved.timers?.some((t) => t.recipe === old.id)
+  ) return;
+  if (burger && old.favorite) burger.favorite = true;
+  saved.recipes = saved.recipes.filter((r) => r !== old);
+  if (saved.sessions) delete saved.sessions[old.id];
+  if (saved.current === old.id)
+    saved.current = burger?.id ?? saved.recipes[0]?.id;
+}
+
 function migrate(saved, base) {
   // Fehlende ältere Rezepte können absichtlich gelöscht worden sein.
   const revision = Math.max(1, ...base.map((r) => r.addedIn ?? 1));
@@ -88,6 +112,7 @@ function migrate(saved, base) {
       }
       saved.collectionRevision = revision;
     }
+    mergeBurgerRecipes(saved, base);
     for (const r of saved.recipes) {
       const [old, title] = renamed[r.id] || [];
       if (old && r.title === old) r.title = title;
