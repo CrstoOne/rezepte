@@ -247,6 +247,8 @@ test("Startet auch ohne Netz", async ({ page, context }) => {
   await expect(page.locator("article")).toHaveCount(35);
   await page.getByRole("searchbox").fill("Cheeseburger");
   await page.locator("article img.photo").first().evaluate((el) => el.decode());
+  await page.getByRole("searchbox").fill("Bolognese");
+  await page.locator('article img[src="assets/bolognese.jpg"]').evaluate((el) => el.decode());
 });
 
 test("Sammlung sichern, auf neuem Gerät einlesen und rückgängig machen", async ({
@@ -388,6 +390,30 @@ test("Bestehende Sammlung bekommt den Cheeseburger genau einmal", async ({ page 
   await expect(page.locator("article", { hasText: "Cheeseburger" })).toHaveCount(0);
   await button(page, "Favoriten").click();
   await expect(page.locator("article")).toContainText("Meine Lieblingspasta");
+});
+
+test("Spaghetti Bolognese mit Rotwein, Sahne und Schmortimer", async ({ page }, info) => {
+  await page.locator(".library").click();
+  await button(page, "Pasta").click();
+  await page.getByRole("searchbox").fill("Bolognese");
+  const card = page.locator("article");
+  await expect(card).toHaveCount(1);
+  await card.locator("img.photo").evaluate((img) => img.decode());
+  await card.locator(".card").click();
+  await expect(page.locator(".detailHero img")).toHaveAttribute("src", "assets/bolognese.jpg");
+  const list = page.locator("#ingredients");
+  for (const item of ["300 g grob gewolftes Rindfleisch", "200 g Schweinehackfleisch",
+    "150 ml trockener Rotwein", "50 ml Sahne", "Salz", "Pfeffer"])
+    await expect(list).toContainText(item);
+  await expect(page.locator("#modal")).not.toContainText(/Weißwein|Zwerchfell|rote Zwiebel|Limette/i);
+  await page.screenshot({ path: info.outputPath("bolognese.png") });
+  await button(page, "Weniger Portionen").click();
+  await button(page, "Weniger Portionen").click();
+  await expect(list).toContainText("25 ml Sahne");
+  await expect(list).toContainText("75 ml trockener Rotwein");
+  await button(page.locator("#modal"), "Kochen starten").click();
+  await button(page.locator("#guide"), "Ragù schmoren").click();
+  await expect(page.locator("#guide")).toContainText("04:00:00");
 });
 
 test("Schweinebauch mit Dashi, Reduktion und Sous-vide-Timern", async ({ page }, info) => {

@@ -1,6 +1,10 @@
 # Signature Dish
 
-Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält 35 Rezepte mit 372 Zubereitungsschritten. Unter **Meine Rezepte → Hauptgerichte** steht der **Cheeseburger** mit Comté und brauner Butter für vier Personen. Zum Durchgaren von Hackfleisch siehe die [Empfehlung des BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden).
+Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält 35 Rezepte mit 369 Zubereitungsschritten. Unter **Meine Rezepte → Hauptgerichte** steht der **Cheeseburger** mit Comté und brauner Butter für vier Personen. Zum Durchgaren von Hackfleisch siehe die [Empfehlung des BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden).
+
+## Spaghetti Bolognese
+
+Unter **Pasta** steht die Variante mit Rotwein und etwas Sahne. Die Zubereitung folgt [Giacomo Orlandi in der Trattoria da Amerigo](https://www.youtube.com/watch?v=E2L3bQKow3U). Die Mengen sind für vier Personen geschätzt. Das Verhältnis von Rind, Schwein und Prosciutto orientiert sich am [Ragù der Trattoria im Glas](https://amerigo1934.com/prodotto/ragu-tradizionale-alla-bolognese/).
 
 ## Schweinebauch à la Chinoise
 

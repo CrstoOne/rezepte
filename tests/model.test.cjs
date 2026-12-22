@@ -312,6 +312,40 @@ test("Schweinebauch ergänzt bestehende Kochbücher einmal und bleibt nach Lösc
   assert.ok(!migrate(restored, recipes).recipes.some((r) => r.id === pork.id));
 });
 
+test("Bolognese bleibt ein Rezept und schützt eigene Änderungen und laufende Timer", () => {
+  const saved = migrate(null, recipes);
+  const find = (state) => state.recipes.find((r) => r.id === "kueche-26");
+  const old = find(saved);
+  Object.assign(old, {
+    tile: 25, minutes: 120, favorite: true, groups: { 19: "Für die Pasta" },
+    ingredients: ["500 g gemischtes Hackfleisch", "Saft von 1 Limette"],
+  });
+  delete old.photo;
+  for (const edit of [{ groups: {} }, { stations: null }, { portions: 6 }]) {
+    const copy = structuredClone(saved);
+    Object.assign(find(copy), edit);
+    assert.equal(find(migrate(copy, recipes)).tile, 25);
+  }
+  const restored = parseBackup(makeBackup(saved)).data;
+  saved.timers.push({ recipe: old.id });
+  assert.equal(find(migrate(saved, recipes)).tile, 25);
+  saved.timers = [];
+  saved.sessions[old.id] = { started: true };
+  assert.equal(find(migrate(saved, recipes)).tile, 25);
+  delete saved.sessions[old.id];
+  for (const state of [saved, restored]) {
+    const r = find(migrate(state, recipes));
+    assert.equal(r.photo, "assets/bolognese.jpg");
+    assert.equal(r.favorite, true);
+    assert.equal(r.minutes, 330);
+    assert.equal(r.tile, undefined);
+    assert.ok(r.ingredients.includes("150 ml trockener Rotwein"));
+    r.ingredients = ["Eigene Zutaten"];
+    assert.deepEqual(find(migrate(state, recipes)).ingredients, ["Eigene Zutaten"]);
+    assert.equal(state.recipes.filter((x) => x.id === r.id).length, 1);
+  }
+});
+
 test("Zwischengang aktualisiert alte Sammlungen und Sicherungen genau einmal", () => {
   const saved = migrate(null, recipes);
   saved.collectionRevision = 3;

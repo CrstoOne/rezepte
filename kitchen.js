@@ -99,6 +99,24 @@ function mergeBurgerRecipes(saved, base) {
     saved.current = burger?.id ?? saved.recipes[0]?.id;
 }
 
+// Erst nach dem Ende eines laufenden Kochvorgangs auf die neuen Schritte wechseln.
+function updateBolognese(saved, base) {
+  const old = saved.recipes.find((r) => r.id === "kueche-26");
+  if (
+    old?.tile !== 25 || old.groups?.[19] !== "Für die Pasta" ||
+    !old.stations || old.portions !== 4 ||
+    saved.sessions?.[old.id]?.started ||
+    saved.timers?.some((t) => t.recipe === old.id)
+  ) return;
+  const recipe = base.find((r) => r.id === old.id);
+  if (!recipe?.photo) return;
+  for (const key of ["ingredients", "groups", "steps", "stations"])
+    old[key] = recipe[key];
+  if (old.minutes === 120) old.minutes = recipe.minutes;
+  old.photo ||= recipe.photo;
+  delete old.tile;
+}
+
 function migrate(saved, base) {
   // Fehlende ältere Rezepte können absichtlich gelöscht worden sein.
   // Stand 4 ändert die Rubriken, ohne ein neues Rezept hinzuzufügen.
@@ -125,6 +143,7 @@ function migrate(saved, base) {
       saved.collectionRevision = revision;
     }
     mergeBurgerRecipes(saved, base);
+    updateBolognese(saved, base);
     for (const r of saved.recipes) {
       const [old, title] = renamed[r.id] || [];
       if (old && r.title === old) r.title = title;
