@@ -25,6 +25,7 @@ const files = {
   "/assets/blumenburger.jpg": "image/jpeg",
   "/assets/bolognese.jpg": "image/jpeg",
   "/assets/schweinebauch.jpg": "image/jpeg",
+  "/assets/wiener-schnitzel.jpg": "image/jpeg",
   "/assets/zutaten.webp": "image/webp",
   "/assets/teller-0.webp": "image/webp",
   "/assets/teller-1.webp": "image/webp",

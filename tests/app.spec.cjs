@@ -21,7 +21,7 @@ test("Startseite führt zu Bereichen und zurück", async ({ page }, info) => {
   await page
     .locator(".start-tiles button", { hasText: "Meine Rezepte" })
     .click();
-  await expect(page.locator("article")).toHaveCount(35);
+  await expect(page.locator("article")).toHaveCount(36);
 });
 test("Auswahl speichern und die Ofentemperatur während des Backens sehen", async ({
   page,
@@ -60,7 +60,7 @@ test("Kategorien, Suche, Filter und Sortierung", async ({ page }, info) => {
     page.viewportSize().width,
   );
   await page.locator(".library").click();
-  await expect(page.locator("article")).toHaveCount(35);
+  await expect(page.locator("article")).toHaveCount(36);
   await page.screenshot({ path: info.outputPath("sammlung.png") });
   await button(page, "Salate").click();
   await expect(page.locator("article")).toHaveCount(5);
@@ -122,7 +122,7 @@ test("Rezept mit Foto anlegen, favorisieren, bearbeiten und löschen", async ({
   await page
     .locator(".start-tiles button", { hasText: "Meine Rezepte" })
     .click();
-  await expect(page.locator("article")).toHaveCount(36);
+  await expect(page.locator("article")).toHaveCount(37);
   await button(page, "Favoriten").click();
   await page.locator(".card").filter({ hasText: "Test <Kuchen>" }).click();
   await expect(dialog.locator("img")).toBeVisible();
@@ -244,11 +244,13 @@ test("Startet auch ohne Netz", async ({ page, context }) => {
   await page
     .locator(".start-tiles button", { hasText: "Meine Rezepte" })
     .click();
-  await expect(page.locator("article")).toHaveCount(35);
+  await expect(page.locator("article")).toHaveCount(36);
   await page.getByRole("searchbox").fill("Cheeseburger");
   await page.locator("article img.photo").first().evaluate((el) => el.decode());
   await page.getByRole("searchbox").fill("Bolognese");
   await page.locator('article img[src="assets/bolognese.jpg"]').evaluate((el) => el.decode());
+  await page.getByRole("searchbox").fill("Schnitzel");
+  await page.locator('article img[src="assets/wiener-schnitzel.jpg"]').evaluate((el) => el.decode());
 });
 
 test("Sammlung sichern, auf neuem Gerät einlesen und rückgängig machen", async ({
@@ -287,7 +289,7 @@ test("Sammlung sichern, auf neuem Gerät einlesen und rückgängig machen", asyn
     mimeType: "application/json",
     buffer: await readFile(path),
   });
-  await expect(other.locator("#confirmTitle")).toContainText("35 Rezepten");
+  await expect(other.locator("#confirmTitle")).toContainText("36 Rezepten");
   await button(other, "Ersetzen").click();
   await expect(favorites).toContainText("1 Lieblingsgericht");
   await other.reload();
@@ -379,7 +381,7 @@ test("Bestehende Sammlung bekommt den Cheeseburger genau einmal", async ({ page 
   await page.reload();
   await expect(button(page, "Einkaufsliste 1 offen")).toBeVisible();
   await page.locator(".start-tiles button", { hasText: "Meine Rezepte" }).click();
-  await expect(page.locator("article")).toHaveCount(34);
+  await expect(page.locator("article")).toHaveCount(35);
   await expect(page.locator("article", { hasText: "Cheeseburger" })).toHaveCount(1);
   await page.locator(".card").filter({ hasText: "Cheeseburger" }).click();
   await button(page.locator("#modal"), "Löschen").click();
@@ -390,6 +392,34 @@ test("Bestehende Sammlung bekommt den Cheeseburger genau einmal", async ({ page 
   await expect(page.locator("article", { hasText: "Cheeseburger" })).toHaveCount(0);
   await button(page, "Favoriten").click();
   await expect(page.locator("article")).toContainText("Meine Lieblingspasta");
+});
+
+test("Wiener Schnitzel mit Kartoffelsalat, Preiselbeeren und beiden Salat-Timern", async ({ page }, info) => {
+  await page.locator(".library").click();
+  await button(page, "Hauptgerichte").click();
+  await page.getByRole("searchbox").fill("Schnitzel");
+  const card = page.locator("article");
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText("Klassisches Wiener Schnitzel mit Kartoffelsalat");
+  await card.locator("img.photo").evaluate((img) => img.decode());
+  await card.locator(".card").click();
+  await expect(page.locator(".detailHero img")).toHaveAttribute("src", "assets/wiener-schnitzel.jpg");
+  const list = page.locator("#ingredients");
+  for (const item of ["Kalbsnuss", "Estragonsenf", "Kürbiskernöl", "Feldsalat", "Wildpreiselbeermarmelade"])
+    await expect(list).toContainText(item);
+  await page.screenshot({ path: info.outputPath("schnitzel.png") });
+  await button(page, "Weniger Portionen").click();
+  await button(page, "Weniger Portionen").click();
+  await expect(list).toContainText("2 Kalbsschnitzel aus der Kalbsnuss à 220 g");
+  await expect(list).toContainText("250 g festkochende Kartoffeln");
+  await button(page.locator("#modal"), "Kochen starten").click();
+  const guide = page.locator("#guide");
+  await expect(guide).toContainText("25:00");
+  await expect(guide).toContainText("30:00");
+  await button(guide, "Schnitzel").click();
+  await expect(guide).toContainText("Panier soufflieren");
+  await button(guide, "Anrichten").click();
+  await expect(guide).toContainText("Mit Zitrone und Preiselbeeren servieren");
 });
 
 test("Spaghetti Bolognese mit Rotwein, Sahne und Schmortimer", async ({ page }, info) => {
@@ -456,7 +486,7 @@ test("Zwischengang zeigt Pulpo und Schweinebauch im Inhaltsverzeichnis und Filte
   await expect(cards).toHaveCount(2);
   await expect(cards).toContainText(["Lauwarmer Pulpo-Salat", "Schweinebauch à la Chinoise"]);
   await button(page, "Hauptgerichte").click();
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
   await expect(cards.filter({ hasText: "Schweinebauch" })).toHaveCount(0);
   await button(page, "Salate").click();
   await expect(cards.filter({ hasText: "Pulpo-Salat" })).toHaveCount(0);

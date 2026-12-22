@@ -64,9 +64,9 @@ const {
   clockText,
   secondsIn,
 } = require("../kitchen.js");
-test("Jedes der 35 Rezepte hat genau drei Stationen und enthält alle Originalschritte", () => {
-  assert.equal(new Set(recipes.map((r) => r.id)).size, 35);
-  assert.equal(recipes.length, 35);
+test("Jedes der 36 Rezepte hat genau drei Stationen und enthält alle Originalschritte", () => {
+  assert.equal(new Set(recipes.map((r) => r.id)).size, recipes.length);
+  assert.equal(recipes.length, 36);
   for (const recipe of recipes) {
     const stations = stationRows(recipe);
     assert.equal(stations.length, 3);
@@ -90,7 +90,7 @@ test("Jedes der 35 Rezepte hat genau drei Stationen und enthält alle Originalsc
 test("Cheeseburger einmal ergänzen, Bearbeitungen und Löschungen behalten", () => {
   const saved = {
     version: 2,
-    collectionRevision: 3,
+    collectionRevision: 5,
     recipes: [{ id: "kueche-34", title: "Mein Burger", favorite: true }],
     items: [{ text: "Butter" }],
   };
@@ -103,7 +103,7 @@ test("Cheeseburger einmal ergänzen, Bearbeitungen und Löschungen behalten", ()
   const fresh = migrate(null, recipes);
   fresh.recipes = fresh.recipes.filter((r) => r.id !== "kueche-34");
   const restored = parseBackup(makeBackup(fresh)).data;
-  assert.equal(migrate(restored, recipes).recipes.length, 34);
+  assert.equal(migrate(restored, recipes).recipes.length, recipes.length - 1);
   assert.ok(!restored.recipes.some((r) => r.id === "kueche-34"));
 });
 test("Alte Demos ausblenden, eigene Einträge und Einkäufe behalten", () => {
@@ -113,7 +113,7 @@ test("Alte Demos ausblenden, eigene Einträge und Einkäufe behalten", () => {
     recipes,
   );
   assert.deepEqual(result.recipes[0], custom);
-  assert.equal(result.recipes.length, 36);
+  assert.equal(result.recipes.length, recipes.length + 1);
   assert.equal(result.items[0].text, "Öl");
   assert.equal(migrate(result, recipes), result);
 });
@@ -278,7 +278,7 @@ test("Die bisherige Sammlung enthält nur einen Cheeseburger und behält den Fav
     level: "Anspruchsvoll", minutes: 1800, favorite: true,
   };
   const saved = {
-    version: 2, collectionRevision: 3, current: old.id,
+    version: 2, collectionRevision: 5, current: old.id,
     recipes: [{ ...current, title: "Blumenburger für jeden Tag",
       notes: "Alltagsvariante nach dem Blumenburger von Heston Blumenthal." }, old],
   };
@@ -343,6 +343,25 @@ test("Bolognese bleibt ein Rezept und schützt eigene Änderungen und laufende T
     r.ingredients = ["Eigene Zutaten"];
     assert.deepEqual(find(migrate(state, recipes)).ingredients, ["Eigene Zutaten"]);
     assert.equal(state.recipes.filter((x) => x.id === r.id).length, 1);
+  }
+});
+
+test("Schnitzel wird einmal ergänzt, bleibt nach Löschen entfernt und ist in Sicherungen enthalten", () => {
+  const saved = migrate(null, recipes.filter((r) => r.addedIn !== 5));
+  saved.recipes[0].favorite = true;
+  saved.items.push({ text: "Milch", done: false });
+  const restored = parseBackup(makeBackup(saved)).data;
+  for (const state of [saved, restored]) {
+    const list = migrate(state, recipes).recipes;
+    const schnitzel = list.filter((r) => r.id === "kueche-37");
+    assert.equal(schnitzel.length, 1);
+    assert.equal(schnitzel[0].category, "Hauptgerichte");
+    assert.equal(list[0].favorite, true);
+    assert.equal(state.items[0].text, "Milch");
+    const again = parseBackup(makeBackup(state)).data;
+    assert.equal(again.recipes.pop().photo, "assets/wiener-schnitzel.jpg");
+    assert.ok(!migrate(again, recipes).recipes.some((r) => r.id === "kueche-37"));
+    assert.equal(migrate(state, recipes).recipes.length, recipes.length);
   }
 });
 

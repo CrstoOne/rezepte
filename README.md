@@ -1,6 +1,10 @@
 # Signature Dish
 
-Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält 35 Rezepte mit 369 Zubereitungsschritten. Unter **Meine Rezepte → Hauptgerichte** steht der **Cheeseburger** mit Comté und brauner Butter für vier Personen. Zum Durchgaren von Hackfleisch siehe die [Empfehlung des BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden).
+Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält 36 Rezepte mit 381 Zubereitungsschritten. Unter **Meine Rezepte → Hauptgerichte** steht der **Cheeseburger** mit Comté und brauner Butter für vier Personen. Zum Durchgaren von Hackfleisch siehe die [Empfehlung des BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden).
+
+## Klassisches Wiener Schnitzel mit Kartoffelsalat
+
+Unter **Hauptgerichte** stehen das [Wiener Schnitzel vom Kalb](https://www.figlmueller.at/rezepte/das-wiener-schnitzel/) und der [Kartoffelsalat](https://www.figlmueller.at/rezepte/kartoffelsalat/) nach Figlmüller in einem Rezept für vier Personen. Die [Kochbuchfassung](https://www.ichkoche.at/original-wiener-schnitzel-wie-bei-figlmueller-rezept-242910) beschreibt das Soufflieren. Feldsalat, Kürbiskernöl und Preiselbeeren ergänzen das Gericht.
 
 ## Spaghetti Bolognese
 
