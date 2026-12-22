@@ -46,6 +46,7 @@ function parseBackup(text) {
     check(
       optional(r.photo, (p) =>
         p === "assets/blumenburger.jpg" ||
+        p === "assets/schweinebauch.jpg" ||
         /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p),
       ),
       "Foto",

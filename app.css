@@ -524,6 +524,47 @@ textarea {
 .detail .meta {
   margin-top: 13px;
 }
+.meal-plan {
+  margin-top: 12px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: #eef1ec;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.meal-plan summary {
+  padding: 13px 0;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+}
+.meal-plan[open] {
+  padding-bottom: 14px;
+}
+.meal-plan input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0 12px;
+  font-size: 16px;
+}
+.meal-plan dl {
+  margin: 12px 0 0;
+}
+.meal-plan dt {
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.meal-plan dt.night {
+  color: #962c32;
+}
+.meal-plan dd {
+  margin: 0 0 8px;
+}
 .section {
   margin: 28px 0 12px;
   gap: 10px;

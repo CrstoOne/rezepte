@@ -21,7 +21,7 @@ test("Startseite führt zu Bereichen und zurück", async ({ page }, info) => {
   await page
     .locator(".start-tiles button", { hasText: "Meine Rezepte" })
     .click();
-  await expect(page.locator("article")).toHaveCount(34);
+  await expect(page.locator("article")).toHaveCount(35);
 });
 test("Auswahl speichern und die Ofentemperatur während des Backens sehen", async ({
   page,
@@ -60,7 +60,7 @@ test("Kategorien, Suche, Filter und Sortierung", async ({ page }, info) => {
     page.viewportSize().width,
   );
   await page.locator(".library").click();
-  await expect(page.locator("article")).toHaveCount(34);
+  await expect(page.locator("article")).toHaveCount(35);
   await page.screenshot({ path: info.outputPath("sammlung.png") });
   await button(page, "Salate").click();
   await expect(page.locator("article")).toHaveCount(6);
@@ -122,7 +122,7 @@ test("Rezept mit Foto anlegen, favorisieren, bearbeiten und löschen", async ({
   await page
     .locator(".start-tiles button", { hasText: "Meine Rezepte" })
     .click();
-  await expect(page.locator("article")).toHaveCount(35);
+  await expect(page.locator("article")).toHaveCount(36);
   await button(page, "Favoriten").click();
   await page.locator(".card").filter({ hasText: "Test <Kuchen>" }).click();
   await expect(dialog.locator("img")).toBeVisible();
@@ -244,7 +244,7 @@ test("Startet auch ohne Netz", async ({ page, context }) => {
   await page
     .locator(".start-tiles button", { hasText: "Meine Rezepte" })
     .click();
-  await expect(page.locator("article")).toHaveCount(34);
+  await expect(page.locator("article")).toHaveCount(35);
   await page.getByRole("searchbox").fill("Cheeseburger");
   await page.locator("article img.photo").first().evaluate((el) => el.decode());
 });
@@ -285,7 +285,7 @@ test("Sammlung sichern, auf neuem Gerät einlesen und rückgängig machen", asyn
     mimeType: "application/json",
     buffer: await readFile(path),
   });
-  await expect(other.locator("#confirmTitle")).toContainText("34 Rezepten");
+  await expect(other.locator("#confirmTitle")).toContainText("35 Rezepten");
   await button(other, "Ersetzen").click();
   await expect(favorites).toContainText("1 Lieblingsgericht");
   await other.reload();
@@ -362,7 +362,7 @@ test("Bestehende Sammlung bekommt den Cheeseburger genau einmal", async ({ page 
   await page.reload();
   await expect(button(page, "Einkaufsliste 1 offen")).toBeVisible();
   await page.locator(".start-tiles button", { hasText: "Meine Rezepte" }).click();
-  await expect(page.locator("article")).toHaveCount(33);
+  await expect(page.locator("article")).toHaveCount(34);
   await expect(page.locator("article", { hasText: "Cheeseburger" })).toHaveCount(1);
   await page.locator(".card").filter({ hasText: "Cheeseburger" }).click();
   await button(page.locator("#modal"), "Löschen").click();
@@ -373,4 +373,35 @@ test("Bestehende Sammlung bekommt den Cheeseburger genau einmal", async ({ page 
   await expect(page.locator("article", { hasText: "Cheeseburger" })).toHaveCount(0);
   await button(page, "Favoriten").click();
   await expect(page.locator("article")).toContainText("Meine Lieblingspasta");
+});
+
+test("Schweinebauch mit Dashi, Reduktion und Sous-vide-Timern", async ({ page }, info) => {
+  await page.locator(".library").click();
+  await button(page, "Hauptgerichte").click();
+  await page.getByRole("searchbox").fill("Schweinebauch");
+  const card = page.locator("article");
+  await expect(card).toHaveCount(1);
+  await card.locator("img.photo").evaluate((el) => el.decode());
+  await card.locator(".card").click();
+  await expect(page.locator("#ingredients")).toContainText("16 g getrockneter Kombu");
+  await expect(page.locator("#ingredients")).toContainText("Weißweinreduktion");
+  await expect(page.locator(".steps")).toContainText("Genau 30 ml");
+  await page.getByText("Zeitplan berechnen").click();
+  const serving = page.getByLabel("Wann möchtest du servieren?");
+  await serving.fill("2027-01-09T19:00");
+  const times = page.locator(".meal-plan dt");
+  await expect(times).toHaveCount(11);
+  await expect(times.first()).toContainText("00:20 · nachts");
+  await expect(times.nth(6)).toContainText("06:50");
+  await serving.fill("2027-01-09T20:00");
+  await expect(times.nth(6)).toContainText("07:50");
+  await expect(times.last()).toContainText("20:00");
+  await expect(page.locator("#modal")).toBeVisible();
+  expect(await page.locator("#modal").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("schweinebauch.png") });
+  await button(page.locator("#modal"), "Kochen starten").click();
+  await expect(page.locator(".instruction")).toContainText("Kombu");
+  await button(page.locator("#guide"), "Sous-vide").click();
+  await expect(page.locator("#guide")).toContainText("48:00:00");
+  await expect(page.locator("#guide")).toContainText("12:00:00");
 });

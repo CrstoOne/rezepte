@@ -1,6 +1,12 @@
 # Signature Dish
 
-Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält 34 Rezepte mit 354 Zubereitungsschritten. Unter **Meine Rezepte → Hauptgerichte** steht der **Cheeseburger** mit Comté und brauner Butter für vier Personen. Zum Durchgaren von Hackfleisch siehe die [Empfehlung des BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden).
+Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält 35 Rezepte mit 372 Zubereitungsschritten. Unter **Meine Rezepte → Hauptgerichte** steht der **Cheeseburger** mit Comté und brauner Butter für vier Personen. Zum Durchgaren von Hackfleisch siehe die [Empfehlung des BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden).
+
+## Schweinebauch à la Chinoise
+
+Das Rezept unter **Hauptgerichte** ergibt vier kleine Zwischengänge. Die [Buchfassung bei Falstaff](https://www.falstaff.com/at/rezepte/kochen/schweinebauch-a-la-chinoise/) verweist für Dashi und Hollandaise-Reduktion auf die Seiten 241 und 247 von *JAN – Labor der Liebe*. [Intergast](https://www.intergast.de/blog/gaumenfreuden-mit-jan-hartwig/) liefert die Löffelmaße. Die drei Ansätze, die Marinierzeit und das Wasserbad sind auch bei [Rolling Pin](https://rollingpin.com/rezepte/schweinebauch-umami-bouillon-geraeucherte-hollandaise) beschrieben.
+
+Die Dashi folgt dem [Grundrezept von Kikkoman](https://www.kikkoman.com/en/cookbook/basic/dashi/katsuo.html), die Weinreduktion und das Aufschlagen orientieren sich an [Swissmilk](https://www.swissmilk.ch/de/rezepte-kochideen/rezepte/HWL_SAUC1993_01_A/sauce-hollandaise/). Die Küchenfassung ergänzt Mengen für Gewürze und Garnitur, Röstzeiten und Hinweise zur Flüssigkeitsmenge. Sie verwendet Speisesalz anstelle von Pökelsalz, mariniert den Bauch am Stück und schneidet ihn vor dem Garen. Räucherbutter und Schneebesen ersparen Räuchergerät und Espumaflasche. Hinweise zur Kühlung und Küchenhygiene geben [BZfE](https://www.bzfe.de/kueche-und-alltag/vom-acker-bis-zum-teller/schweinefleisch/schweinefleisch-vom-einkauf-in-die-kueche) und [BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden).
 
 ## Online öffnen
 

@@ -3728,5 +3728,195 @@ const collection = [
       }
     ]
   },
+  {
+    id: "kueche-36",
+    addedIn: 3,
+    title: "Schweinebauch à la Chinoise",
+    category: "Hauptgerichte",
+    level: "Anspruchsvoll",
+    portions: 4,
+    unit: "Portion",
+    minutes: 6480,
+    timeLabel: "ca. 4½ Tage",
+    photo: "assets/schweinebauch.jpg",
+    notes: "Vier kleine Zwischengänge à 60 g nach Jan Hartwig. Die Bouillon braucht drei Ansätze von je 6 Stunden. Sie lässt sich vorab zubereiten und einfrieren. Für das Fleisch 66 Stunden plus etwas Zeit zum Anrichten einplanen. Du brauchst ein Passiertuch, ein Thermometer, einen Vakuumierer, hitzefeste Sous-vide-Beutel und ein Wasserbad mit Deckel. Dashi und Weinreduktion sind ergänzte Grundrezepte. Diese Küchenfassung verwendet normales Salz, fertige Räucherbutter und einen Schneebesen.",
+    ingredients: [
+      "1600 ml kaltes Wasser",
+      "16 g getrockneter Kombu",
+      "32 g Bonitoflocken (Katsuobushi)",
+      "125 g Karotten",
+      "125 g Knollensellerie",
+      "125 g Zwiebeln",
+      "125 g Frühlingszwiebeln",
+      "½ Knolle Knoblauch",
+      "250 g getrocknete Shiitake",
+      "125 g geräucherter Speck",
+      "1 Sternanis",
+      "¼ Zimtstange",
+      "½ TL schwarze Pfefferkörner",
+      "1250 g Taubenkeulen",
+      "1250 g Kalbsschwanz, in Stücken",
+      "1 TL Tamari zum Abschmecken, nach Bedarf mehr",
+      "Wasser zum Auffüllen nach Bedarf",
+      "240 g sehr frischer Schweinebauch am Stück, ohne Schwarte und Knochen",
+      "2,4 g feines Speisesalz",
+      "½ TL chinesisches Fünf-Gewürze-Pulver (Five Spice)",
+      "100 ml trockener Weißwein",
+      "15 ml Weißweinessig",
+      "1 kleine Schalotte",
+      "4 weiße Pfefferkörner",
+      "250 g ungesalzene, kalt geräucherte Butter",
+      "3 pasteurisierte Eigelbe (ca. 55 g)",
+      "1 EL helle Misopaste",
+      "4 hauchdünne Scheiben violetter Rettich",
+      "15 g Zucker",
+      "15 ml Wasser",
+      "30 ml Apfelessig",
+      "100 g geputztes Eiskraut",
+      "10 ml geröstetes Sesamöl",
+      "1 EL Mayonnaise",
+      "1 TL Sojasauce",
+      "1 TL Chilisauce",
+      "1 EL heller und schwarzer Sesam, geröstet",
+      "4 kleine Stücke frittierte Schweineschwarte (fertige Krusten-Chips)",
+      "1 EL ungesüßter Puffreis",
+      "1 TL Umeboshi-Sesam",
+      "4 essbare Blüten"
+    ],
+    groups: {
+      "0": "Dashi für die Bouillon",
+      "3": "Umami-Bouillon",
+      "17": "Schweinebauch",
+      "20": "Weißweinreduktion",
+      "24": "Geräucherte Miso-Hollandaise",
+      "27": "Rettich und Zuckersirup",
+      "31": "Eiskrautsalat",
+      "37": "Zum Anrichten"
+    },
+    steps: [
+      "Für die Dashi den Kombu mit einem feuchten Tuch abwischen. In 1600 ml kaltem Wasser 30 Minuten einweichen. Währenddessen das Gemüse vorbereiten.",
+      "Backofen auf 180 °C Ober-/Unterhitze vorheizen. Die halbe Knoblauchknolle mit der Schnittfläche nach unten rund 30 Minuten weich rösten. Karotten, Sellerie, Zwiebeln und Speck klein würfeln, Frühlingszwiebeln in Ringe schneiden. Shiitake portionsweise in einer trockenen Pfanne kurz anwärmen, bis sie duften. Sie dürfen nicht schwarz werden.",
+      "Das Wasser mit dem Kombu langsam erhitzen. Sobald am Topfrand kleine Blasen aufsteigen, den Kombu herausnehmen und den Topf vom Herd ziehen. Kurz warten, die Bonitoflocken einstreuen und 2 Minuten ziehen lassen. Durch ein feuchtes Passiertuch ablaufen lassen. 1250 ml Dashi abmessen und den Rest zum Nachgießen aufheben.",
+      "In einem schmalen Topf 1250 ml Dashi, Gemüse, ausgedrückten Knoblauch, Speck, Pilze, Sternanis, Zimt und schwarzen Pfeffer aufkochen. Die Pilze saugen viel Flüssigkeit auf. Mit übriger Dashi und bei Bedarf heißem Wasser auffüllen, bis alles knapp bedeckt ist. Zugedeckt 6 Stunden bei 85–90 °C ziehen lassen. Während der letzten 30 Minuten die Taubenkeulen rösten. Den Fond durch ein feines Sieb in einen sauberen Topf geben.",
+      "Gegen Ende der ersten Ziehzeit die Taubenkeulen auf einem Blech verteilen und bei 210 °C Ober-/Unterhitze rund 30 Minuten kräftig bräunen. Nach der Hälfte wenden. Den braunen Bratensatz mit etwas heißem Wasser lösen.",
+      "Die gerösteten Keulen samt Bratensatz in den Pilzfond geben. Bei Bedarf heißes Wasser ergänzen. Einmal aufkochen und zugedeckt weitere 6 Stunden bei 85–90 °C ziehen lassen. Fein abseihen. Für die Pause über Nacht den Fond in flachen Gefäßen im Eiswasser zügig abkühlen und abgedeckt bei höchstens 4 °C kalt stellen.",
+      "Am nächsten Morgen die Kalbsschwanzstücke auf einem Blech bei 210 °C Ober-/Unterhitze etwa 40 Minuten rundum braun rösten. Die Stücke einmal wenden. Den Bratensatz mit etwas heißem Wasser vom Blech lösen.",
+      "Den Taubenfond mit Kalbsschwanz und Bratensatz aufkochen. Die Stücke sollen knapp bedeckt sein. Zugedeckt 6 Stunden bei 85–90 °C ziehen lassen. Durch ein mit einem feuchten Tuch ausgelegtes Sieb gießen und das Fett abschöpfen.",
+      "Die Flüssigkeitsmenge messen, dann ohne Deckel auf die Hälfte einkochen. Tamari sparsam zugeben und probieren. Zur Orientierung brauchst du 100 ml zum Marinieren und etwa 200 ml zum Servieren. Die Portionen getrennt im Eisbad rasch herunterkühlen. Den Tischfond bis zum Serviertag einfrieren. Die Marinade bis zur Verwendung bei höchstens 4 °C kühlen oder ebenfalls einfrieren.",
+      "Frisches Fleisch verwenden, dessen Verbrauchsdatum die gesamte Marinierzeit abdeckt. Den Bauch trocken tupfen. 2,4 g Speisesalz mit Five Spice mischen, auf dem Fleisch verteilen und zugedeckt 6 Stunden bei 0–4 °C würzen lassen. Das Fleisch bleibt für diese Küchenfassung zunächst am Stück.",
+      "Lose Gewürze mit Küchenpapier abnehmen. Das Fleisch mit 100 ml kalter Umami-Bouillon in einem Sous-vide-Beutel vakuumieren. Bei einem Balkenvakuumierer die Bouillon vorher in kleinen Portionen einfrieren. Den Beutel 48 Stunden bei 0–4 °C im Kühlschrank aufbewahren. Den separaten Tischfond zum Auftauen in den Kühlschrank legen, sobald die letzten 12 Stunden der Marinierzeit beginnen.",
+      "Das Wasserbad auf 85 °C bringen. Den Bauch aus dem Beutel nehmen, auf einem sauberen Brett in vier gleich große Würfel à etwa 60 g teilen und mit der Marinade nebeneinander in einem frischen, für 85 °C geeigneten Beutel wieder vakuumieren. Den Beutel vollständig untertauchen und das Bad abdecken. Bei konstanten 85 °C 12 Stunden garen. Wasserstand kontrollieren. Etwa 45 Minuten vor Garende mit den Beilagen beginnen.",
+      "Zucker und 15 ml Wasser aufkochen, bis der Zucker gelöst ist. Abkühlen lassen. 1 EL dieses Läuterzuckers mit dem Apfelessig verrühren. Vier dünne Rettichscheiben 3 Minuten darin einlegen und abtropfen lassen.",
+      "Die Schalotte fein würfeln, die weißen Pfefferkörner leicht zerdrücken. Beides mit Weißwein und Weißweinessig in einem kleinen Topf köcheln lassen. Durch ein feines Sieb gießen, sobald nur noch wenig Flüssigkeit übrig ist. Genau 30 ml abmessen. Falls nötig weiter einkochen oder mit etwas Wasser ergänzen. Lauwarm abkühlen lassen.",
+      "Eiskraut waschen und vorsichtig trocken tupfen. Sesamöl, Mayonnaise, Sojasauce und Chilisauce glatt rühren. Den gerösteten Sesam untermischen und das Dressing getrennt vom Salat bereitstellen.",
+      "Den separat zurückgelegten Fond in einem kleinen Topf sprudelnd aufkochen und heiß halten. Vier tiefe Teller vorwärmen. Die Schweineschwarte in kleine knusprige Stücke brechen und die Blütenblätter abzupfen.",
+      "Die geräucherte Butter bei kleiner Hitze schmelzen. Falls du keine bekommst, ungesalzene Butter verwenden und die fertige Sauce mit einer Prise Rauchsalz abschmecken. Die pasteurisierten Eigelbe mit 30 ml Reduktion und heller Misopaste in einer Metallschüssel verrühren. Über einem heißen, nicht kochenden Wasserbad schaumig schlagen. Sobald der Schneebesen Spuren hinterlässt, die Schüssel vom Dampf nehmen. Die warme Butter erst tropfenweise, dann im dünnen Strahl einschlagen. Bei Bedarf mit einem Löffel warmem Wasser lockern. Sofort anrichten.",
+      "Die Würfel aus dem Beutel heben und abtupfen. Den Beutelsud entsorgen. Das Eiskraut erst jetzt mit wenig Dressing mischen. Auf jeden Teller einen Löffel Hollandaise geben und je einen Würfel daraufsetzen. Mit Eiskraut, gefaltetem Rettich, Schwarte, Puffreis, Umeboshi-Sesam und Blüten garnieren. Pro Teller etwa 50 ml heiße Bouillon seitlich angießen, damit die Schwarte knusprig bleibt."
+    ],
+    stations: [
+      {
+        name: "Bouillon",
+        tip: "Die ersten beiden Ansätze dauern zusammen 12 Stunden. Den Fond danach rasch kühlen. Am nächsten Morgen mit dem Kalbsschwanz weitermachen.",
+        tasks: [
+          {
+            title: "Kombu einweichen",
+            step: 0,
+            seconds: 1800
+          },
+          {
+            title: "Gemüse und Pilze vorbereiten",
+            step: 1,
+            seconds: 1800
+          },
+          {
+            title: "Dashi ziehen lassen",
+            step: 2,
+            seconds: 120
+          },
+          {
+            title: "Erster Ansatz mit Shiitake",
+            step: 3,
+            seconds: 21600
+          },
+          {
+            title: "Taubenkeulen rösten",
+            step: 4,
+            seconds: 1800
+          },
+          {
+            title: "Zweiter Ansatz mit Taube",
+            step: 5,
+            seconds: 21600
+          },
+          {
+            title: "Kalbsschwanz rösten",
+            step: 6,
+            seconds: 2400
+          },
+          {
+            title: "Dritter Ansatz mit Kalb",
+            step: 7,
+            seconds: 21600
+          },
+          {
+            title: "Bouillon aufteilen",
+            step: 8
+          }
+        ]
+      },
+      {
+        name: "Sous-vide",
+        tip: "Vom Essen zurückrechnen. 6 Stunden würzen, 48 Stunden marinieren und 12 Stunden garen. Die Bouillon muss vor dem Vakuumieren vollständig kalt sein.",
+        tasks: [
+          {
+            title: "Schweinebauch würzen",
+            step: 9,
+            seconds: 21600
+          },
+          {
+            title: "In Bouillon marinieren",
+            step: 10,
+            seconds: 172800
+          },
+          {
+            title: "Im Wasserbad garen",
+            step: 11,
+            seconds: 43200
+          }
+        ]
+      },
+      {
+        name: "Anrichten",
+        tip: "Rettich, Dressing und Reduktion vorbereiten, solange das Fleisch gart. Die Hollandaise erst kurz vor dem Servieren aufschlagen.",
+        tasks: [
+          {
+            title: "Rettich einlegen",
+            step: 12,
+            seconds: 180
+          },
+          {
+            title: "Weißwein reduzieren",
+            step: 13
+          },
+          {
+            title: "Eiskraut vorbereiten",
+            step: 14
+          },
+          {
+            title: "Tischfond erhitzen",
+            step: 15
+          },
+          {
+            title: "Miso-Hollandaise aufschlagen",
+            step: 16
+          },
+          {
+            title: "Schweinebauch anrichten",
+            step: 17
+          }
+        ]
+      }
+    ]
+  },
 ];
 if (typeof module !== "undefined") module.exports = collection;

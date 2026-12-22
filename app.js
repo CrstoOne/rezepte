@@ -688,6 +688,62 @@ function updatePortions() {
   $("#plus").disabled = count >= 999;
   $("#ingredients").innerHTML = ingredientList(selected, count);
 }
+// Minutengenau zurückrechnen, auch wenn zwischen den Tagen die Uhr umgestellt wird.
+function porkSchedule() {
+  const plan = document.createElement("details");
+  plan.className = "meal-plan";
+  plan.innerHTML = `<summary>Zeitplan berechnen</summary>
+    <label>Wann möchtest du servieren?<input type="datetime-local"></label>
+    <p>Plane für die Bouillon zwei Tage vor dem Würzen ein. Du kannst sie auch früher kochen und einfrieren.</p>
+    <dl aria-live="polite"></dl>
+    <small hidden>Die markierten Schritte fallen zwischen 23 und 6 Uhr.</small>`;
+  const input = plan.querySelector("input");
+  const rows = plan.querySelector("dl");
+  const format = new Intl.DateTimeFormat("de-DE", {
+    weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+  });
+  const steps = [
+    [4000, "Fleisch würzen"],
+    [3640, "Mit kalter Bouillon vakuumieren"],
+    [3625, "48 Stunden marinieren"],
+    [1465, "Tischfond im Kühlschrank auftauen"],
+    [775, "Wasserbad auf 85 °C vorheizen"],
+    [745, "Portionieren und vakuumieren"],
+    [730, "12 Stunden sous-vide garen"],
+    [55, "Rettich, Reduktion und Eiskraut vorbereiten"],
+    [20, "Fond erhitzen und Hollandaise aufschlagen"],
+    [10, "Fleisch herausnehmen und anrichten"],
+    [0, "Servieren"],
+  ];
+  function recalculate() {
+    const target = new Date(input.value).getTime();
+    const note = plan.querySelector("small");
+    rows.replaceChildren();
+    note.hidden = true;
+    if (!Number.isFinite(target)) return;
+    for (const [minutes, label] of steps) {
+      const time = new Date(target - minutes * 60000);
+      const dt = document.createElement("dt");
+      const dd = document.createElement("dd");
+      dt.textContent = format.format(time);
+      dd.textContent = label;
+      if (time.getHours() < 6 || time.getHours() >= 23) {
+        dt.className = "night";
+        dt.textContent += " · nachts";
+        note.hidden = false;
+      }
+      rows.append(dt, dd);
+    }
+  }
+  const date = new Date();
+  date.setDate(date.getDate() + 6);
+  const pad = (n) => String(n).padStart(2, "0");
+  input.value = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T19:00`;
+  input.oninput = recalculate;
+  recalculate();
+  return plan;
+}
+
 function detail(r) {
   selected = r;
   count = data.sessions[r.id]?.servings || r.portions;
@@ -709,6 +765,8 @@ function detail(r) {
       <div class="actions"><button class="danger" data-action="delete">${icon("trash-2")}Löschen</button><button class="outline" data-action="edit">${icon("pencil")}Bearbeiten</button></div>
     </div>`,
   );
+  if (r.id === "kueche-36" && r.stations)
+    modal.querySelector(".detail-buttons").after(porkSchedule());
   updatePortions();
 }
 
