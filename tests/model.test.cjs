@@ -64,9 +64,9 @@ const {
   clockText,
   secondsIn,
 } = require("../kitchen.js");
-test("Jedes der 36 Rezepte hat genau drei Stationen und enthält alle Originalschritte", () => {
+test("Jedes der 38 Rezepte hat genau drei Stationen und enthält alle Originalschritte", () => {
   assert.equal(new Set(recipes.map((r) => r.id)).size, recipes.length);
-  assert.equal(recipes.length, 36);
+  assert.equal(recipes.length, 38);
   for (const recipe of recipes) {
     const stations = stationRows(recipe);
     assert.equal(stations.length, 3);
@@ -90,7 +90,7 @@ test("Jedes der 36 Rezepte hat genau drei Stationen und enthält alle Originalsc
 test("Cheeseburger einmal ergänzen, Bearbeitungen und Löschungen behalten", () => {
   const saved = {
     version: 2,
-    collectionRevision: 5,
+    collectionRevision: 6,
     recipes: [{ id: "kueche-34", title: "Mein Burger", favorite: true }],
     items: [{ text: "Butter" }],
   };
@@ -278,7 +278,7 @@ test("Die bisherige Sammlung enthält nur einen Cheeseburger und behält den Fav
     level: "Anspruchsvoll", minutes: 1800, favorite: true,
   };
   const saved = {
-    version: 2, collectionRevision: 5, current: old.id,
+    version: 2, collectionRevision: 6, current: old.id,
     recipes: [{ ...current, title: "Blumenburger für jeden Tag",
       notes: "Alltagsvariante nach dem Blumenburger von Heston Blumenthal." }, old],
   };
@@ -347,7 +347,7 @@ test("Bolognese bleibt ein Rezept und schützt eigene Änderungen und laufende T
 });
 
 test("Schnitzel wird einmal ergänzt, bleibt nach Löschen entfernt und ist in Sicherungen enthalten", () => {
-  const saved = migrate(null, recipes.filter((r) => r.addedIn !== 5));
+  const saved = migrate(null, recipes.filter((r) => (r.addedIn ?? 1) < 5));
   saved.recipes[0].favorite = true;
   saved.items.push({ text: "Milch", done: false });
   const restored = parseBackup(makeBackup(saved)).data;
@@ -359,9 +359,33 @@ test("Schnitzel wird einmal ergänzt, bleibt nach Löschen entfernt und ist in S
     assert.equal(list[0].favorite, true);
     assert.equal(state.items[0].text, "Milch");
     const again = parseBackup(makeBackup(state)).data;
-    assert.equal(again.recipes.pop().photo, "assets/wiener-schnitzel.jpg");
+    assert.equal(again.recipes.find((r) => r.id === "kueche-37").photo, "assets/wiener-schnitzel.jpg");
+    again.recipes = again.recipes.filter((r) => r.id !== "kueche-37");
     assert.ok(!migrate(again, recipes).recipes.some((r) => r.id === "kueche-37"));
     assert.equal(migrate(state, recipes).recipes.length, recipes.length);
+  }
+});
+
+test("Himmel und Erde und Kalbsleber ergänzen bestehende Sammlungen und Sicherungen genau einmal", () => {
+  const saved = migrate(null, recipes.filter((r) => r.addedIn !== 6));
+  saved.recipes[0].favorite = true;
+  saved.items.push({ text: "Zwiebeln", done: false });
+  for (const state of [saved, parseBackup(makeBackup(saved)).data]) {
+    migrate(state, recipes);
+    const list = migrate(state, recipes).recipes;
+    assert.equal(list.length, recipes.length);
+    assert.equal(list[0].favorite, true);
+    assert.equal(state.items[0].text, "Zwiebeln");
+    for (const id of ["kueche-38", "kueche-39"]) {
+      const entries = list.filter((r) => r.id === id);
+      assert.equal(entries.length, 1);
+      assert.equal(entries[0].category, "Hauptgerichte");
+      assert.doesNotMatch(entries[0].ingredients.join(" "), /Zucker/i);
+    }
+    state.recipes = list.filter((r) => r.id !== "kueche-38");
+    const restored = parseBackup(makeBackup(state)).data;
+    assert.ok(!migrate(restored, recipes).recipes.some((r) => r.id === "kueche-38"));
+    assert.equal(restored.recipes.find((r) => r.id === "kueche-39").photo, "assets/kalbsleber-berliner-art.jpg");
   }
 });
 

@@ -49,6 +49,8 @@ function parseBackup(text) {
         p === "assets/bolognese.jpg" ||
         p === "assets/schweinebauch.jpg" ||
         p === "assets/wiener-schnitzel.jpg" ||
+        p === "assets/himmel-und-erde.jpg" ||
+        p === "assets/kalbsleber-berliner-art.jpg" ||
         /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p),
       ),
       "Foto",

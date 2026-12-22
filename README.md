@@ -1,6 +1,10 @@
 # Signature Dish
 
-Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält 36 Rezepte mit 381 Zubereitungsschritten. Unter **Meine Rezepte → Hauptgerichte** steht der **Cheeseburger** mit Comté und brauner Butter für vier Personen. Zum Durchgaren von Hackfleisch siehe die [Empfehlung des BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden).
+Eine persönliche Rezept-App im Stil eines modernen französischen Bistros. Die Sammlung enthält 38 Rezepte mit 399 Zubereitungsschritten. Unter **Meine Rezepte → Hauptgerichte** steht der **Cheeseburger** mit Comté und brauner Butter für vier Personen. Zum Durchgaren von Hackfleisch siehe die [Empfehlung des BfR](https://www.bfr.bund.de/fragen-und-antworten/thema/lebensmittelinfektionen-im-privathaushalt-quellen-erkennen-risiken-vermeiden).
+
+## Himmel und Erde und Kalbsleber Berliner Art
+
+Beide Rezepte stehen unter **Hauptgerichte**. Bei [Himmel und Erde](https://brauereizurmalzmuehle.de/himmel-un-aeaed/) gibt es Flönz mit Schmorzwiebeln und stückigem Apfelkompott. Zur [Kalbsleber Berliner Art](https://www.herrmannsdorfer.de/rezepte/kalbsleber-berliner-art-mit-aepfeln-zwiebeln-und-kartoffelpueree/) gehören [in Butter gebratene Apfelringe und Röstzwiebeln](https://www.falstaff.com/de/rezepte/kochen/kalbsleber-berliner-art). Die Garzeit bei erreichter Kerntemperatur folgt der oben verlinkten Empfehlung des BfR.
 
 ## Klassisches Wiener Schnitzel mit Kartoffelsalat
 

@@ -27,6 +27,8 @@ const assets = [
   "bolognese.jpg",
   "schweinebauch.jpg",
   "wiener-schnitzel.jpg",
+  "himmel-und-erde.jpg",
+  "kalbsleber-berliner-art.jpg",
   "pulpo/dish.webp",
   "pulpo/plate.webp",
   "pulpo/pieces.webp",
