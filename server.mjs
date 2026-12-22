@@ -28,6 +28,7 @@ const files = {
   "/assets/wiener-schnitzel.jpg": "image/jpeg",
   "/assets/himmel-und-erde.jpg": "image/jpeg",
   "/assets/kalbsleber-berliner-art.jpg": "image/jpeg",
+  "/assets/basic-salatdressing.jpg": "image/jpeg",
   "/assets/zutaten.webp": "image/webp",
   "/assets/teller-0.webp": "image/webp",
   "/assets/teller-1.webp": "image/webp",

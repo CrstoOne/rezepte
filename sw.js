@@ -29,6 +29,7 @@ const assets = [
   "wiener-schnitzel.jpg",
   "himmel-und-erde.jpg",
   "kalbsleber-berliner-art.jpg",
+  "basic-salatdressing.jpg",
   "pulpo/dish.webp",
   "pulpo/plate.webp",
   "pulpo/pieces.webp",

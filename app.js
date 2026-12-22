@@ -140,6 +140,8 @@ function photo(r) {
   if (r.photo) return `<img class="photo" src="${escapeHtml(r.photo)}" alt="">`;
   if (r.id === "kueche-17")
     return `<img class="photo pulpo" src="${PULPO_IMAGE}" alt="">`;
+  if (r.id === "kueche-28")
+    return '<img class="photo" src="assets/basic-salatdressing.jpg" alt="">';
   if (r.tile != null) return sprite(r.tile);
   return `<span class="photo fallback">${icon(categories[r.category])}</span>`;
 }

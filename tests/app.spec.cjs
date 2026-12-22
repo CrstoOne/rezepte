@@ -251,7 +251,7 @@ test("Startet auch ohne Netz", async ({ page, context }) => {
   await page.locator('article img[src="assets/bolognese.jpg"]').evaluate((el) => el.decode());
   await page.getByRole("searchbox").fill("Schnitzel");
   await page.locator('article img[src="assets/wiener-schnitzel.jpg"]').evaluate((el) => el.decode());
-  for (const title of ["Himmel und Erde", "Kalbsleber Berliner Art"]) {
+  for (const title of ["Himmel und Erde", "Kalbsleber Berliner Art", "Basic-Salatdressing"]) {
     await page.getByRole("searchbox").fill(title);
     await page.locator("article img.photo").evaluate((img) => img.decode());
   }
@@ -352,6 +352,21 @@ test("Der Pulpo-Salat zeigt überall den Teller der Startseite", async ({ page }
   await page.screenshot({ path: info.outputPath("pulpo-detail.png") });
   await button(page.locator("#modal"), "Kochen starten").click();
   await expect(page.locator(".cooking-hero img")).toHaveAttribute("src", dish);
+});
+
+test("Basic-Salatdressing zeigt die Glasflasche in Übersicht, Rezept und Kochmodus", async ({ page }, info) => {
+  const bottle = "assets/basic-salatdressing.jpg";
+  await page.locator(".library").click();
+  await button(page, "Dips").click();
+  const card = page.locator(".card", { hasText: "Basic-Salatdressing" });
+  await expect(card.locator("img")).toHaveAttribute("src", bottle);
+  await card.locator("img").evaluate((img) => img.decode());
+  await card.screenshot({ path: info.outputPath("dressing-card.png") });
+  await card.click();
+  await expect(page.locator(".detailHero img")).toHaveAttribute("src", bottle);
+  await page.screenshot({ path: info.outputPath("dressing.png") });
+  await button(page.locator("#modal"), "Kochen starten").click();
+  await expect(page.locator(".cooking-hero img")).toHaveAttribute("src", bottle);
 });
 
 test("Cheeseburger mit Foto, Portionswahl und Timer", async ({ page }, info) => {
