@@ -21,6 +21,7 @@ for (const node of document.querySelectorAll("[data-icon]"))
 let db;
 let data = migrate(null, collection);
 const APP_NAME = "Signature Dish";
+const PULPO_IMAGE = "assets/pulpo/dish.webp";
 let page = "start";
 const defaults = {
   category: "Alle",
@@ -137,6 +138,8 @@ function notify(text) {
 
 function photo(r) {
   if (r.photo) return `<img class="photo" src="${escapeHtml(r.photo)}" alt="">`;
+  if (r.id === "kueche-17")
+    return `<img class="photo pulpo" src="${PULPO_IMAGE}" alt="">`;
   if (r.tile != null) return sprite(r.tile);
   return `<span class="photo fallback">${icon(categories[r.category])}</span>`;
 }
@@ -396,7 +399,7 @@ function renderStart() {
       <div class="place" aria-hidden="true">
         <img class="place-plate" src="assets/pulpo/plate.webp" alt="">
         <img class="place-shade" src="assets/pulpo/shade.webp" alt="">
-        <img class="place-dish" src="assets/pulpo/dish.webp" alt="">
+        <img class="place-dish" src="${PULPO_IMAGE}" alt="">
       </div>
       <p class="overline">Bon appétit</p>
       ${pulpo ? `<button class="finale-name" data-action="detail" data-id="${pulpo.id}">${escapeHtml(pulpo.short || pulpo.title)}</button>` : ""}

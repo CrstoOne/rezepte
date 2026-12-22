@@ -2454,6 +2454,19 @@ dialog,
 .place-dish {
   opacity: var(--dish, 0);
 }
+/* Die transparente Fläche um den schräg fotografierten Teller ausgleichen. */
+img.photo.pulpo {
+  aspect-ratio: 1;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none !important;
+  scale: 1.2;
+  pointer-events: none;
+}
+.card .photo.pulpo,
+.detailHero .photo.pulpo {
+  scale: 1.5;
+}
 .still .place-dish {
   --dish: 1;
 }

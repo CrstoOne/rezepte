@@ -331,6 +331,21 @@ test("Der Pulpo-Salat landet Teil für Teil auf dem Teller", async ({ page }) =>
   expect(end.dish).toBe(1);
 });
 
+test("Der Pulpo-Salat zeigt überall den Teller der Startseite", async ({ page }, info) => {
+  await button(page, "Zur Startseite").click();
+  const dish = await page.locator(".place-dish").getAttribute("src");
+  await page.locator(".start-cats button", { hasText: "Zwischengang" }).click();
+  const card = page.locator(".card", { hasText: "Pulpo-Salat" });
+  await expect(card.locator("img")).toHaveAttribute("src", dish);
+  await card.locator("img").evaluate((img) => img.decode());
+  await page.screenshot({ path: info.outputPath("pulpo.png") });
+  await card.click();
+  await expect(page.locator(".detailHero img")).toHaveAttribute("src", dish);
+  await page.screenshot({ path: info.outputPath("pulpo-detail.png") });
+  await button(page.locator("#modal"), "Kochen starten").click();
+  await expect(page.locator(".cooking-hero img")).toHaveAttribute("src", dish);
+});
+
 test("Cheeseburger mit Foto, Portionswahl und Timer", async ({ page }, info) => {
   await page.locator(".library").click();
   await page.getByRole("searchbox").fill("Cheeseburger");
