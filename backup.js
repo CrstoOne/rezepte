@@ -250,7 +250,6 @@ async function replaceCollection(next, previous, message) {
     return;
   }
   data = migrate(next, collection);
-  expanded = null;
   selected = undefined;
   tabs?.postMessage("saved");
   modal.close();

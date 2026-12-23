@@ -52,14 +52,6 @@ async function start() {
       backup.objectStore("collection").put(saved, "vor-kuechenstationen");
     }
     data = migrate(saved, collection);
-    if (data.cooking && activeRecipe()) {
-      const current = activeRecipe();
-      const progress = progressOf(current);
-      expanded =
-        stationRows(current)[progress.phase].tasks.find(
-          (task) => !progress.done.includes(task.key),
-        )?.key ?? null;
-    }
   } catch {
     $("#storageError").hidden = false;
   }
@@ -67,6 +59,7 @@ async function start() {
   if (data.cooking && activeRecipe()) page = "kitchen";
   history.replaceState({ page }, "");
   render();
+  if (page === "kitchen") resumeSteps(activeRecipe());
   tabs?.addEventListener("message", syncTab);
   addEventListener("popstate", goBack);
   document.addEventListener("click", handleClick);
@@ -1005,7 +998,6 @@ async function handleClick(e) {
           ) {
             data.current = data.recipes[0]?.id;
             data.cooking = false;
-            expanded = null;
           }
           await save();
           modal.close();

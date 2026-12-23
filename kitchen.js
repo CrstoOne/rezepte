@@ -173,7 +173,6 @@ function activeRecipe() {
 }
 function progressOf(recipe) {
   return (data.sessions[recipe.id] ??= {
-    phase: 0,
     done: [],
     servings: recipe.portions,
     started: false,
@@ -190,51 +189,9 @@ function stationRows(r) {
   }));
 }
 
-function sprite(tile, isIngredient = false) {
-  const size = isIngredient ? 4 : 3;
-  const url = isIngredient ? "zutaten" : "teller-" + Math.floor(tile / 9);
-  return `<span aria-hidden="true" class="dish" style="background-image:url(assets/${url}.webp);background-size:${size * 100}%;background-position:${((tile % size) * 100) / (size - 1)}% ${((Math.floor(tile / size) % size) * 100) / (size - 1)}%"></span>`;
+function sprite(tile) {
+  return `<span aria-hidden="true" class="dish" style="background-image:url(assets/teller-${Math.floor(tile / 9)}.webp);background-size:300%;background-position:${(tile % 3) * 50}% ${(Math.floor(tile / 3) % 3) * 50}%"></span>`;
 }
-function stepPicture(r, t) {
-  if (r.tile === 0 && t.step === 0) return sprite(33);
-  if (r.tile === 0 && t.step === 1) return sprite(34);
-  if (r.tile === 0 && t.step === 6) return sprite(35);
-  const pictures = [
-    /wasser (aufsetzen|erhitzen|aufkochen)|wasserbad|fond erwärmen/i,
-    /zwiebel|knoblauch/i,
-    /spaghetti|nudel|pasta /i,
-    /parmesan|pecorino/i,
-    /butter/i,
-    /eier|eigelb|eischnee/i,
-    /mehl|kneten|knetteig/i,
-    /schokolade|kakao/i,
-    /^öl|olivenöl/i,
-    /gurke/i,
-    /gewürze|curry/i,
-    /sahne/i,
-    /reis|risotto/i,
-    /zitrone/i,
-    /kartoffel/i,
-    /spargel/i,
-  ];
-  const idx = pictures.findIndex((re) => re.test(t.title));
-  if (idx >= 0) return sprite(idx, true);
-  if (/tomaten/i.test(t.title) && r.tile !== 12) return sprite(34);
-  if (/petersilie/i.test(t.title)) return sprite(35);
-  if (/anrichten|servieren|garnieren|einschenken/i.test(t.title))
-    return photo(r);
-  const symbol = /ofen|backen/i.test(t.title)
-    ? "oven"
-    : t.seconds
-      ? "timer"
-      : /schneiden|würfel|schälen/i.test(t.title)
-        ? "carrot"
-        : /rühren|mischen|unterheben/i.test(t.title)
-          ? "salad"
-          : "cooking-pot";
-  return `<span class="step-icon">${icon(symbol)}</span>`;
-}
-let expanded = null;
 function ingredientList(r, n) {
   return r.ingredients
     .map(
@@ -243,12 +200,14 @@ function ingredientList(r, n) {
     )
     .join("");
 }
-function preheatInfo(rows, progress) {
-  const task = rows
-    .flatMap((row) => row.tasks)
-    .find((t) => /vorheizen/i.test(t.body) && /ofen/i.test(t.body));
-  const target = task?.body.match(/\d+\s*°C/)?.[0];
-  if (!target || !progress.done.includes(task.key) || progress.hot) return "";
+// Steht direkt unter dem abgehakten Schritt, bis der Ofen heiß ist.
+function preheatInfo(task, progress) {
+  if (progress.hot || !progress.done.includes(task.key)) return "";
+  const target =
+    /vorheizen/i.test(task.body) &&
+    /ofen/i.test(task.body) &&
+    task.body.match(/\d+\s*°C/)?.[0];
+  if (!target) return "";
   return `<div class="heat">${icon("oven")}<span>Ofen heizt vor <strong>${target}</strong></span><button data-action="hot">Ofen ist heiß ${icon("check")}</button></div>`;
 }
 function renderKitchen() {
@@ -294,47 +253,47 @@ function renderKitchen() {
     <div class="section"><h2>Zutaten</h2><button class="portion-link" ${showDetails}>${portions(r, state.servings)}${icon("pencil")}</button></div>
     <ul class="ingredient-list">${ingredientList(r, state.servings)}</ul>`;
   }
-  const p = rows[state.phase];
-  const allDone = state.done.length === total;
-  const next = rows[state.phase + 1];
-  const taskHtml = p.tasks
-    .map((task) => {
-      const checked = state.done.includes(task.key);
-      const open = expanded === task.key;
-      const timer = data.timers.find(
-        (t) => t.recipe === r.id && t.key === task.key,
-      );
-      const timerButton = task.seconds
-        ? `<button class="startTimer" data-action="timer" data-key="${task.key}" ${timer ? "disabled" : ""}>${icon("timer")}${timer ? "Timer aktiv" : clockText(task.seconds) + " starten"}</button>`
-        : "";
-      return `<div class="task ${checked ? "checked" : ""} ${open ? "expanded" : ""}">
-      <div class="task-line">
-        <button data-action="expand" data-key="${task.key}" aria-expanded="${open}">${stepPicture(r, task)}
-          <span>${escapeHtml(task.title)}${task.seconds ? `<small>${icon("timer")}${clockText(task.seconds)}</small>` : ""}</span>${icon("chevron-down")}</button>
-        <button class="tick" data-action="tick" data-key="${task.key}" role="checkbox" aria-label="${escapeHtml(task.title)} erledigt" aria-checked="${checked}"><span>${checked ? icon("check") : ""}</span></button>
-      </div>
-      ${open ? `<div class="instruction">${highlightIngredients(task.body, r.ingredients, escapeHtml)}${timerButton}</div>` : ""}
-    </div>`;
-    })
-    .join("");
+  let number = 0;
+  const stepHtml = (task) => {
+    number++;
+    const checked = state.done.includes(task.key);
+    const timer = data.timers.some(
+      (t) => t.recipe === r.id && t.key === task.key,
+    );
+    const timerButton = task.seconds
+      ? `<button class="startTimer" data-action="timer" data-key="${task.key}" ${timer ? "disabled" : ""}>${icon("timer")}${timer ? "Timer aktiv" : clockText(task.seconds) + " starten"}</button>`
+      : "";
+    return `<li class="task ${checked ? "checked" : ""}" data-step="${task.key}">
+      <button class="tick" data-action="tick" data-key="${task.key}" role="checkbox" aria-label="${escapeHtml(task.title)} erledigt" aria-checked="${checked}"><span>${checked ? icon("check") : number}</span></button>
+      <div class="instruction"><p>${highlightIngredients(task.body, r.ingredients, escapeHtml)}</p>${timerButton}${preheatInfo(task, state)}</div>
+    </li>`;
+  };
+  // Eigene Rezepte haben keine benannten Phasen, dort läuft die Liste durch.
+  const phaseHtml = (row) =>
+    (r.stations ? `<h3>${escapeHtml(row.name)}</h3>` : "") +
+    (row.tip
+      ? `<p class="hint">${icon(/ofen|°C/i.test(row.tip) ? "oven" : "clock")}<span>${escapeHtml(row.tip)}</span></p>`
+      : "") +
+    `<ol class="tasks">${row.tasks.map(stepHtml).join("")}</ol>`;
   guide.innerHTML = `<div class="guide-head">
     <button class="mobile-back" aria-label="Zurück zur Küche" data-action="home">${icon("arrow-left")}</button>
     <${data.cooking ? "h1" : "div"} class="guide-heading"><button class="guide-title" ${showDetails}>${title}</button></${data.cooking ? "h1" : "div"}>
     <button class="ingredients-link" ${showDetails}>${icon("list")}Zutaten</button>
     ${state.started ? `<button class="iconBtn" data-action="restart" aria-label="Fortschritt zurücksetzen" title="Fortschritt zurücksetzen">${icon("reset")}</button>` : ""}
     </div>
-    <div class="segments">${rows.map((row, i) => `<button data-action="phase" data-index="${i}" aria-pressed="${i === state.phase}">${escapeHtml(row.name)}</button>`).join("")}</div>
-    <div class="section"><h2>${escapeHtml(p.name)}</h2><span class="counter">${state.done.length} von ${total}</span></div>
-    ${p.tip ? `<div class="hint">${icon(/ofen|°C/i.test(p.tip) ? "oven" : "clock")}<span>${escapeHtml(p.tip)}</span></div>` : ""}
-    ${preheatInfo(rows, state)}
+    <div class="section"><h2>Zubereitung</h2>${state.done.length ? `<span class="counter">${state.done.length} von ${total}</span>` : ""}</div>
+    <p class="tick-note">Zum Abhaken auf die Zahl tippen, wenn du magst.</p>
     ${state.servings !== r.portions ? `<p class="scaled">Zutaten für ${portions(r, state.servings)}. Im Originaltext stehen die Mengen für ${portions(r)}.</p>` : ""}
-    <div class="tasks">${taskHtml}</div>
-    <button class="primary advance" data-action="nextPhase">${allDone ? "Kochen abschließen" : next ? "Weiter · " + escapeHtml(next.name) : "Offene Schritte ansehen"}${icon(allDone ? "check" : "arrow")}</button>`;
+    ${rows.map(phaseHtml).join("")}
+    <button class="primary advance" data-action="finish">Kochen abschließen${icon("check")}</button>`;
 }
-function showTask(r, key) {
-  const progress = progressOf(r);
-  progress.phase = Number(key.split("-")[0]);
-  expanded = key;
+function scrollToStep(key) {
+  $(`[data-step="${key}"]`)?.scrollIntoView({ block: "center" });
+}
+// Wer schon etwas abgehakt hat, landet beim ersten offenen Schritt.
+function resumeSteps(r) {
+  const next = progressOf(r).done.length && firstOpen(r);
+  if (next) scrollToStep(next.key);
 }
 function firstOpen(r) {
   return stationRows(r)
@@ -346,19 +305,18 @@ async function cookRecipe(r, servings) {
   if (servings) progress.servings = servings;
   data.current = r.id;
   data.cooking = progress.started = true;
-  const first = firstOpen(r);
-  if (first) showTask(r, first.key);
   await save();
   if (modal.open) modal.close();
   navigate("kitchen");
+  resumeSteps(r);
 }
 async function kitchenAction(button) {
   const { action, key, index } = button.dataset;
   const r = activeRecipe();
   if (!r) return;
-  const progress = progressOf(r),
-    phases = stationRows(r);
-  const phase = phases[progress.phase];
+  const progress = progressOf(r);
+  const task = key && stationRows(r).flatMap((p) => p.tasks).find((t) => t.key === key);
+  let target = null;
   switch (action) {
     case "cook":
       return cookRecipe(r);
@@ -366,7 +324,6 @@ async function kitchenAction(button) {
       return cookRecipe(selected, count);
     case "home":
       data.cooking = false;
-      expanded = null;
       break;
     case "drawOptions": {
       openModal(
@@ -393,7 +350,6 @@ async function kitchenAction(button) {
           return;
         }
         data.current = drawRecipe(favs, r.id).id;
-        expanded = null;
         break;
       }
       const meals = data.recipes.filter((r) =>
@@ -407,54 +363,36 @@ async function kitchenAction(button) {
       }
       const next = drawRecipe(data.mealsOnly ? meals : data.recipes, r.id);
       data.current = next.id;
-      expanded = null;
       break;
     }
-    case "expand":
-      expanded = expanded === key ? null : key;
-      renderKitchen();
-      document
-        .querySelector('[data-action="expand"][data-key="' + key + '"]')
-        ?.focus({ preventScroll: true });
-      return;
     case "hot":
       progress.hot = true;
       break;
     case "tick": {
       data.cooking = progress.started = true;
       const done = progress.done;
-      if (/vorheizen/i.test(phase.tasks.find((t) => t.key === key).body))
-        progress.hot = false;
-      if (done.includes(key)) {
-        done.splice(done.indexOf(key), 1);
-        expanded = key;
-      } else {
-        done.push(key);
-        expanded = phase.tasks.find((t) => !done.includes(t.key))?.key ?? null;
-      }
+      if (/vorheizen/i.test(task.body)) progress.hot = false;
+      if (done.includes(key)) done.splice(done.indexOf(key), 1);
+      else done.push(key);
       break;
     }
-    case "phase":
-      progress.phase = Number(index);
-      expanded = null;
-      break;
-    case "nextPhase": {
-      const missing = firstOpen(r);
-      if (!missing) {
+    case "finish": {
+      const finish = async () => {
         data.timers = data.timers.filter((t) => t.recipe !== r.id);
         delete data.sessions[r.id];
-        expanded = null;
         data.cooking = false;
-        notify("Guten Appetit! Alle Schritte erledigt.");
-      } else {
-        data.cooking = progress.started = true;
-        const upcoming = phases[progress.phase + 1]?.tasks.find(
-          (t) => !progress.done.includes(t.key),
+        await save();
+        render();
+        window.scrollTo(0, 0);
+        notify("Guten Appetit!");
+      };
+      if (data.timers.some((t) => t.recipe === r.id && remaining(t) > 0))
+        return confirmAction(
+          "Es läuft noch ein Timer. Kochen trotzdem abschließen?",
+          "Abschließen",
+          finish,
         );
-        showTask(r, upcoming?.key || missing.key);
-        if (!upcoming) notify("Hier ist noch ein Schritt offen.");
-      }
-      break;
+      return finish();
     }
     case "restart":
       return confirmAction(
@@ -463,7 +401,6 @@ async function kitchenAction(button) {
         async () => {
           delete data.sessions[r.id];
           data.cooking = false;
-          expanded = null;
           data.timers = data.timers.filter((t) => t.recipe !== r.id);
           await save();
           render();
@@ -471,7 +408,6 @@ async function kitchenAction(button) {
         },
       );
     case "timer": {
-      const task = phase.tasks.find((t) => t.key === key);
       if (data.timers.some((t) => t.recipe === r.id && t.key === key)) return;
       data.cooking = progress.started = true;
       startChime();
@@ -492,7 +428,7 @@ async function kitchenAction(button) {
       const t = data.timers[i];
       if (action === "timerJump") {
         data.current = t.recipe;
-        showTask(activeRecipe(), t.key);
+        target = t.key;
         data.cooking = true;
         enter("kitchen");
       } else if (action === "timerClose") data.timers.splice(i, 1);
@@ -508,17 +444,12 @@ async function kitchenAction(button) {
   }
   await save();
   render();
-  if (["phase", "nextPhase", "cook", "home", "timerJump"].includes(action))
-    window.scrollTo(0, 0);
+  if (action === "cook" || action === "home") window.scrollTo(0, 0);
+  if (target) scrollToStep(target);
   if (action === "tick")
     document
       .querySelector('[data-action="tick"][data-key="' + key + '"]')
       ?.focus({ preventScroll: true });
-  if (expanded && ["tick", "timerJump", "nextPhase"].includes(action)) {
-    const row = $(".expanded");
-    if (row && row.getBoundingClientRect().bottom > innerHeight - 100)
-      row.scrollIntoView({ block: "center" });
-  }
 }
 let audioContext;
 function startChime() {
