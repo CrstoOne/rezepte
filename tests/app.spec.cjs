@@ -142,9 +142,9 @@ test("Kochen, fortsetzen und mehrere Timer steuern", async ({ page }, info) => {
   await expect(page.locator(".instruction").first()).toContainText("Wasser");
   await page.screenshot({ path: info.outputPath("kochen.png") });
   await page.getByRole("checkbox", { name: /Nudelwasser/ }).click();
-  await expect(page.locator(".counter")).toHaveText("1 von 8");
+  await expect(page.locator(".counter")).toHaveText("1 von 9");
   await page.reload();
-  await expect(page.locator(".counter")).toHaveText("1 von 8");
+  await expect(page.locator(".counter")).toHaveText("1 von 9");
   await button(page, "03:00 starten").click();
   await expect(page.locator(".timerRow")).toHaveCount(1);
   await button(page, "15:00 starten").click();
@@ -475,8 +475,8 @@ test("Wiener Schnitzel mit Kartoffelsalat, Preiselbeeren und beiden Salat-Timern
   const guide = page.locator("#guide");
   await expect(guide).toContainText("25:00");
   await expect(guide).toContainText("30:00");
-  await expect(guide.locator("h3")).toHaveText(["Kartoffelsalat", "Schnitzel", "Anrichten"]);
-  await expect(guide.locator(".task")).toHaveCount(12);
+  await expect(guide.locator("h3")).toHaveText(["Kartoffelsalat und Vorbereitung", "Schnitzel", "Anrichten"]);
+  await expect(guide.locator(".task")).toHaveCount(13);
 });
 
 test("Spaghetti Bolognese mit Rotwein, Sahne und Schmortimer", async ({ page }, info) => {

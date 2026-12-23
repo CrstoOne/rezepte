@@ -36,39 +36,34 @@ const collection = [
     stations: [
       {
         name: "Vorbereiten",
-        tip: "Während das Wasser heiß wird, Knoblauch, Kapern und Tomaten vorbereiten.",
+        tip: "Das Wasser braucht 10–12 Min. bis zum Kochen. Knoblauch, Kapern und Tomaten sind in etwa 5 Min. fertig, danach gleich die Sauce ansetzen.",
         tasks: [
           {
             title: "Nudelwasser aufsetzen",
             text: "Einen großen Topf mit Wasser für die Spaghetti aufsetzen. Leicht salzen. Die Pasta erst passend zur Sauce ins kochende Wasser geben.",
           },
           {
-            title: "Aromen vorbereiten",
+            title: "Knoblauch und Kapern vorbereiten",
             step: 0,
+            text: "Die 3 Knoblauchzehen schälen und leicht andrücken. 30 g Kapern gründlich unter kaltem Wasser abspülen, trocken tupfen und grob hacken.",
           },
-          {
-            title: "Tomaten zerdrücken",
-            step: 1,
-          },
+          { title: "Tomaten zerdrücken", step: 1 },
         ],
       },
       {
         name: "Kochen",
-        tip: "Die Sauce braucht 15 Min. Die Pasta nach Packungszeit einplanen und 2 Min. früher herausnehmen. Die Oliven 5 Min. vor Schluss zugeben.",
+        tip: "Die Sauce köchelt 15 Min. In den ersten 5 Min. Oliven und Petersilie schneiden, dann die Pasta starten.",
         tasks: [
+          { title: "Sardellen anschwitzen", step: 2, seconds: 180 },
+          { title: "Sauce köcheln lassen", step: 3, seconds: 900 },
           {
-            title: "Sardellen anschwitzen",
-            step: 2,
-            seconds: 180,
-          },
-          {
-            title: "Sauce köcheln lassen",
-            step: 3,
-            seconds: 900,
+            title: "Oliven und Petersilie schneiden",
+            text: "Während die Sauce köchelt, 100 g Gaeta-Oliven halbieren. ½ Bund glatte Petersilie waschen, trocken schütteln und die Blätter fein hacken.",
           },
           {
             title: "Spaghetti kochen",
             step: 4,
+            text: "Wenn die Sauce etwa 7 Minuten köchelt, 400 g Spaghetti ins kochende, leicht gesalzene Wasser geben. Etwa 2 Minuten vor Ende der auf der Packung angegebenen Kochzeit herausnehmen. Vor dem Abgießen etwa 100 ml Nudelwasser auffangen.",
           },
         ],
       },
@@ -76,15 +71,8 @@ const collection = [
         name: "Anrichten",
         tip: "Nudelwasser zum Binden aufheben.",
         tasks: [
-          {
-            title: "In der Sauce fertig garen",
-            step: 5,
-            seconds: 120,
-          },
-          {
-            title: "Petersilie unterheben",
-            step: 6,
-          },
+          { title: "In der Sauce fertig garen", step: 5, seconds: 120 },
+          { title: "Petersilie unterheben", step: 6 },
         ],
       },
     ],
@@ -143,79 +131,37 @@ const collection = [
     stations: [
       {
         name: "Hefeteig",
-        tip: "Während der zweiten Gehzeit die Füllung zubereiten und das Blech vorbereiten.",
+        tip: "Den Mixtopf während der ersten Gehzeit spülen. Füllung und Blech brauchen etwa 5 Min. und passen in die zweite Gehzeit.",
         tasks: [
-          {
-            title: "Hefe auflösen",
-            step: 0,
-          },
-          {
-            title: "Teig kneten",
-            step: 1,
-            seconds: 300,
-          },
-          {
-            title: "Erste Gehzeit",
-            step: 2,
-            seconds: 7200,
-          },
-          {
-            title: "Zweite Gehzeit",
-            step: 3,
-            seconds: 3600,
-          },
-          {
-            title: "Zimtfüllung mischen",
-            step: 4,
-            seconds: 20,
-          },
+          { title: "Hefe auflösen", step: 0 },
+          { title: "Teig kneten", step: 1, seconds: 300 },
+          { title: "Erste Gehzeit", step: 2, seconds: 7200 },
+          { title: "Zweite Gehzeit", step: 3, seconds: 3600 },
+          { title: "Zimtfüllung mischen", step: 4, seconds: 20 },
         ],
       },
       {
         name: "Formen",
-        tip: "Die Schnecken außerhalb des Ofens gehen lassen. Während der letzten Gehzeit rechtzeitig auf 170 °C Umluft vorheizen.",
+        tip: "Während der letzten Gehzeit den Mixtopf spülen und gut trocknen, er wird gleich für den Puderzucker gebraucht. Die Schnecken außerhalb des Ofens gehen lassen.",
         tasks: [
-          {
-            title: "Ausrollen und füllen",
-            step: 5,
-          },
-          {
-            title: "Aufrollen und schneiden",
-            step: 6,
-          },
-          {
-            title: "Aufs Blech setzen",
-            step: 7,
-          },
-          {
-            title: "Letzte Gehzeit",
-            step: 8,
-            seconds: 1200,
-          },
+          { title: "Ausrollen und füllen", step: 5 },
+          { title: "Aufrollen und schneiden", step: 6 },
+          { title: "Aufs Blech setzen", step: 7 },
+          { title: "Letzte Gehzeit", step: 8, seconds: 1200 },
           {
             title: "Ofen vorheizen",
             step: 9,
+            text: "Nach etwa 10 Minuten der Gehzeit den Backofen auf 170 °C Umluft vorheizen, damit er pünktlich heiß ist.",
           },
         ],
       },
       {
         name: "Backen",
-        tip: "Erst bei erreichter Temperatur backen. Währenddessen die Glasur vorbereiten.",
+        tip: "Erst bei erreichter Temperatur backen. Die Glasur ist in etwa 5 Min. fertig und passt in die Backzeit.",
         tasks: [
-          {
-            title: "Schnecken backen",
-            step: 10,
-            seconds: 900,
-          },
-          {
-            title: "Glasur anrühren",
-            step: 11,
-            seconds: 20,
-          },
-          {
-            title: "Heiß glasieren",
-            step: 12,
-          },
+          { title: "Schnecken backen", step: 10, seconds: 900 },
+          { title: "Glasur anrühren", step: 11, seconds: 20 },
+          { title: "Heiß glasieren", step: 12 },
         ],
       },
     ],
@@ -270,62 +216,29 @@ const collection = [
     stations: [
       {
         name: "Marinieren",
-        tip: "Während der 20 Min. Marinierzeit die Zwiebeln pürieren und Gewürze abmessen.",
+        tip: "Nicht auf die Marinade warten. Zwiebeln und Chili brauchen etwa 5 Min., danach gleich mit den Gewürzen weitermachen.",
         tasks: [
-          {
-            title: "Hähnchen marinieren",
-            step: 0,
-            seconds: 1200,
-          },
-          {
-            title: "Zwiebeln pürieren",
-            step: 1,
-          },
+          { title: "Hähnchen marinieren", step: 0, seconds: 1200 },
+          { title: "Zwiebeln pürieren", step: 1 },
         ],
       },
       {
         name: "Anbraten",
-        tip: "Das Fleisch erst nach der Marinierzeit zur Gewürzbasis geben.",
+        tip: "Gewürze und Zwiebelpüree brauchen zusammen gut 10 Min. Bis dahin hat das Fleisch seine 20 Min. mariniert.",
         tasks: [
-          {
-            title: "Gewürze anrösten",
-            step: 2,
-            seconds: 30,
-          },
-          {
-            title: "Zwiebelpüree braten",
-            step: 3,
-            seconds: 480,
-          },
-          {
-            title: "Paste und Gewürze einrühren",
-            step: 4,
-            seconds: 60,
-          },
-          {
-            title: "Hähnchen anbraten",
-            step: 5,
-            seconds: 240,
-          },
+          { title: "Gewürze anrösten", step: 2, seconds: 30 },
+          { title: "Zwiebelpüree braten", step: 3, seconds: 480 },
+          { title: "Paste und Gewürze einrühren", step: 4, seconds: 60 },
+          { title: "Hähnchen anbraten", step: 5, seconds: 240 },
         ],
       },
       {
         name: "Garen",
-        tip: "Nach 12 Min. den Garzustand prüfen und bei Bedarf weitergaren.",
+        tip: "Wer Basmatireis dazu möchte, setzt ihn jetzt auf. Nach 12 Min. den Garzustand des Fleischs prüfen.",
         tasks: [
-          {
-            title: "In Kokoscreme garen",
-            step: 6,
-            seconds: 720,
-          },
-          {
-            title: "Sauce abschmecken",
-            step: 7,
-          },
-          {
-            title: "Korma servieren",
-            step: 8,
-          },
+          { title: "In Kokoscreme garen", step: 6, seconds: 720 },
+          { title: "Sauce abschmecken", step: 7 },
+          { title: "Korma servieren", step: 8 },
         ],
       },
     ],
@@ -770,47 +683,26 @@ const collection = [
     stations: [
       {
         name: "Garen",
-        tip: "Die Rote Bete braucht 35–50 Min. Währenddessen Nüsse und Marinade vorbereiten.",
+        tip: "Die Rote Bete braucht 35–50 Min. Nüsse und Marinade sind in etwa 15 Min. fertig, die Nüsse können dann in Ruhe auskühlen.",
         tasks: [
-          {
-            title: "Rote Bete garen",
-            step: 0,
-            seconds: 2100,
-          },
-          {
-            title: "Walnüsse karamellisieren",
-            step: 3,
-          },
-          {
-            title: "Nüsse auskühlen lassen",
-            step: 4,
-          },
-          {
-            title: "Marinade anrühren",
-            step: 5,
-          },
+          { title: "Rote Bete garen", step: 0, seconds: 2100 },
+          { title: "Walnüsse karamellisieren", step: 3 },
+          { title: "Nüsse auskühlen lassen", step: 4 },
+          { title: "Marinade anrühren", step: 5 },
         ],
       },
       {
         name: "Marinieren",
-        tip: "Den Ziegenkäse erst gegen Ende der Ziehzeit abflämmen.",
+        tip: "Während der Salat 10–15 Min. zieht, Ziegenkäse abflämmen (etwa 5 Min.) und Schnittlauch schneiden (etwa 2 Min.).",
         tasks: [
+          { title: "Abgießen und schälen", step: 1 },
+          { title: "Rote Bete schneiden", step: 2 },
+          { title: "Ziehen lassen", step: 6, seconds: 600 },
+          { title: "Ziegenkäse abflämmen", step: 7 },
           {
-            title: "Abgießen und schälen",
-            step: 1,
-          },
-          {
-            title: "Rote Bete schneiden",
-            step: 2,
-          },
-          {
-            title: "Ziehen lassen",
-            step: 6,
-            seconds: 600,
-          },
-          {
-            title: "Ziegenkäse abflämmen",
-            step: 7,
+            title: "Schnittlauch schneiden",
+            step: 10,
+            text: "½ Bund Schnittlauch fein schneiden.",
           },
         ],
       },
@@ -818,17 +710,11 @@ const collection = [
         name: "Anrichten",
         tip: "Die Walnüsse zum Schluss zugeben, damit sie knusprig bleiben.",
         tasks: [
+          { title: "Käse auflegen", step: 8 },
           {
-            title: "Käse auflegen",
-            step: 8,
-          },
-          {
-            title: "Walnüsse darüberstreuen",
+            title: "Walnüsse und Schnittlauch darüberstreuen",
             step: 9,
-          },
-          {
-            title: "Schnittlauch schneiden",
-            step: 10,
+            text: "Die karamellisierten Walnüsse und den Schnittlauch darüberstreuen. Die Nüsse erst jetzt zugeben, damit sie knusprig bleiben.",
           },
         ],
       },
@@ -906,82 +792,42 @@ const collection = [
     stations: [
       {
         name: "Marinieren",
-        tip: "Während das Fleisch mariniert, die Cashews einweichen und die Zwiebeln schneiden. Erst danach die Paste mixen.",
+        tip: "Zuerst die Cashews einweichen. Während sie quellen, sind Ingwer-Paste und Fleisch vorbereitet (etwa 15 Min.).",
         tasks: [
           {
-            title: "Ingwer-Knoblauch-Paste mixen",
-            step: 0,
-          },
-          {
-            title: "Hähnchen marinieren",
-            step: 1,
-            seconds: 1800,
-          },
-          {
-            title: "Kurma-Paste vorbereiten",
-            step: 2,
+            title: "Cashews einweichen",
             seconds: 900,
+            text: "Für die Kurma-Paste 80 g Cashewkerne, 2 EL Kokosraspeln und 1 TL Fenchelsamen in 100 ml warmem Wasser ca. 15 Minuten einweichen.",
           },
+          { title: "Ingwer-Knoblauch-Paste mixen", step: 0 },
+          { title: "Hähnchen marinieren", step: 1, seconds: 1800 },
+          { title: "Zwiebeln und Chili schneiden", step: 3 },
           {
-            title: "Zwiebeln und Chili schneiden",
-            step: 3,
+            title: "Kurma-Paste pürieren",
+            step: 2,
+            text: "Die eingeweichten Cashewkerne mit Kokosraspeln, Fenchel und Einweichwasser sowie 1–2 grünen Chilis sehr fein pürieren, bis eine glatte Paste entsteht.",
           },
         ],
       },
       {
         name: "Würzen",
-        tip: "Die Zwiebeln langsam bräunen. Vor dem Anbraten muss das Hähnchen mindestens 30 Min. mariniert sein.",
+        tip: "Schon während der Marinierzeit anfangen: Zwiebeln und Gewürze brauchen etwa 15 Min. Das Hähnchen kommt erst nach mindestens 30 Min. Marinierzeit dazu.",
         tasks: [
-          {
-            title: "Zwiebeln bräunen",
-            step: 4,
-            seconds: 600,
-          },
-          {
-            title: "Paste und Chili anbraten",
-            step: 5,
-            seconds: 60,
-          },
-          {
-            title: "Ganze Gewürze anrösten",
-            step: 6,
-            seconds: 60,
-          },
-          {
-            title: "Gemahlene Gewürze zugeben",
-            step: 7,
-            seconds: 30,
-          },
+          { title: "Zwiebeln bräunen", step: 4, seconds: 600 },
+          { title: "Paste und Chili anbraten", step: 5, seconds: 60 },
+          { title: "Ganze Gewürze anrösten", step: 6, seconds: 60 },
+          { title: "Gemahlene Gewürze zugeben", step: 7, seconds: 30 },
         ],
       },
       {
         name: "Garen",
-        tip: "Die Sauce leise köcheln lassen. Nach 20 Min. den Garzustand prüfen.",
+        tip: "Den Basmatireis aufsetzen, sobald die Sauce leise köchelt. Nach 20 Min. den Garzustand prüfen.",
         tasks: [
-          {
-            title: "Hähnchen anbraten",
-            step: 8,
-            seconds: 300,
-          },
-          {
-            title: "Kurma-Paste mitbraten",
-            step: 9,
-            seconds: 120,
-          },
-          {
-            title: "In Kokosmilch garen",
-            step: 10,
-            seconds: 1200,
-          },
-          {
-            title: "Mit Kasuri Methi verfeinern",
-            step: 11,
-            seconds: 180,
-          },
-          {
-            title: "Korma servieren",
-            step: 12,
-          },
+          { title: "Hähnchen anbraten", step: 8, seconds: 300 },
+          { title: "Kurma-Paste mitbraten", step: 9, seconds: 120 },
+          { title: "In Kokosmilch garen", step: 10, seconds: 1200 },
+          { title: "Mit Kasuri Methi verfeinern", step: 11, seconds: 180 },
+          { title: "Korma servieren", step: 12 },
         ],
       },
     ],
@@ -1237,71 +1083,36 @@ const collection = [
     stations: [
       {
         name: "Vorbereiten",
-        tip: "Während der Sud 15 Min. köchelt, den Pfannkuchenteig anrühren. Den Sud danach passieren.",
+        tip: "Während der Sud 15 Min. köchelt, ist der Teig in etwa 5 Min. fertig. Danach gleich mit dem Ausbacken beginnen.",
         tasks: [
+          { title: "Spargel schälen", step: 0 },
+          { title: "Spargelsud kochen", step: 1, seconds: 900 },
           {
-            title: "Spargel schälen",
-            step: 0,
+            title: "Ofen zum Warmhalten vorheizen",
+            text: "Den Ofen zum Warmhalten auf 80 °C vorheizen.",
           },
-          {
-            title: "Spargelsud kochen",
-            step: 1,
-            seconds: 900,
-          },
-          {
-            title: "Eier und Milch verrühren",
-            step: 3,
-          },
-          {
-            title: "Mehl einrühren",
-            step: 4,
-          },
-          {
-            title: "Mineralwasser zugeben",
-            step: 5,
-          },
+          { title: "Eier und Milch verrühren", step: 3 },
+          { title: "Mehl einrühren", step: 4 },
+          { title: "Mineralwasser zugeben", step: 5 },
         ],
       },
       {
         name: "Garen",
-        tip: "Die Pfannkuchen warmhalten. Während der Spargel gart, die Hollandaise erwärmen.",
+        tip: "Vier Pfannkuchen brauchen etwa 12 Min. Sobald der Sud fertig ist, den Spargel einlegen, auch wenn du noch ausbackst. Während er gart, die Hollandaise erwärmen.",
         tasks: [
-          {
-            title: "Pfanne erhitzen",
-            step: 6,
-          },
-          {
-            title: "Pfannkuchen ausbacken",
-            step: 7,
-            seconds: 60,
-          },
-          {
-            title: "Spargel garen",
-            step: 2,
-            seconds: 480,
-          },
-          {
-            title: "Hollandaise erwärmen",
-            step: 8,
-          },
-          {
-            title: "Sauce abschmecken",
-            step: 9,
-          },
+          { title: "Pfanne erhitzen", step: 6 },
+          { title: "Pfannkuchen ausbacken", step: 7, seconds: 60 },
+          { title: "Spargel garen", step: 2, seconds: 480 },
+          { title: "Hollandaise erwärmen", step: 8 },
+          { title: "Sauce abschmecken", step: 9 },
         ],
       },
       {
         name: "Anrichten",
         tip: "Schinken, Spargel und Hollandaise erst kurz vor dem Essen zusammenbringen.",
         tasks: [
-          {
-            title: "Belegen und einrollen",
-            step: 10,
-          },
-          {
-            title: "Warm servieren",
-            step: 11,
-          },
+          { title: "Belegen und einrollen", step: 10 },
+          { title: "Warm servieren", step: 11 },
         ],
       },
     ],
@@ -1495,47 +1306,30 @@ const collection = [
     stations: [
       {
         name: "Vorbereiten",
-        tip: "Die Paste vor dem Grillen zubereiten. So hast du beim Rösten beide Hände frei.",
+        tip: "Ein Gasgrill braucht 10–15 Min. zum Aufheizen, Holzkohle etwa 30 Min. Paste und Baguette sind in etwa 8 Min. vorbereitet.",
         tasks: [
           {
-            title: "Knoblauchpaste anrühren",
-            step: 2,
+            title: "Grill anheizen",
+            text: "Den Grill anheizen und dabei einen Bereich mit direkter und einen mit niedriger Hitze einrichten.",
           },
-          {
-            title: "Baguette halbieren",
-            step: 0,
-          },
+          { title: "Knoblauchpaste anrühren", step: 2 },
+          { title: "Baguette halbieren", step: 0 },
         ],
       },
       {
         name: "Grillen",
         tip: "Erst direkt anrösten, dann mit der Paste bei niedriger Hitze nachgrillen.",
         tasks: [
-          {
-            title: "Schnittflächen anrösten",
-            step: 1,
-            seconds: 60,
-          },
-          {
-            title: "Bestreichen und ziehen lassen",
-            step: 3,
-            seconds: 120,
-          },
-          {
-            title: "Kurz nachgrillen",
-            step: 4,
-            seconds: 60,
-          },
+          { title: "Schnittflächen anrösten", step: 1, seconds: 60 },
+          { title: "Bestreichen und ziehen lassen", step: 3, seconds: 120 },
+          { title: "Kurz nachgrillen", step: 4, seconds: 60 },
         ],
       },
       {
         name: "Servieren",
         tip: "Warm und knusprig servieren.",
         tasks: [
-          {
-            title: "Baguette portionieren",
-            step: 5,
-          },
+          { title: "Baguette portionieren", step: 5 },
         ],
       },
     ],
@@ -1590,54 +1384,38 @@ const collection = [
     stations: [
       {
         name: "Ansatz",
-        tip: "Während die Zwiebel glasig wird, den Knoblauch schneiden.",
+        tip: "Die Zwiebel braucht 4–5 Min. im Topf. In der Zeit ist der Knoblauch geschnitten.",
         tasks: [
           {
             title: "Zwiebel schneiden",
             step: 0,
+            text: "Die 1 rote Zwiebel schälen und in feine Brunoise schneiden.",
+          },
+          { title: "Zwiebel anschwitzen", step: 1, seconds: 240 },
+          {
+            title: "Knoblauch hacken",
+            text: "Während die Zwiebel anschwitzt, die 2 Knoblauchzehen schälen und fein hacken.",
           },
           {
-            title: "Zwiebel anschwitzen",
-            step: 1,
-            seconds: 240,
-          },
-          {
-            title: "Knoblauch vorbereiten",
+            title: "Sternanis zugeben",
             step: 2,
+            text: "½ Sternanis zur Zwiebel geben und kurz mit im Öl schwenken, damit er sein Aroma abgibt.",
           },
-          {
-            title: "Knoblauch anschwitzen",
-            step: 3,
-            seconds: 60,
-          },
-          {
-            title: "Tomatenmark anrösten",
-            step: 4,
-            seconds: 120,
-          },
+          { title: "Knoblauch anschwitzen", step: 3, seconds: 60 },
+          { title: "Tomatenmark anrösten", step: 4, seconds: 120 },
         ],
       },
       {
         name: "Sauce",
-        tip: "Während die Sauce simmert, den Parmesan vorbereiten. Gegen Ende das Nudelwasser aufsetzen.",
+        tip: "Die Sauce simmert 60 Min. Nach etwa 40 Min. das Nudelwasser aufsetzen, dann werden Sauce und Pasta gleichzeitig fertig.",
         tasks: [
+          { title: "Mit Weißwein ablöschen", step: 5 },
+          { title: "Fond reduzieren", step: 6, seconds: 180 },
+          { title: "Sternanis entfernen und Tomaten zugeben", step: 7 },
+          { title: "Sauce simmern lassen", step: 8, seconds: 3600 },
           {
-            title: "Mit Weißwein ablöschen",
-            step: 5,
-          },
-          {
-            title: "Fond reduzieren",
-            step: 6,
-            seconds: 180,
-          },
-          {
-            title: "Sternanis entfernen und Tomaten zugeben",
-            step: 7,
-          },
-          {
-            title: "Sauce simmern lassen",
-            step: 8,
-            seconds: 3600,
+            title: "Parmesan reiben",
+            text: "Während die Sauce simmert, den Parmesan reiben oder hobeln.",
           },
         ],
       },
@@ -1648,16 +1426,10 @@ const collection = [
           {
             title: "Spaghetti vorkochen",
             step: 9,
+            text: "Etwa 20 Minuten vor Ende der Kochzeit der Sauce reichlich Wasser zum Kochen bringen und salzen. Die 500 g Spaghetti darin ca. 2 Minuten kürzer als auf der Packung angegeben kochen. Vor dem Abgießen etwas Nudelwasser auffangen.",
           },
-          {
-            title: "In der Sauce fertig garen",
-            step: 10,
-            seconds: 120,
-          },
-          {
-            title: "Mit Parmesan servieren",
-            step: 11,
-          },
+          { title: "In der Sauce fertig garen", step: 10, seconds: 120 },
+          { title: "Mit Parmesan servieren", step: 11 },
         ],
       },
     ],
@@ -1714,30 +1486,33 @@ const collection = [
     stations: [
       {
         name: "Vorbereiten",
-        tip: "Der Pulpo braucht 75–90 Min. Währenddessen Sellerie schneiden und die anderen Komponenten vorbereiten.",
+        tip: "Bis das Wasser kocht, dauert es 10–15 Min. In der Zeit ist der Pulpo geputzt.",
         tasks: [
           {
-            title: "Pulpo putzen",
-            step: 0,
+            title: "Salzwasser aufsetzen",
+            text: "Einen großen Topf mit Salzwasser für den Pulpo aufsetzen und zum Kochen bringen.",
           },
+          { title: "Pulpo putzen", step: 0 },
           {
             title: "Pulpo simmern lassen",
             step: 1,
             seconds: 4500,
-          },
-          {
-            title: "Sellerie schneiden",
-            step: 7,
+            text: "Sobald das Salzwasser kocht, die Hitze reduzieren, den Pulpo hineingeben und nur sanft simmern lassen. Den Pulpo ca. 75–90 Minuten garen, bis er weich ist und sich die Haut sichtbar zu lösen beginnt. Er soll nicht sprudelnd kochen.",
           },
         ],
       },
       {
         name: "Garen",
-        tip: "Während der Ofen aufheizt, Tomaten und Kartoffeln vorbereiten. Pulpo erst herausnehmen, wenn er weich ist.",
+        tip: "Der Pulpo braucht 75–90 Min. Sellerie, Kartoffeln und Tomaten dauern zusammen etwa eine Stunde und werden in dieser Zeit fertig.",
         tasks: [
+          { title: "Sellerie schneiden", step: 7 },
           {
             title: "Ofen vorheizen",
             text: "Den Ofen für die Cherrytomaten auf 180 °C Ober-/Unterhitze vorheizen.",
+          },
+          {
+            title: "Kartoffeln ausstechen",
+            text: "Während der Ofen heiß wird, die 600 g festkochenden Kartoffeln schälen und kreisrund ausstechen.",
           },
           {
             title: "Tomaten schmoren",
@@ -1747,41 +1522,29 @@ const collection = [
           {
             title: "Safrankartoffeln garen",
             step: 3,
+            text: "Während die Tomaten schmoren, die Kartoffeln in Salzwasser mit 1 Briefchen Safran oder ca. 0,1 g Safranfäden garen, bis sie weich, aber noch nicht übergart sind.",
           },
+          { title: "Kartoffeln glasieren", step: 4 },
           {
             title: "Tomaten häuten",
             step: 6,
+            text: "Die ofengeschmorten Cherrytomaten aus dem Ofen nehmen und etwas abkühlen lassen. Den Ofen auf 80 °C herunterstellen und kurz öffnen, dann ist er zum Erwärmen bereit. Anschließend die aufgeplatzte Schale der Tomaten vorsichtig entfernen, sodass möglichst nur das weiche Innere übrig bleibt.",
           },
-          {
-            title: "Kartoffeln glasieren",
-            step: 4,
-          },
-          {
-            title: "Pulpo häuten und schneiden",
-            step: 2,
-          },
+          { title: "Pulpo häuten und schneiden", step: 2 },
         ],
       },
       {
         name: "Anrichten",
-        tip: "Zum Erwärmen den Ofen zunächst auf 80 °C abkühlen lassen.",
+        tip: "Ist noch alles lauwarm, sparst du dir das Erwärmen im Ofen.",
         tasks: [
-          {
-            title: "Zutaten marinieren",
-            step: 8,
-          },
-          {
-            title: "Pulpo unterheben",
-            step: 9,
-          },
+          { title: "Zutaten marinieren", step: 8 },
+          { title: "Pulpo unterheben", step: 9 },
           {
             title: "Lauwarm erwärmen",
             step: 10,
+            text: "Ist der Salat noch lauwarm, kannst du ihn direkt servieren. Sonst in eine ofenfeste Form geben und bei 80 °C im Ofen erwärmen. Er soll nur lauwarm werden, nicht heiß.",
           },
-          {
-            title: "Abschmecken",
-            step: 11,
-          },
+          { title: "Abschmecken", step: 11 },
         ],
       },
     ],
@@ -1915,16 +1678,18 @@ const collection = [
     stations: [
       {
         name: "Kochen",
-        tip: "Während die Kichererbsen weich kochen, Zitrone auspressen und Wasser kalt stellen.",
+        tip: "Die Kichererbsen kochen 30 Min. Alles andere ist in etwa 5 Min. vorbereitet und wartet dann schon im Mixer.",
         tasks: [
+          { title: "Kichererbsen kochen", step: 0, seconds: 1800 },
           {
-            title: "Kichererbsen kochen",
-            step: 0,
-            seconds: 1800,
+            title: "Tahini und Zitrone vorbereiten",
+            step: 2,
+            text: "Während die Kichererbsen kochen, 100 ml Wasser mit Eiswürfeln in den Kühlschrank stellen. 120 g Tahini, den Saft von ½ Zitrone, ½ Knoblauchzehe oder 1 TL Knoblauchöl, Salz und Pfeffer in einen Mixer oder eine hohe Schüssel geben.",
           },
           {
             title: "Abgießen und abkühlen",
             step: 1,
+            text: "Die weich gekochten 250 g Kichererbsen abgießen und etwas abkühlen lassen. Danach zur Tahini-Mischung geben.",
           },
         ],
       },
@@ -1932,28 +1697,15 @@ const collection = [
         name: "Pürieren",
         tip: "Das eiskalte Wasser portionsweise einarbeiten.",
         tasks: [
-          {
-            title: "Tahini und Zitrone zugeben",
-            step: 2,
-          },
-          {
-            title: "Cremig pürieren",
-            step: 3,
-          },
+          { title: "Cremig pürieren", step: 3 },
         ],
       },
       {
         name: "Anrichten",
         tip: "Erst abschmecken, dann mit Öl beträufeln.",
         tasks: [
-          {
-            title: "Würzen und abschmecken",
-            step: 4,
-          },
-          {
-            title: "Mit Olivenöl anrichten",
-            step: 5,
-          },
+          { title: "Würzen und abschmecken", step: 4 },
+          { title: "Mit Olivenöl anrichten", step: 5 },
         ],
       },
     ],
@@ -1996,42 +1748,36 @@ const collection = [
     stations: [
       {
         name: "Vorbereiten",
-        tip: "Während der Guanciale auslässt, das Wasser erhitzen und die Eigelbcreme anrühren.",
+        tip: "Das Wasser braucht 10–12 Min., der Guanciale 10–15 Min. In der Zeit Käse reiben und Eier trennen (etwa 10 Min.).",
         tasks: [
           {
-            title: "Guanciale würfeln",
-            step: 0,
+            title: "Nudelwasser aufsetzen",
+            text: "Einen großen Topf mit Wasser aufstellen, salzen und zum Kochen bringen.",
           },
+          { title: "Guanciale würfeln", step: 0 },
+          { title: "Guanciale auslassen", step: 1, seconds: 600 },
           {
-            title: "Guanciale auslassen",
-            step: 1,
-            seconds: 600,
-          },
-          {
-            title: "Nudelwasser erhitzen",
+            title: "Käse reiben",
             step: 2,
+            text: "Während der Guanciale auslässt, die 2 Handvoll Parmesan und die 2 Handvoll Pecorino fein reiben.",
           },
-          {
-            title: "Eigelb und Käse verrühren",
-            step: 3,
-          },
+          { title: "Eigelb und Käse verrühren", step: 3 },
         ],
       },
       {
         name: "Kochen",
-        tip: "Vor dem Abgießen Pastawasser auffangen. Über dem Wasserbad behutsam rühren.",
+        tip: "Die Spaghetti ins Wasser geben, sobald es kocht. Das heiße Nudelwasser dient danach gleich als Wasserbad.",
         tasks: [
-          {
-            title: "Spaghetti kochen",
-            step: 4,
-          },
+          { title: "Spaghetti kochen", step: 4 },
           {
             title: "Pastawasser auffangen",
             step: 5,
+            text: "Etwa 80–100 ml Pastawasser auffangen. Die heißen Spaghetti mit einer Zange direkt zur Eigelb-Käse-Mischung geben und nach und nach etwas von den 80–100 ml Pastawasser einrühren. Alles gut vermengen. Das übrige Wasser im Topf lassen.",
           },
           {
             title: "Über dem Wasserbad binden",
             step: 6,
+            text: "Einen Teil des Nudelwassers abgießen und die Schüssel über das restliche heiße Wasser im Topf setzen. Die Spaghetti mit der Sauce kontrolliert rühren, bis die Sauce cremig bindet. Dabei nicht zu stark erhitzen, damit die 8 Eigelb nicht stocken.",
           },
         ],
       },
@@ -2039,14 +1785,8 @@ const collection = [
         name: "Anrichten",
         tip: "Guanciale und Fett erst abseits der Hitze zugeben.",
         tasks: [
-          {
-            title: "Guanciale untermischen",
-            step: 7,
-          },
-          {
-            title: "Mit Pfeffer abschmecken",
-            step: 8,
-          },
+          { title: "Guanciale untermischen", step: 7 },
+          { title: "Mit Pfeffer abschmecken", step: 8 },
         ],
       },
     ],
@@ -2210,62 +1950,30 @@ const collection = [
     stations: [
       {
         name: "Garen",
-        tip: "Während die Kartoffeln kochen, Butter würfeln und die Presse bereitstellen.",
+        tip: "Die Kartoffeln kochen 25–35 Min. Butter würfeln und wieder kalt stellen, Presse und Haarsieb bereitlegen (etwa 5 Min.).",
         tasks: [
-          {
-            title: "Kartoffeln kochen",
-            step: 0,
-            seconds: 1500,
-          },
-          {
-            title: "Butter würfeln",
-            step: 6,
-          },
-          {
-            title: "Heiß durchpressen",
-            step: 1,
-          },
+          { title: "Kartoffeln kochen", step: 0, seconds: 1500 },
+          { title: "Butter würfeln", step: 6 },
+          { title: "Heiß durchpressen", step: 1 },
         ],
       },
       {
         name: "Passieren",
-        tip: "Die Milch erst zum Ende erwärmen.",
+        tip: "Die Milch auf kleiner Stufe erwärmen, während du schon mit der Butter beginnst.",
         tasks: [
-          {
-            title: "Ausdampfen lassen",
-            step: 2,
-            seconds: 180,
-          },
-          {
-            title: "Kartoffeln würzen",
-            step: 3,
-          },
-          {
-            title: "Zweimal passieren",
-            step: 4,
-          },
-          {
-            title: "Milch erwärmen",
-            step: 5,
-          },
+          { title: "Ausdampfen lassen", step: 2, seconds: 180 },
+          { title: "Kartoffeln würzen", step: 3 },
+          { title: "Zweimal passieren", step: 4 },
+          { title: "Milch erwärmen", step: 5 },
         ],
       },
       {
         name: "Verfeinern",
         tip: "Zuerst die Butter einarbeiten, danach die warme Milch.",
         tasks: [
-          {
-            title: "Butter einarbeiten",
-            step: 7,
-          },
-          {
-            title: "Milch unterrühren",
-            step: 8,
-          },
-          {
-            title: "Abschmecken",
-            step: 9,
-          },
+          { title: "Butter einarbeiten", step: 7 },
+          { title: "Milch unterrühren", step: 8 },
+          { title: "Abschmecken", step: 9 },
         ],
       },
     ],
@@ -2441,65 +2149,34 @@ const collection = [
     stations: [
       {
         name: "Vorbereiten",
-        tip: "Während der Fond heiß wird, Schalotte schneiden und Reis vorbereiten.",
+        tip: "Bis der Fond heiß ist, dauert es etwa 10 Min. Schalotte, Reis und Parmesan sind bis dahin fertig.",
         tasks: [
+          { title: "Fond erwärmen", step: 0 },
+          { title: "Schalotte und Reis vorbereiten", step: 1 },
           {
-            title: "Fond erwärmen",
-            step: 0,
+            title: "Parmesan reiben",
+            text: "50 g Parmesan fein reiben und die 40 g Butter bis zum Schluss kalt stellen. Beim Rühren ist dafür später keine Hand frei.",
           },
-          {
-            title: "Schalotte und Reis vorbereiten",
-            step: 1,
-          },
-          {
-            title: "Schalotte anschwitzen",
-            step: 2,
-            seconds: 120,
-          },
+          { title: "Schalotte anschwitzen", step: 2, seconds: 120 },
         ],
       },
       {
         name: "Garen",
         tip: "Ab der ersten Kelle Fond nach 18 Min. die Konsistenz prüfen. Insgesamt 18–22 Min. garen.",
         tasks: [
-          {
-            title: "Reis anschwitzen",
-            step: 3,
-            seconds: 60,
-          },
-          {
-            title: "Mit Riesling ablöschen",
-            step: 4,
-            seconds: 120,
-          },
-          {
-            title: "Fond portionsweise zugeben",
-            step: 5,
-            seconds: 1080,
-          },
-          {
-            title: "Biss prüfen",
-            step: 6,
-          },
+          { title: "Reis anschwitzen", step: 3, seconds: 60 },
+          { title: "Mit Riesling ablöschen", step: 4, seconds: 120 },
+          { title: "Fond portionsweise zugeben", step: 5, seconds: 1080 },
+          { title: "Biss prüfen", step: 6 },
         ],
       },
       {
         name: "Verfeinern",
         tip: "Butter und Parmesan abseits der Hitze einarbeiten.",
         tasks: [
-          {
-            title: "Parmesan und Butter einrühren",
-            step: 7,
-          },
-          {
-            title: "Mit Limette abschmecken",
-            step: 8,
-          },
-          {
-            title: "Ziehen lassen",
-            step: 9,
-            seconds: 180,
-          },
+          { title: "Parmesan und Butter einrühren", step: 7 },
+          { title: "Mit Limette abschmecken", step: 8 },
+          { title: "Ziehen lassen", step: 9, seconds: 180 },
         ],
       },
     ],
@@ -2564,89 +2241,47 @@ const collection = [
     stations: [
       {
         name: "Vorbereiten",
-        tip: "Ofen auf 150 °C vorheizen und derweil den Spargel vorbereiten. Während der Schinken backt, den Fond kochen.",
+        tip: "Der Fond braucht mit Aufkochen etwa 18 Min., der Schinken 12–15 Min. Beides läuft nebenher, während du Spargel, Schalotte und Parmesan vorbereitest.",
         tasks: [
           {
             title: "Ofen vorheizen",
             text: "Den Ofen für den Serrano-Schinken auf 150 °C vorheizen.",
           },
-          {
-            title: "Spargel schälen",
-            step: 1,
-          },
+          { title: "Spargel schälen", step: 1 },
+          { title: "Spargelfond kochen", step: 2, seconds: 600 },
           {
             title: "Serrano knusprig backen",
             step: 0,
             seconds: 720,
             text: "Die 8 Scheiben Serrano-Schinken auf ein mit Backpapier belegtes Blech legen und im Ofen ca. 12–15 Minuten knusprig ausbacken. Danach herausnehmen, abkühlen lassen und grob zerbröseln.",
           },
+          { title: "Spargel schneiden", step: 3 },
+          { title: "Schalotte und Reis vorbereiten", step: 4 },
           {
-            title: "Spargelfond kochen",
-            step: 2,
-            seconds: 600,
-          },
-          {
-            title: "Spargel schneiden",
-            step: 3,
-          },
-          {
-            title: "Schalotte und Reis vorbereiten",
-            step: 4,
+            title: "Parmesan reiben",
+            text: "50 g Parmesan fein reiben und die 40 g Butter bis zum Schluss kalt stellen. Beim Rühren ist dafür später keine Hand frei.",
           },
         ],
       },
       {
         name: "Garen",
-        tip: "Während das Risotto gart, den Spargel in der Pfanne braten. Den Reis weiter regelmäßig rühren.",
+        tip: "Während das Risotto gart, den Spargel in der Pfanne braten (etwa 3 Min.). Den Reis weiter regelmäßig rühren.",
         tasks: [
-          {
-            title: "Schalotte anschwitzen",
-            step: 5,
-            seconds: 120,
-          },
-          {
-            title: "Reis anschwitzen",
-            step: 6,
-            seconds: 60,
-          },
-          {
-            title: "Mit Weißwein ablöschen",
-            step: 7,
-          },
-          {
-            title: "Risotto mit Fond garen",
-            step: 8,
-            seconds: 1080,
-          },
-          {
-            title: "Spargel anbraten",
-            step: 9,
-            seconds: 120,
-          },
-          {
-            title: "Mit Noilly Prat ablöschen",
-            step: 10,
-            seconds: 60,
-          },
+          { title: "Schalotte anschwitzen", step: 5, seconds: 120 },
+          { title: "Reis anschwitzen", step: 6, seconds: 60 },
+          { title: "Mit Weißwein ablöschen", step: 7 },
+          { title: "Risotto mit Fond garen", step: 8, seconds: 1080 },
+          { title: "Spargel anbraten", step: 9, seconds: 120 },
+          { title: "Mit Noilly Prat ablöschen", step: 10, seconds: 60 },
         ],
       },
       {
         name: "Anrichten",
         tip: "Erst nach der Ruhezeit mit dem knusprigen Schinken bestreuen.",
         tasks: [
-          {
-            title: "Parmesan und Butter einrühren",
-            step: 11,
-          },
-          {
-            title: "Spargel unterheben",
-            step: 12,
-            seconds: 300,
-          },
-          {
-            title: "Mit Serrano anrichten",
-            step: 13,
-          },
+          { title: "Parmesan und Butter einrühren", step: 11 },
+          { title: "Spargel unterheben", step: 12, seconds: 300 },
+          { title: "Mit Serrano anrichten", step: 13 },
         ],
       },
     ],
@@ -2699,7 +2334,7 @@ const collection = [
     stations: [
       {
         name: "Gemüse und Fleisch",
-        tip: "Während das Gemüse weich wird, das Fleisch in einer zweiten Pfanne braten. Den Rotwein auf alle Portionen verteilen.",
+        tip: "Während das Gemüse 10 Min. weich wird, das Fleisch in einer zweiten Pfanne braten. Den Rotwein auf alle Portionen verteilen.",
         tasks: [
           { title: "Gemüse und Prosciutto schneiden", step: 0 },
           { title: "Gemüse dünsten", step: 1, seconds: 600 },
@@ -2719,9 +2354,13 @@ const collection = [
       },
       {
         name: "Pasta vollenden",
-        tip: "Während die Spaghetti kochen, das Ragù mit Sahne verfeinern und abschmecken.",
+        tip: "Wasser und Spaghetti brauchen zusammen etwa 20 Min. Während die Spaghetti kochen, das Ragù mit Sahne verfeinern.",
         tasks: [
-          { title: "Spaghetti kochen", step: 8 },
+          {
+            title: "Spaghetti kochen",
+            step: 8,
+            text: "Etwa 20 Minuten bevor das Ragù fertig ist, reichlich Salzwasser aufsetzen. Die Spaghetti darin nach Packungsangabe al dente kochen. Vor dem Abgießen eine kleine Tasse Kochwasser auffangen.",
+          },
           { title: "Sahne einrühren und abschmecken", step: 9, seconds: 120 },
           { title: "Spaghetti im Ragù schwenken und servieren", step: 10 },
         ],
@@ -2761,56 +2400,37 @@ const collection = [
     stations: [
       {
         name: "Vorbereiten",
-        tip: "Während das Wasser heiß wird, Salbei abzupfen und Parmesan bereitlegen.",
+        tip: "Bis das Wasser kocht, dauert es etwa 10 Min. Salbei und Parmesan sind in etwa 5 Min. vorbereitet.",
         tasks: [
           {
             title: "Salzwasser erhitzen",
-            text: "Einen großen Topf mit Salzwasser aufsetzen. Die Ravioli erst garen, wenn die Salbeibutter fast fertig ist.",
+            text: "Einen großen Topf mit Salzwasser aufsetzen und zum Kochen bringen.",
           },
-          {
-            title: "Salbeiblätter abzupfen",
-            step: 1,
-          },
+          { title: "Salbeiblätter abzupfen", step: 1 },
+          { title: "Parmesan hobeln", text: "40–60 g Parmesan grob hobeln." },
         ],
       },
       {
         name: "Kochen",
-        tip: "Die Ravioli nach Packungsangabe so starten, dass sie mit der Salbeibutter fertig werden.",
+        tip: "Mit der Butter erst beginnen, wenn das Wasser kocht. Die Ravioli gleich danach ins Wasser geben, beides braucht 3–5 Min. und wird zusammen fertig.",
         tasks: [
-          {
-            title: "Salbeibutter bräunen",
-            step: 2,
-            seconds: 180,
-          },
+          { title: "Salbeibutter bräunen", step: 2, seconds: 180 },
           {
             title: "Ravioli garen",
             step: 0,
             seconds: 180,
             text: "Die 800 g Ravioli, z. B. mit Ricotta-Spinat-Füllung, im kochenden Salzwasser nach Packungsangabe garen, meist ca. 3–5 Minuten.",
           },
-          {
-            title: "Ravioli schwenken",
-            step: 3,
-            seconds: 60,
-          },
-          {
-            title: "Mit Salz und Pfeffer würzen",
-            step: 4,
-          },
+          { title: "Ravioli schwenken", step: 3, seconds: 60 },
+          { title: "Mit Salz und Pfeffer würzen", step: 4 },
         ],
       },
       {
         name: "Anrichten",
         tip: "Mit altem Balsamico beträufeln und sofort servieren.",
         tasks: [
-          {
-            title: "Parmesan hobeln und garnieren",
-            step: 5,
-          },
-          {
-            title: "Direkt servieren",
-            step: 6,
-          },
+          { title: "Mit Parmesan garnieren", step: 5 },
+          { title: "Direkt servieren", step: 6 },
         ],
       },
     ],
@@ -3099,71 +2719,54 @@ const collection = [
     stations: [
       {
         name: "Vorbereiten",
-        tip: "Die Pommes zunächst nur bei 150 °C vorfrittieren. Dann die Zwiebeln bei 170 °C ausbacken.",
+        tip: "Die Fritteuse heizt etwa 10 Min., in der Zeit sind die Zwiebeln geschnitten. Während sie danach auf 170 °C kommt, die Steaks plattieren.",
         tasks: [
           {
-            title: "Zwiebelringe vorbereiten",
+            title: "Fritteuse aufheizen",
+            text: "Das Öl in der Fritteuse auf 150 °C erhitzen.",
+          },
+          {
+            title: "Zwiebelringe schneiden",
             step: 2,
+            text: "Für die Röstzwiebeln die 3 großen Gemüsezwiebeln schälen und in feine Ringe schneiden.",
           },
           {
             title: "Pommes vorfrittieren",
             step: 0,
             seconds: 240,
+            text: "Die TK-Pommes in der Fritteuse zunächst bei 150 °C vorfrittieren, bis sie fast gar, aber noch nicht stark gebräunt sind. Das dauert je nach Pommes meist ca. 4–6 Minuten. Danach herausnehmen, kurz abtropfen lassen und die Fritteuse auf ca. 170 °C stellen.",
           },
+          { title: "Steaks plattieren", step: 4 },
           {
             title: "Röstzwiebeln frittieren",
             step: 3,
             seconds: 180,
-          },
-          {
-            title: "Steaks plattieren",
-            step: 4,
+            text: "Die Zwiebelringe mit 3 EL Mehl Type 405, Salz und etwas Paprika rosenscharf vermengen. Portionsweise bei ca. 170 °C ca. 3–5 Minuten goldbraun und knusprig frittieren. Danach auf Küchenpapier abtropfen lassen und bei Bedarf nochmals leicht salzen.",
           },
         ],
       },
       {
         name: "Braten",
-        tip: "Für die Sauce dieselbe Pfanne nutzen. Die Pommes erst kurz vor dem Servieren fertig frittieren.",
+        tip: "Für die Sauce dieselbe Pfanne nutzen. Während sie 5–8 Min. einkocht, die Fritteuse auf 175 °C stellen.",
         tasks: [
-          {
-            title: "Steaks scharf anbraten",
-            step: 5,
-            seconds: 60,
-          },
-          {
-            title: "Bratensatz ablöschen",
-            step: 6,
-          },
-          {
-            title: "Fond reduzieren",
-            step: 7,
-            seconds: 300,
-          },
-          {
-            title: "Sauce binden",
-            step: 8,
-            seconds: 60,
-          },
+          { title: "Steaks scharf anbraten", step: 5, seconds: 60 },
+          { title: "Bratensatz ablöschen", step: 6 },
+          { title: "Fond reduzieren", step: 7, seconds: 300 },
+          { title: "Sauce binden", step: 8, seconds: 60 },
         ],
       },
       {
         name: "Anrichten",
-        tip: "Während die Steaks in der Sauce ziehen, die Pommes bei 175 °C fertig frittieren.",
+        tip: "Während die Steaks in der Sauce ziehen, die Pommes bei 175 °C fertig frittieren. Beides dauert 2–4 Min.",
         tasks: [
-          {
-            title: "Steaks ziehen lassen",
-            step: 9,
-            seconds: 120,
-          },
+          { title: "Steaks ziehen lassen", step: 9, seconds: 120 },
           {
             title: "Pommes fertig frittieren",
             step: 1,
             seconds: 120,
+            text: "Die vorfrittierten TK-Pommes kurz vor dem Servieren bei 175 °C nochmals ca. 2–4 Minuten goldbraun und knusprig ausbacken. Danach abtropfen lassen und mit Hollands Frittengewürz würzen.",
           },
-          {
-            title: "Mit Röstzwiebeln servieren",
-            step: 10,
-          },
+          { title: "Mit Röstzwiebeln servieren", step: 10 },
         ],
       },
     ],
@@ -3216,66 +2819,42 @@ const collection = [
     stations: [
       {
         name: "Teig",
-        tip: "Den Ofen auf 175 °C Ober-/Unterhitze vorheizen, während du den Teig machst.",
+        tip: "Der Ofen braucht etwa 10–15 Min., der Teig etwa 20 Min. Die Kirschen tropfen währenddessen ab.",
         tasks: [
           {
             title: "Ofen vorheizen",
             text: "Den Backofen für den Kuchen auf 175 °C Ober-/Unterhitze vorheizen.",
           },
           {
-            title: "Butter, Zucker und Eier rühren",
-            step: 0,
+            title: "Kirschen und Butter bereitstellen",
+            text: "1 Glas Schattenmorellen in einem Sieb abtropfen lassen. Die 250 g Butter für die Creme aus dem Kühlschrank nehmen, damit sie weich wird.",
           },
-          {
-            title: "Mehl unterrühren",
-            step: 1,
-          },
-          {
-            title: "Teig teilen",
-            step: 2,
-          },
+          { title: "Butter, Zucker und Eier rühren", step: 0 },
+          { title: "Mehl unterrühren", step: 1 },
+          { title: "Teig teilen", step: 2 },
           {
             title: "Teig und Kirschen verteilen",
             step: 3,
+            text: "Den hellen Teig auf ein gefettetes Backblech streichen. Den dunklen Teig darauf verteilen und glattstreichen. Die abgetropften Schattenmorellen auf dem Teig verteilen.",
           },
         ],
       },
       {
         name: "Backen",
-        tip: "Während der Kuchen backt, den Pudding kochen. Vor dem Bestreichen beides abkühlen lassen.",
+        tip: "Den Pudding gleich zu Beginn der Backzeit kochen (etwa 10 Min.), dann kühlt er zusammen mit dem Kuchen ab. Die Zitronenbutter erst schlagen, wenn beides fast kalt ist.",
         tasks: [
-          {
-            title: "Kuchen backen",
-            step: 4,
-            seconds: 1800,
-          },
-          {
-            title: "Pudding kochen",
-            step: 5,
-          },
-          {
-            title: "Zitronenbutter schlagen",
-            step: 6,
-            seconds: 600,
-          },
+          { title: "Kuchen backen", step: 4, seconds: 1800 },
+          { title: "Pudding kochen", step: 5 },
+          { title: "Zitronenbutter schlagen", step: 6, seconds: 600 },
         ],
       },
       {
         name: "Verzieren",
-        tip: "Zusätzlich zur Arbeitszeit das Festwerden des Gusses einplanen.",
+        tip: "Den Guss schmelzen, während der Kuchen mit der Creme kühl steht. Zum Schluss das Festwerden des Gusses einplanen.",
         tasks: [
-          {
-            title: "Buttercreme auftragen",
-            step: 7,
-          },
-          {
-            title: "Guss schmelzen",
-            step: 8,
-          },
-          {
-            title: "Wellen ziehen",
-            step: 9,
-          },
+          { title: "Buttercreme auftragen", step: 7 },
+          { title: "Guss schmelzen", step: 8 },
+          { title: "Wellen ziehen", step: 9 },
         ],
       },
     ],
@@ -3453,122 +3032,60 @@ const collection = [
     stations: [
       {
         name: "Backen",
-        tip: "Während du den Teig fertig rührst, den Ofen auf 150 °C vorheizen. Erst bei erreichter Temperatur backen.",
+        tip: "Während die Schokolade schmilzt, Mehl mischen und Eier aufschlagen. Der Ofen heizt, während du den Teig fertig rührst. Erst bei erreichter Temperatur backen.",
         tasks: [
           {
             title: "Form vorbereiten",
             step: 0,
             text: "Eine Gugelhupfform mit ca. 22 cm Ø gründlich mit Butter einfetten und mit Mehl ausstäuben. Überschüssiges Mehl aus der Form herausklopfen.",
           },
-          {
-            title: "Schokolade schmelzen",
-            step: 1,
-          },
-          {
-            title: "Mehl und Kakao mischen",
-            step: 2,
-          },
-          {
-            title: "Eier und Zucker aufschlagen",
-            step: 3,
-          },
+          { title: "Schokolade schmelzen", step: 1 },
+          { title: "Mehl und Kakao mischen", step: 2 },
+          { title: "Eier und Zucker aufschlagen", step: 3 },
           {
             title: "Ofen vorheizen",
             text: "Den Ofen auf 150 °C vorheizen. Vor dem Backen prüfen, ob die Zieltemperatur erreicht ist.",
           },
-          {
-            title: "Öl einmixen",
-            step: 4,
-          },
-          {
-            title: "Mehlmischung einarbeiten",
-            step: 5,
-          },
-          {
-            title: "Teig verfeinern",
-            step: 6,
-          },
-          {
-            title: "Schokolade unterheben",
-            step: 7,
-          },
-          {
-            title: "Gugelhupf backen",
-            step: 8,
-            seconds: 3000,
-          },
-          {
-            title: "Stäbchenprobe und Ruhezeit",
-            step: 9,
-            seconds: 300,
-          },
-          {
-            title: "Auskühlen lassen",
-            step: 10,
-          },
+          { title: "Öl einmixen", step: 4 },
+          { title: "Mehlmischung einarbeiten", step: 5 },
+          { title: "Teig verfeinern", step: 6 },
+          { title: "Schokolade unterheben", step: 7 },
+          { title: "Gugelhupf backen", step: 8, seconds: 3000 },
+          { title: "Stäbchenprobe und Ruhezeit", step: 9, seconds: 300 },
+          { title: "Auskühlen lassen", step: 10 },
         ],
       },
       {
-        name: "Füllen",
-        tip: "Den Kuchen erst nach dem Auskühlen schneiden. Während der gefüllte Kuchen ruht, die Gelatine einweichen.",
+        name: "Glasur und Füllung",
+        tip: "Die Glasur muss auf etwa 45 °C abkühlen, das dauert ungefähr 20 Min. In dieser Zeit den Kuchen füllen und ruhen lassen.",
         tasks: [
-          {
-            title: "Kuchen halbieren",
-            step: 11,
-          },
-          {
-            title: "Konfitüre erwärmen",
-            step: 12,
-          },
-          {
-            title: "Füllen und ruhen lassen",
-            step: 13,
-            seconds: 600,
-          },
           {
             title: "Gelatine einweichen",
             step: 14,
             seconds: 600,
+            text: "Sobald der Kuchen fast ausgekühlt ist, für die Kakaoglasur die 4 Blatt Gelatine ca. 10 Minuten in kaltem Wasser einweichen.",
           },
+          {
+            title: "Kakaomasse kochen",
+            step: 15,
+            text: "Währenddessen die 75 g Zucker mit 25 g Kakaopulver und 120 ml Wasser in einem Topf verrühren und aufkochen lassen. Den Topf anschließend vom Herd nehmen.",
+          },
+          { title: "Gelatine auflösen", step: 16 },
+          { title: "Sahne untermixen", step: 17 },
+          { title: "Glasur abkühlen lassen", step: 18 },
+          { title: "Kuchen halbieren", step: 11 },
+          { title: "Konfitüre erwärmen", step: 12 },
+          { title: "Füllen und ruhen lassen", step: 13, seconds: 600 },
         ],
       },
       {
         name: "Glasieren",
-        tip: "Die Glasur vor den Haselnüssen auf etwa 45 °C abkühlen lassen. Zum Schluss eine Stunde trocknen lassen.",
+        tip: "Ist die Glasur zu fest geworden, kurz im Wasserbad erwärmen. Zum Schluss eine Stunde trocknen lassen.",
         tasks: [
-          {
-            title: "Kakaomasse kochen",
-            step: 15,
-          },
-          {
-            title: "Gelatine auflösen",
-            step: 16,
-          },
-          {
-            title: "Sahne untermixen",
-            step: 17,
-          },
-          {
-            title: "Glasur abkühlen lassen",
-            step: 18,
-          },
-          {
-            title: "Haselnüsse einrühren",
-            step: 19,
-          },
-          {
-            title: "Gugelhupf überziehen",
-            step: 20,
-          },
-          {
-            title: "Weißes Dekor auflegen",
-            step: 21,
-          },
-          {
-            title: "Glasur trocknen lassen",
-            step: 22,
-            seconds: 3600,
-          },
+          { title: "Haselnüsse einrühren", step: 19 },
+          { title: "Gugelhupf überziehen", step: 20 },
+          { title: "Weißes Dekor auflegen", step: 21 },
+          { title: "Glasur trocknen lassen", step: 22, seconds: 3600 },
         ],
       },
     ],
@@ -3617,55 +3134,34 @@ const collection = [
     stations: [
       {
         name: "Vorbereiten",
-        tip: "Die Zwiebeln nur kurz blanchieren. Das Hack bis zum Formen im Kühlschrank lassen.",
+        tip: "Das Wasser für die Zwiebeln zuerst aufsetzen, dann kocht es, wenn die Ringe geschnitten sind. Das Hack bis zum Formen im Kühlschrank lassen.",
         tasks: [
           {
-            title: "Zwiebeln und Belag vorbereiten",
-            step: 0,
-            seconds: 20
+            title: "Wasser aufsetzen",
+            text: "Einen kleinen Topf mit Wasser für die Zwiebeln zum Kochen bringen.",
           },
-          {
-            title: "Patties formen",
-            step: 1
-          }
-        ]
+          { title: "Zwiebeln und Belag vorbereiten", step: 0, seconds: 20 },
+          { title: "Patties formen", step: 1 },
+        ],
       },
       {
         name: "Braten",
         tip: "Zuerst die Buns rösten, dann die Patties in der heißen Pfanne alle 30 Sekunden wenden. Den Käsetimer erst bei 70 °C Kerntemperatur starten.",
         tasks: [
-          {
-            title: "Butter bräunen",
-            step: 2
-          },
-          {
-            title: "Buns rösten",
-            step: 3,
-            seconds: 60
-          },
-          {
-            title: "Patties anbraten",
-            step: 4,
-            seconds: 30
-          },
-          {
-            title: "Comté schmelzen",
-            step: 5,
-            seconds: 120
-          }
-        ]
+          { title: "Butter bräunen", step: 2 },
+          { title: "Buns rösten", step: 3, seconds: 60 },
+          { title: "Patties anbraten", step: 4, seconds: 30 },
+          { title: "Comté schmelzen", step: 5, seconds: 120 },
+        ],
       },
       {
         name: "Anrichten",
         tip: "Die Patties direkt aus der Pfanne auf das Gemüse setzen. So bleibt der Salat knackig.",
         tasks: [
-          {
-            title: "Burger anrichten",
-            step: 6
-          }
-        ]
-      }
-    ]
+          { title: "Burger anrichten", step: 6 },
+        ],
+      },
+    ],
   },
   {
     id: "kueche-36",
@@ -3911,20 +3407,33 @@ const collection = [
     notes: "",
     stations: [
       {
-        name: "Kartoffelsalat",
-        tip: "Die Marinade vorbereiten, während die Kartoffeln kochen. Warm nehmen sie die Würze am besten auf.",
+        name: "Kartoffelsalat und Vorbereitung",
+        tip: "Die Kartoffeln brauchen mit Aufkochen etwa 35 Min. Marinade (8 Min.), Beilagen (8 Min.) und Schnitzel klopfen (10 Min.) passen genau hinein.",
         tasks: [
           { title: "Kartoffeln kochen", step: 0, seconds: 1500 },
           { title: "Marinade anrühren", step: 1 },
+          {
+            title: "Feldsalat und Beilagen vorbereiten",
+            text: "Den Feldsalat putzen, waschen und trocken schleudern. Die Zitronen halbieren und die Preiselbeermarmelade in kleine Schälchen füllen.",
+          },
+          {
+            title: "Kalbsschnitzel dünn klopfen",
+            step: 4,
+            text: "Die Kalbsschnitzel zwischen zwei Lagen Folie mit der glatten Seite eines Fleischklopfers von der Mitte nach außen gleichmäßig auf 3–4 mm Dicke klopfen. Bis zum Panieren abgedeckt in den Kühlschrank legen.",
+          },
           { title: "Kartoffeln warm marinieren", step: 2 },
-          { title: "Salat ziehen lassen und Beilagen vorbereiten", step: 3, seconds: 1800 },
+          {
+            title: "Salat ziehen lassen",
+            step: 3,
+            seconds: 1800,
+            text: "Den Kartoffelsalat 30 Minuten ziehen lassen.",
+          },
         ],
       },
       {
         name: "Schnitzel",
-        tip: "Während der Salat zieht, die Schnitzel vorbereiten. Immer nur ein Schnitzel panieren und gleich ausbacken.",
+        tip: "Während der Salat 30 Min. zieht, das Fett erhitzen und die Schnitzel ausbacken. Zusammen dauert das etwa 25–30 Min. Immer nur ein Schnitzel panieren und gleich ausbacken.",
         tasks: [
-          { title: "Kalbsschnitzel dünn klopfen", step: 4 },
           { title: "Mehl, Eier und Brösel bereitstellen", step: 5 },
           { title: "Butterschmalz erhitzen", step: 6 },
           { title: "Schnitzel locker panieren", step: 7 },
@@ -3990,19 +3499,29 @@ const collection = [
     notes: "",
     stations: [
       {
-        name: "Zwiebeln und Kartoffeln",
-        tip: "Die Zwiebeln gelegentlich wenden. Sobald die Kartoffeln kochen, mit den Äpfeln beginnen.",
+        name: "Kartoffeln und Zwiebeln",
+        tip: "Die Kartoffeln brauchen am längsten, also zuerst aufsetzen. Während sie heiß werden, die Zwiebeln schneiden und in die Pfanne geben.",
         tasks: [
+          {
+            title: "Kartoffeln kochen",
+            step: 1,
+            seconds: 1200,
+            text: "Die Kartoffeln schälen, gleichmäßig würfeln und in Salzwasser aufsetzen. Ab dem Aufkochen etwa 20 Minuten weich kochen.",
+          },
           { title: "Zwiebeln langsam schmoren", step: 0, seconds: 1500 },
-          { title: "Kartoffeln kochen", step: 1, seconds: 1200 },
         ],
       },
       {
         name: "Kompott und Püree",
-        tip: "Das Kompott nach 8 Minuten prüfen. Die Säure der Äpfel soll erhalten bleiben.",
+        tip: "Während Kartoffeln und Zwiebeln garen, das Kompott kochen und die Blutwurst schneiden. Die Zwiebeln zwischendurch wenden. Das Kompott nach 8 Min. prüfen.",
         tasks: [
           { title: "Äpfel würfeln und anschwitzen", step: 2 },
           { title: "Kompott stückig kochen", step: 3, seconds: 480 },
+          {
+            title: "Blutwurst schneiden",
+            step: 5,
+            text: "Während das Kompott köchelt, die Pelle von der Blutwurst abziehen und die Wurst in 1,5–2 cm dicke Scheiben schneiden.",
+          },
           { title: "Kartoffelpüree zubereiten", step: 4 },
         ],
       },
@@ -4010,8 +3529,12 @@ const collection = [
         name: "Blutwurst",
         tip: "Der Brattimer gilt für eine Seite. Nach dem Wenden die zweite Seite ebenso lange braten.",
         tasks: [
-          { title: "Blutwurst schneiden und mehlieren", step: 5 },
-          { title: "Blutwurst knusprig braten", step: 6, seconds: 120 },
+          {
+            title: "Blutwurst knusprig braten",
+            step: 6,
+            seconds: 120,
+            text: "Die Blutwurstscheiben in Mehl wenden und überschüssiges Mehl abklopfen. Das Butterschmalz in einer Pfanne erhitzen. Die Blutwurst bei mittlerer bis kräftiger Hitze pro Seite 2–3 Minuten knusprig braten. Erst wenden, wenn die Unterseite eine Kruste hat. Dafür einen breiten Pfannenwender verwenden.",
+          },
           { title: "Himmel und Erde anrichten", step: 7 },
         ],
       },
@@ -4066,21 +3589,21 @@ const collection = [
     notes: "",
     stations: [
       {
-        name: "Püree und Zwiebeln",
-        tip: "Während die Kartoffeln kochen, die Zwiebeln ausbacken. Offen abtropfen lassen, damit sie knusprig bleiben.",
+        name: "Kartoffeln und Zwiebeln",
+        tip: "Die Kartoffeln brauchen mit Aufkochen etwa 28 Min. In der Zeit die Zwiebeln ausbacken (etwa 20 Min.) und mit den Äpfeln beginnen.",
         tasks: [
           { title: "Kartoffeln kochen", step: 0, seconds: 1200 },
           { title: "Zwiebelringe hobeln und mehlieren", step: 1 },
           { title: "Röstzwiebeln ausbacken", step: 2 },
-          { title: "Kartoffelpüree zubereiten", step: 3 },
         ],
       },
       {
-        name: "Apfelringe",
-        tip: "Die Äpfel nur in Butter bräunen. Der Timer gilt für eine Seite.",
+        name: "Apfelringe und Püree",
+        tip: "Der Timer gilt für eine Seite der Apfelringe. Sind die Kartoffeln vorher weich, abgießen und im Topf ausdampfen lassen.",
         tasks: [
           { title: "Apfelringe schneiden", step: 4 },
           { title: "Apfelringe in Butter braten", step: 5, seconds: 120 },
+          { title: "Kartoffelpüree zubereiten", step: 3 },
         ],
       },
       {

@@ -102,7 +102,8 @@ function parseBackup(text) {
           check(
             isText(t?.title, 500) &&
               optional(t.seconds, (n) => isCount(n, 604800)) &&
-              (isText(t.text) || isCount(t.step, r.steps.length - 1)),
+              optional(t.step, (n) => isCount(n, r.steps.length - 1)) &&
+              (isText(t.text) || t.step != null),
             "Kochschritte",
           );
           const task = { title: t.title };

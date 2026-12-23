@@ -422,3 +422,21 @@ test("Zwischengang aktualisiert alte Sammlungen und Sicherungen genau einmal", (
     assert.equal(migrate(state, recipes).recipes.find((r) => r.id === "kueche-17").category, "Salate");
   }
 });
+
+test("Neuer Kochablauf erreicht gespeicherte Rezepte, aber keine eigenen Schritte oder laufenden Kochvorgänge", () => {
+  const saved = migrate(null, recipes);
+  const find = (state) => state.recipes.find((r) => r.id === "kueche-38");
+  const base = recipes.find((r) => r.id === "kueche-38").stations;
+  const old = [{ name: "Alt", tip: "", tasks: [{ title: "Alt", step: 0 }] }];
+  const load = (change) => {
+    const copy = structuredClone(saved);
+    find(copy).stations = structuredClone(old);
+    change?.(copy);
+    return find(migrate(copy, recipes)).stations;
+  };
+  assert.deepEqual(load(), base);
+  assert.deepEqual(load((s) => (find(s).steps[0] = "Mein Schritt")), old);
+  assert.equal(load((s) => (find(s).stations = null)), null);
+  assert.deepEqual(load((s) => (s.sessions["kueche-38"] = { started: true })), old);
+  assert.deepEqual(load((s) => s.timers.push({ recipe: "kueche-38" })), old);
+});
