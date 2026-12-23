@@ -329,6 +329,9 @@ article {
   overflow: hidden;
   background: #f7f1e5;
 }
+img.photo[src="assets/cheeseburger.png"] {
+  background-color: white;
+}
 .fallback {
   display: grid;
   place-items: center;

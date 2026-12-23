@@ -3582,7 +3582,7 @@ const collection = [
     portions: 4,
     unit: "Stück",
     minutes: 35,
-    photo: "assets/blumenburger.jpg",
+    photo: "assets/cheeseburger.png",
     ingredients: [
       "4 weiche Sesam-Buns (je ca. 85 g)",
       "600 g frisches, grob gewolftes Rinderhack (ca. 20 % Fett)",

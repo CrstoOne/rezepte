@@ -273,13 +273,14 @@ test("Beschädigte oder manipulierte Sicherungen werden abgelehnt", () => {
 
 test("Die bisherige Sammlung enthält nur einen Cheeseburger und behält den Favoriten", () => {
   const current = recipes.find((r) => r.id === "kueche-34");
+  const previous = { ...current, photo: "assets/blumenburger.jpg" };
   const old = {
-    ...current, id: "kueche-35", title: "Blumenburger nach Heston Blumenthal",
+    ...previous, id: "kueche-35", title: "Blumenburger nach Heston Blumenthal",
     level: "Anspruchsvoll", minutes: 1800, favorite: true,
   };
   const saved = {
     version: 2, collectionRevision: 6, current: old.id,
-    recipes: [{ ...current, title: "Blumenburger für jeden Tag",
+    recipes: [{ ...previous, title: "Blumenburger für jeden Tag",
       notes: "Alltagsvariante nach dem Blumenburger von Heston Blumenthal." }, old],
   };
   for (const edit of [{ groups: {} }, { stations: null }, { title: "Mein Burger" }]) {
@@ -291,6 +292,18 @@ test("Die bisherige Sammlung enthält nur einen Cheeseburger und behält den Fav
   assert.equal(saved.current, current.id);
   assert.deepEqual(saved.recipes, [{ ...current, favorite: true }]);
   assert.doesNotMatch(current.notes, /Blumenburger|Blumenthal|Variante/);
+});
+
+test("Cheeseburger aktualisiert nur das Standardfoto, auch bei alten Sicherungen", () => {
+  const saved = migrate(null, recipes);
+  const burger = (state) => state.recipes.find((r) => r.id === "kueche-34");
+  const photo = "assets/cheeseburger.png";
+  assert.equal(burger(saved).photo, photo);
+  for (const source of ["assets/blumenburger.jpg", photo, "data:image/png;base64,AAAA"]) {
+    burger(saved).photo = source;
+    const restored = migrate(parseBackup(makeBackup(saved)).data, recipes);
+    assert.equal(burger(restored).photo, source.startsWith("data:") ? source : photo);
+  }
 });
 
 test("Schweinebauch ergänzt bestehende Kochbücher einmal und bleibt nach Löschung entfernt", () => {

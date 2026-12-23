@@ -246,7 +246,7 @@ test("Startet auch ohne Netz", async ({ page, context }) => {
     .click();
   await expect(page.locator("article")).toHaveCount(38);
   await page.getByRole("searchbox").fill("Cheeseburger");
-  await page.locator("article img.photo").first().evaluate((el) => el.decode());
+  await page.locator('article img[src="assets/cheeseburger.png"]').evaluate((el) => el.decode());
   await page.getByRole("searchbox").fill("Bolognese");
   await page.locator('article img[src="assets/bolognese.jpg"]').evaluate((el) => el.decode());
   await page.getByRole("searchbox").fill("Schnitzel");
@@ -370,18 +370,21 @@ test("Basic-Salatdressing zeigt die Glasflasche in Übersicht, Rezept und Kochmo
 });
 
 test("Cheeseburger mit Foto, Portionswahl und Timer", async ({ page }, info) => {
+  const photo = "assets/cheeseburger.png";
   await page.locator(".library").click();
   await page.getByRole("searchbox").fill("Cheeseburger");
   const cards = page.locator("article");
   await expect(cards).toHaveCount(1);
   for (const img of await cards.locator("img.photo").all())
     await img.evaluate((el) => el.decode());
-  await expect(cards.locator("img.photo")).toHaveCount(1);
+  await expect(cards.locator("img.photo")).toHaveAttribute("src", photo);
   await page.screenshot({ path: info.outputPath("cheeseburger.png") });
   await page.locator(".card").filter({ hasText: "Cheeseburger" }).click();
+  await expect(page.locator(".detailHero img")).toHaveAttribute("src", photo);
   await button(page, "Weniger Portionen").click();
   await expect(page.locator("#ingredients")).toContainText("450 g frisches, grob gewolftes Rinderhack");
   await button(page.locator("#modal"), "Kochen starten").click();
+  await expect(page.locator(".cooking-hero img")).toHaveAttribute("src", photo);
   await expect(page.locator(".instruction")).toContainText("20 Sekunden");
   await expect(button(page, "00:20 starten")).toBeVisible();
 });

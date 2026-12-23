@@ -46,6 +46,7 @@ function parseBackup(text) {
     check(
       optional(r.photo, (p) =>
         p === "assets/blumenburger.jpg" ||
+        p === "assets/cheeseburger.png" ||
         p === "assets/bolognese.jpg" ||
         p === "assets/schweinebauch.jpg" ||
         p === "assets/wiener-schnitzel.jpg" ||

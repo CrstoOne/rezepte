@@ -24,6 +24,7 @@ const assets = [
   "teller-3.webp",
   "zutaten.webp",
   "blumenburger.jpg",
+  "cheeseburger.png",
   "bolognese.jpg",
   "schweinebauch.jpg",
   "wiener-schnitzel.jpg",

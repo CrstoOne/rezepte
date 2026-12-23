@@ -80,6 +80,8 @@ const reworded = {
 // Stationen. Diese persönlichen Varianten und laufende Kochvorgänge behalten.
 function mergeBurgerRecipes(saved, base) {
   const burger = saved.recipes.find((r) => r.id === "kueche-34");
+  if (burger?.photo === "assets/blumenburger.jpg")
+    burger.photo = "assets/cheeseburger.png";
   if (burger?.notes?.startsWith("Alltagsvariante nach dem Blumenburger"))
     burger.notes = base.find((r) => r.id === burger.id)?.notes ?? "";
   const old = saved.recipes.find((r) => r.id === "kueche-35");

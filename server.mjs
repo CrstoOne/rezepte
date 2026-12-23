@@ -23,6 +23,7 @@ const files = {
   "/assets/manifest.webmanifest": "application/manifest+json",
   "/kitchen.js": "text/javascript",
   "/assets/blumenburger.jpg": "image/jpeg",
+  "/assets/cheeseburger.png": "image/png",
   "/assets/bolognese.jpg": "image/jpeg",
   "/assets/schweinebauch.jpg": "image/jpeg",
   "/assets/wiener-schnitzel.jpg": "image/jpeg",
