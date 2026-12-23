@@ -119,6 +119,21 @@ function updateBolognese(saved, base) {
   delete old.tile;
 }
 
+// Der Kochablauf gehört zur Sammlung und lässt sich nicht von Hand ändern.
+// Bei eigenen Schritten und laufenden Kochvorgängen bleibt er, wie er ist.
+function updateStations(saved, base) {
+  for (const r of saved.recipes) {
+    const recipe = base.find((b) => b.id === r.id);
+    if (
+      !r.stations || !recipe?.stations ||
+      saved.sessions?.[r.id]?.started ||
+      saved.timers?.some((t) => t.recipe === r.id) ||
+      r.steps?.join("\n") !== recipe.steps.join("\n")
+    ) continue;
+    r.stations = recipe.stations;
+  }
+}
+
 function migrate(saved, base) {
   // Fehlende ältere Rezepte können absichtlich gelöscht worden sein.
   // Stand 4 ändert die Rubriken, ohne ein neues Rezept hinzuzufügen.
@@ -152,6 +167,7 @@ function migrate(saved, base) {
       for (const [before, after] of reworded[r.id] || [])
         r.steps = r.steps?.map((step) => (step === before ? after : step));
     }
+    updateStations(saved, base);
     return saved;
   }
   // Retain personal records and shopping items. Keep legacy examples out of the new collection.
