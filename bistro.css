@@ -161,7 +161,6 @@ h1,
 #home,
 #guide,
 dialog,
-.task,
 .today-dish,
 .today-shuffle,
 .start-tiles button {
@@ -325,40 +324,20 @@ dialog .close {
 }
 .round:hover,
 .ingredients-link,
-.step-icon,
 .startTimer,
-.heat,
-.hint {
+.heat {
   background: #eef1ec;
 }
 .ingredients-link,
-.hint,
 .random,
 .lucky {
   border-radius: 12px;
-}
-.segments {
-  background: #eef1ec;
-  border-radius: 999px;
-  padding: 4px;
-}
-.segments button {
-  border-radius: 999px;
-}
-.segments [aria-pressed="true"] {
-  background: var(--wine);
-}
-.segments [aria-pressed="false"]:hover {
-  background: #e0e7e0;
 }
 #kitchen h2,
 h1,
 h2,
 h3 {
   font-weight: 400;
-}
-.task {
-  border-radius: 14px;
 }
 .startTimer,
 .ingredients-link {

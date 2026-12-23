@@ -43,8 +43,7 @@ test("Auswahl speichern und die Ofentemperatur während des Backens sehen", asyn
   await button(page.locator("#modal"), "Kochen starten").click();
   await page.getByRole("checkbox", { name: /Ofen vorheizen/ }).click();
   await expect(page.locator(".heat")).toContainText("175 °C");
-  await button(page.locator("#guide"), "Backen").click();
-  await expect(page.locator(".hint")).toContainText("Pudding");
+  await expect(page.locator(".hint").nth(1)).toContainText("Pudding");
   await button(page, "Ofen ist heiß").click();
   await expect(page.locator(".heat")).toHaveCount(0);
 });
@@ -140,17 +139,14 @@ test("Rezept mit Foto anlegen, favorisieren, bearbeiten und löschen", async ({
 });
 test("Kochen, fortsetzen und mehrere Timer steuern", async ({ page }, info) => {
   await button(page, "Kochen starten").click();
-  await expect(page.locator(".instruction")).toContainText("Wasser");
+  await expect(page.locator(".instruction").first()).toContainText("Wasser");
   await page.screenshot({ path: info.outputPath("kochen.png") });
   await page.getByRole("checkbox", { name: /Nudelwasser/ }).click();
   await expect(page.locator(".counter")).toHaveText("1 von 8");
   await page.reload();
   await expect(page.locator(".counter")).toHaveText("1 von 8");
-  await button(page, "Kochen").click();
-  await page.locator(".task-line button").first().click();
   await button(page, "03:00 starten").click();
   await expect(page.locator(".timerRow")).toHaveCount(1);
-  await page.getByRole("button", { name: /Sauce köcheln/ }).click();
   await button(page, "15:00 starten").click();
   await expect(page.locator(".timerRow")).toHaveCount(2);
   await button(page, "Pausieren").first().click();
@@ -170,16 +166,31 @@ test("Kochen, fortsetzen und mehrere Timer steuern", async ({ page }, info) => {
     "Spaghetti alla Puttanesca",
   );
 });
-test("Alle Stationen abschließen", async ({ page }) => {
-  await button(page, "Kochen starten").click();
-  for (const amount of [3, 3, 2]) {
-    for (let i = 0; i < amount; i++) {
-      await page.getByRole("checkbox").nth(i).click();
-      await expect(page.getByRole("checkbox").nth(i)).toBeChecked();
-    }
-    await page.locator(".advance").click();
-  }
+test("Alle Schritte stehen ausgeschrieben da, Abhaken ist freiwillig", async ({ page }) => {
+  await page.locator(".library").click();
+  await page.locator(".card").filter({ hasText: "Aioli" }).click();
+  const written = await page.locator(".steps li").allTextContents();
+  await button(page.locator("#modal"), "Kochen starten").click();
+  await expect(page.locator("#guide .instruction")).toHaveText(written);
+  await expect(page.locator("#guide h3")).toHaveText(["Vorbereiten", "Mixen", "Kühlen"]);
+  await page.getByRole("checkbox").first().click();
+  await expect(page.getByRole("checkbox").first()).toBeChecked();
+  await expect(page.locator("#guide .instruction")).toHaveText(written);
+  await page.getByRole("checkbox").first().click();
+  await expect(page.getByRole("checkbox").first()).not.toBeChecked();
+  await button(page, "Kochen abschließen").click();
   await expect(page.getByText(/Guten Appetit/)).toBeVisible();
+  await expect(button(page, "Kochen starten")).toBeVisible();
+});
+test("Kochen abschließen fragt nach, solange ein Timer läuft", async ({ page }) => {
+  await button(page, "Kochen starten").click();
+  await button(page, "03:00 starten").click();
+  await button(page, "Kochen abschließen").click();
+  await button(page.locator("#confirm"), "Abbrechen").click();
+  await expect(page.locator(".timerRow")).toHaveCount(1);
+  await button(page, "Kochen abschließen").click();
+  await button(page.locator("#confirm"), "Abschließen").click();
+  await expect(page.locator(".timerRow")).toHaveCount(0);
   await expect(button(page, "Kochen starten")).toBeVisible();
 });
 test("Zurück schließt erst das Fenster und wechselt dann die Seite", async ({
@@ -385,7 +396,7 @@ test("Cheeseburger mit Foto, Portionswahl und Timer", async ({ page }, info) => 
   await expect(page.locator("#ingredients")).toContainText("450 g frisches, grob gewolftes Rinderhack");
   await button(page.locator("#modal"), "Kochen starten").click();
   await expect(page.locator(".cooking-hero img")).toHaveAttribute("src", photo);
-  await expect(page.locator(".instruction")).toContainText("20 Sekunden");
+  await expect(page.locator("#guide")).toContainText("20 Sekunden");
   await expect(button(page, "00:20 starten")).toBeVisible();
 });
 
@@ -437,7 +448,7 @@ for (const [title, file, half, phase, timer] of [
     await button(page.locator("#modal"), "Kochen starten").click();
     const guide = page.locator("#guide");
     await expect(guide).toContainText("20:00");
-    await button(guide, phase).click();
+    await expect(guide.locator("h3", { hasText: phase })).toBeVisible();
     await expect(guide).toContainText(timer);
   });
 }
@@ -464,10 +475,8 @@ test("Wiener Schnitzel mit Kartoffelsalat, Preiselbeeren und beiden Salat-Timern
   const guide = page.locator("#guide");
   await expect(guide).toContainText("25:00");
   await expect(guide).toContainText("30:00");
-  await button(guide, "Schnitzel").click();
-  await expect(guide).toContainText("Panier soufflieren");
-  await button(guide, "Anrichten").click();
-  await expect(guide).toContainText("Mit Zitrone und Preiselbeeren servieren");
+  await expect(guide.locator("h3")).toHaveText(["Kartoffelsalat", "Schnitzel", "Anrichten"]);
+  await expect(guide.locator(".task")).toHaveCount(12);
 });
 
 test("Spaghetti Bolognese mit Rotwein, Sahne und Schmortimer", async ({ page }, info) => {
@@ -490,7 +499,6 @@ test("Spaghetti Bolognese mit Rotwein, Sahne und Schmortimer", async ({ page }, 
   await expect(list).toContainText("25 ml Sahne");
   await expect(list).toContainText("75 ml trockener Rotwein");
   await button(page.locator("#modal"), "Kochen starten").click();
-  await button(page.locator("#guide"), "Ragù schmoren").click();
   await expect(page.locator("#guide")).toContainText("04:00:00");
 });
 
@@ -520,8 +528,7 @@ test("Schweinebauch mit Dashi, Reduktion und Sous-vide-Timern", async ({ page },
   expect(await page.locator("#modal").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath("schweinebauch.png") });
   await button(page.locator("#modal"), "Kochen starten").click();
-  await expect(page.locator(".instruction")).toContainText("Kombu");
-  await button(page.locator("#guide"), "Sous-vide").click();
+  await expect(page.locator(".instruction").first()).toContainText("Kombu");
   await expect(page.locator("#guide")).toContainText("48:00:00");
   await expect(page.locator("#guide")).toContainText("12:00:00");
 });
