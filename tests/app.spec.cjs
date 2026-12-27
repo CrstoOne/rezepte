@@ -833,3 +833,34 @@ test("Transparente Fotos bekommen einen weißen Hintergrund", async ({
   });
   expect(pixel).toEqual([255, 255, 255, 255]);
 });
+test("Der Tastaturfokus bleibt nach einer Aktion an seinem Platz", async ({
+  page,
+}) => {
+  const focused = () =>
+    page.evaluate(() => ({ ...document.activeElement.dataset }));
+  await page.locator(".random").focus();
+  await page.keyboard.press("Enter");
+  expect((await focused()).action).toBe("shuffle");
+  await page.evaluate(() => {
+    data.timers = [
+      {
+        id: "t1",
+        recipe: data.current,
+        key: "0-0",
+        label: "Nudeln",
+        end: Date.now() + 1e6,
+      },
+    ];
+    render();
+  });
+  await button(page, "Pausieren").focus();
+  await page.keyboard.press("Enter");
+  expect((await focused()).action).toBe("timerToggle");
+  await page.evaluate(() => {
+    addItems(["Salz", "Öl", "Mehl"]);
+    navigate("shopping");
+  });
+  await button(page, "Entfernen – Salz").focus();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Entfernen – Öl")).toBeFocused();
+});

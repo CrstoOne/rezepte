@@ -93,7 +93,12 @@ async function start() {
   if (page === "kitchen") resumeSteps(activeRecipe());
   tabs?.addEventListener("message", syncTab);
   addEventListener("popstate", goBack);
-  document.addEventListener("click", handleClick);
+  document.addEventListener("click", (e) => {
+    const button = e.target.closest("button");
+    const focused = button && button === document.activeElement;
+    handleClick(e);
+    if (focused) keepFocus(button);
+  });
   setInterval(tickTimers, 500);
   document.addEventListener("visibilitychange", () => {
     tickTimers();
@@ -1013,6 +1018,18 @@ $("#items").onchange = async (e) => {
   $("#items input[data-index='" + i + "']").focus({ preventScroll: true });
   await save();
 };
+// Wurde der gedrückte Knopf neu gezeichnet, geht der Fokus auf seinen
+// Nachfolger. Sonst fängt die Tastaturbedienung wieder ganz oben an.
+function keepFocus({ dataset }) {
+  if (!dataset.action || document.activeElement !== document.body) return;
+  const buttons = [
+    ...document.querySelectorAll(`button[data-action="${dataset.action}"]`),
+  ].filter((b) => b.offsetParent && !b.disabled);
+  const same = buttons.find((b) =>
+    ["id", "index", "timer", "key"].every((k) => b.dataset[k] === dataset[k]),
+  );
+  (same || buttons.at(-1))?.focus({ preventScroll: true });
+}
 async function handleClick(e) {
   const button = e.target.closest("button");
   if (!button) return;
