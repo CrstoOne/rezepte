@@ -33,6 +33,11 @@ function selectRecipes(recipes, options) {
     );
     return terms.every((t) => searchText.includes(t));
   });
+  // Eigene Rezepte zuerst, danach die Sammlung mit den jüngsten Ergänzungen vorn.
+  if (sort === "new") {
+    const rank = (r) => (/^kueche-/.test(r.id) ? (r.addedIn ?? 1) : 1e6);
+    matches.sort((a, b) => rank(b) - rank(a));
+  }
   if (sort === "title")
     matches.sort((a, b) => a.title.localeCompare(b.title, "de"));
   if (sort === "time") matches.sort((a, b) => a.minutes - b.minutes);
@@ -51,7 +56,9 @@ function scaleIngredient(line, from, to) {
           /^(?:ca\. |bis zu |Saft von |Mark von |abgeriebene Schale von )/i,
         )?.[0] || "";
       const value = part.slice(prefix.length);
-      const range = value.match(/^([0-9.,½¼¾⅓⅔]+)–([0-9.,½¼¾⅓⅔]+)( .*)$/);
+      const range = value.match(
+        /^([0-9.,/½¼¾⅓⅔]+)\s*[–-]\s*([0-9.,/½¼¾⅓⅔]+)( .*)$/,
+      );
       if (range)
         return (
           prefix +
@@ -66,6 +73,10 @@ function scaleIngredient(line, from, to) {
 }
 function scaleOne(line, from, to) {
   if (from === to) return line;
+  // „1.000 g“ ist ein Tausenderpunkt, „1.250 kg“ und „0.125 l“ sind es nicht.
+  line = line.replace(/^[1-9]\d{0,2}\.\d{3}(?=\s*(?:g|ml)\b)/, (n) =>
+    n.replace(".", ""),
+  );
   // Scale a leading quantity and keep the following text intact.
   const match = line.match(
     /^(?:(\d+)(?:\s+|(?=[½¼¾⅓⅔])))?(?:(\d+)\/(\d+)|([½¼¾⅓⅔])|(\d+(?:[.,]\d+)?))(?=\s|[a-zA-ZäöüÄÖÜ]|$)(.*)$/,

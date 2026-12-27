@@ -24,8 +24,8 @@
   --accent: #1f4a3a;
   --orange: #1f4a3a;
   --green-deep: #163a2d;
-  --brass: #b48a43;
-  --gilt: #b48a43;
+  --brass: #b28842;
+  --gilt: #b28842;
   --tomato: #d4553a;
   --card: #ffffff;
   --display: Instrument, "Times New Roman", serif;
@@ -275,7 +275,7 @@ dialog,
   color: var(--brass);
 }
 .start-cats .dots {
-  border-bottom-color: #b48a4366;
+  border-bottom-color: #b2884266;
 }
 .start-cats button span:last-child {
   font:

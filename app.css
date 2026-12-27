@@ -329,7 +329,7 @@ article {
   overflow: hidden;
   background: #f7f1e5;
 }
-img.photo[src="assets/cheeseburger.png"] {
+img.photo[src="assets/cheeseburger.webp"] {
   background-color: white;
 }
 .fallback {
@@ -2254,7 +2254,6 @@ dialog,
   top: 0;
   left: 0;
   will-change: transform, opacity;
-  --k: 1;
 }
 .piece > span,
 .piece i {
@@ -2283,12 +2282,11 @@ dialog,
 }
 .piece-shadow {
   background: radial-gradient(closest-side, rgb(74 46 26 / 0.22), transparent);
-  transform: translateY(calc(34px * var(--k))) scale(1.25);
-  opacity: var(--k);
+  transform: translateY(34px) scale(1.25);
 }
 @keyframes hover {
   50% {
-    translate: 0 calc(-7px * var(--k));
+    translate: 0 calc(-7px * var(--k, 1));
   }
 }
 /* Zusätzlicher Scrollweg: Solange steht der Teller, und die Teile landen. */

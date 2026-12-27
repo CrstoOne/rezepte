@@ -17,6 +17,11 @@ test("Skaliert Dezimalzahlen, Brüche und Mengen ohne Leerzeichen", () => {
     ["100ml Wasser", "150ml Wasser"],
     ["Salz", "Salz"],
     ["2–3 Äpfel", "3–4,5 Äpfel"],
+    ["2-3 Äpfel", "3–4,5 Äpfel"],
+    ["2 – 4 Eier", "3–6 Eier"],
+    ["1/2–1 TL Salz", "0,75–1,5 TL Salz"],
+    ["1.000 g Mehl", "1500 g Mehl"],
+    ["1.250 kg Mehl", "1,88 kg Mehl"],
     ["1 bis 2 Eier", "1 bis 2 Eier"],
   ])
     assert.equal(scaleIngredient(source, 2, 3), expected);
@@ -95,7 +100,10 @@ test("Cheeseburger einmal ergänzen, Bearbeitungen und Löschungen behalten", ()
     items: [{ text: "Butter" }],
   };
   migrate(saved, recipes);
-  assert.deepEqual(saved.recipes.map((r) => r.id), ["kueche-34"]);
+  assert.deepEqual(
+    saved.recipes.map((r) => r.id),
+    ["kueche-34"],
+  );
   assert.equal(saved.recipes[0].title, "Mein Burger");
   assert.equal(saved.recipes[0].favorite, true);
   assert.equal(saved.items[0].text, "Butter");
@@ -207,6 +215,9 @@ test("Liest Zeiten eigener Schritte, bei Spannen den kleineren Wert", () => {
     ["1,5 Stunden ruhen lassen", 5400],
     ["1 ½ Stunden ruhen lassen", 5400],
     ["½ Std. kühlen", 1800],
+    ["1 Stunde 30 Minuten garen", 5400],
+    ["2 Std. und 15 Min. backen", 8100],
+    ["1 Stunde ruhen, dann 20 Minuten backen", 3600],
     ["30 Sekunden mixen", 30],
     ["2 Minzblätter hacken", 0],
     ["Umrühren", 0],
@@ -275,15 +286,31 @@ test("Die bisherige Sammlung enthält nur einen Cheeseburger und behält den Fav
   const current = recipes.find((r) => r.id === "kueche-34");
   const previous = { ...current, photo: "assets/blumenburger.jpg" };
   const old = {
-    ...previous, id: "kueche-35", title: "Blumenburger nach Heston Blumenthal",
-    level: "Anspruchsvoll", minutes: 1800, favorite: true,
+    ...previous,
+    id: "kueche-35",
+    title: "Blumenburger nach Heston Blumenthal",
+    level: "Anspruchsvoll",
+    minutes: 1800,
+    favorite: true,
   };
   const saved = {
-    version: 2, collectionRevision: 6, current: old.id,
-    recipes: [{ ...previous, title: "Blumenburger für jeden Tag",
-      notes: "Alltagsvariante nach dem Blumenburger von Heston Blumenthal." }, old],
+    version: 2,
+    collectionRevision: 6,
+    current: old.id,
+    recipes: [
+      {
+        ...previous,
+        title: "Blumenburger für jeden Tag",
+        notes: "Alltagsvariante nach dem Blumenburger von Heston Blumenthal.",
+      },
+      old,
+    ],
   };
-  for (const edit of [{ groups: {} }, { stations: null }, { title: "Mein Burger" }]) {
+  for (const edit of [
+    { groups: {} },
+    { stations: null },
+    { title: "Mein Burger" },
+  ]) {
     const custom = structuredClone(saved);
     Object.assign(custom.recipes[1], edit);
     assert.equal(migrate(custom, recipes).recipes.length, 2);
@@ -297,17 +324,28 @@ test("Die bisherige Sammlung enthält nur einen Cheeseburger und behält den Fav
 test("Cheeseburger aktualisiert nur das Standardfoto, auch bei alten Sicherungen", () => {
   const saved = migrate(null, recipes);
   const burger = (state) => state.recipes.find((r) => r.id === "kueche-34");
-  const photo = "assets/cheeseburger.png";
+  const photo = "assets/cheeseburger.webp";
   assert.equal(burger(saved).photo, photo);
-  for (const source of ["assets/blumenburger.jpg", photo, "data:image/png;base64,AAAA"]) {
+  for (const source of [
+    "assets/blumenburger.jpg",
+    "assets/cheeseburger.png",
+    photo,
+    "data:image/png;base64,AAAA",
+  ]) {
     burger(saved).photo = source;
     const restored = migrate(parseBackup(makeBackup(saved)).data, recipes);
-    assert.equal(burger(restored).photo, source.startsWith("data:") ? source : photo);
+    assert.equal(
+      burger(restored).photo,
+      source.startsWith("data:") ? source : photo,
+    );
   }
 });
 
 test("Schweinebauch ergänzt bestehende Kochbücher einmal und bleibt nach Löschung entfernt", () => {
-  const saved = migrate(null, recipes.filter((r) => r.addedIn !== 3));
+  const saved = migrate(
+    null,
+    recipes.filter((r) => r.addedIn !== 3),
+  );
   saved.collectionRevision = 2; // Stand vor Aufnahme des Schweinebauchs
   saved.recipes[0].favorite = true;
   const pork = migrate(saved, recipes).recipes.at(-1);
@@ -317,11 +355,17 @@ test("Schweinebauch ergänzt bestehende Kochbücher einmal und bleibt nach Lösc
   assert.equal(migrate(saved, recipes).recipes.length, recipes.length);
   const stations = stationRows(pork);
   assert.equal(stations[0].tasks.filter((t) => t.seconds === 21600).length, 3);
-  assert.deepEqual(stations[1].tasks.map((t) => t.seconds), [21600, 172800, 43200]);
+  assert.deepEqual(
+    stations[1].tasks.map((t) => t.seconds),
+    [21600, 172800, 43200],
+  );
   assert.equal(clockText(stations[1].tasks[1].seconds), "48:00:00");
-  assert.equal(scaleIngredient(pork.ingredients[0], 4, 2), "800 ml kaltes Wasser");
+  assert.equal(
+    scaleIngredient(pork.ingredients[0], 4, 2),
+    "800 ml kaltes Wasser",
+  );
   const restored = parseBackup(makeBackup(saved)).data;
-  assert.equal(restored.recipes.pop().photo, "assets/schweinebauch.jpg");
+  assert.equal(restored.recipes.pop().photo, "assets/schweinebauch.webp");
   assert.ok(!migrate(restored, recipes).recipes.some((r) => r.id === pork.id));
 });
 
@@ -330,7 +374,10 @@ test("Bolognese bleibt ein Rezept und schützt eigene Änderungen und laufende T
   const find = (state) => state.recipes.find((r) => r.id === "kueche-26");
   const old = find(saved);
   Object.assign(old, {
-    tile: 25, minutes: 120, favorite: true, groups: { 19: "Für die Pasta" },
+    tile: 25,
+    minutes: 120,
+    favorite: true,
+    groups: { 19: "Für die Pasta" },
     ingredients: ["500 g gemischtes Hackfleisch", "Saft von 1 Limette"],
   });
   delete old.photo;
@@ -348,19 +395,24 @@ test("Bolognese bleibt ein Rezept und schützt eigene Änderungen und laufende T
   delete saved.sessions[old.id];
   for (const state of [saved, restored]) {
     const r = find(migrate(state, recipes));
-    assert.equal(r.photo, "assets/bolognese.jpg");
+    assert.equal(r.photo, "assets/bolognese.webp");
     assert.equal(r.favorite, true);
     assert.equal(r.minutes, 330);
     assert.equal(r.tile, undefined);
     assert.ok(r.ingredients.includes("150 ml trockener Rotwein"));
     r.ingredients = ["Eigene Zutaten"];
-    assert.deepEqual(find(migrate(state, recipes)).ingredients, ["Eigene Zutaten"]);
+    assert.deepEqual(find(migrate(state, recipes)).ingredients, [
+      "Eigene Zutaten",
+    ]);
     assert.equal(state.recipes.filter((x) => x.id === r.id).length, 1);
   }
 });
 
 test("Schnitzel wird einmal ergänzt, bleibt nach Löschen entfernt und ist in Sicherungen enthalten", () => {
-  const saved = migrate(null, recipes.filter((r) => (r.addedIn ?? 1) < 5));
+  const saved = migrate(
+    null,
+    recipes.filter((r) => (r.addedIn ?? 1) < 5),
+  );
   saved.recipes[0].favorite = true;
   saved.items.push({ text: "Milch", done: false });
   const restored = parseBackup(makeBackup(saved)).data;
@@ -372,15 +424,23 @@ test("Schnitzel wird einmal ergänzt, bleibt nach Löschen entfernt und ist in S
     assert.equal(list[0].favorite, true);
     assert.equal(state.items[0].text, "Milch");
     const again = parseBackup(makeBackup(state)).data;
-    assert.equal(again.recipes.find((r) => r.id === "kueche-37").photo, "assets/wiener-schnitzel.jpg");
+    assert.equal(
+      again.recipes.find((r) => r.id === "kueche-37").photo,
+      "assets/wiener-schnitzel.webp",
+    );
     again.recipes = again.recipes.filter((r) => r.id !== "kueche-37");
-    assert.ok(!migrate(again, recipes).recipes.some((r) => r.id === "kueche-37"));
+    assert.ok(
+      !migrate(again, recipes).recipes.some((r) => r.id === "kueche-37"),
+    );
     assert.equal(migrate(state, recipes).recipes.length, recipes.length);
   }
 });
 
 test("Himmel und Erde und Kalbsleber ergänzen bestehende Sammlungen und Sicherungen genau einmal", () => {
-  const saved = migrate(null, recipes.filter((r) => r.addedIn !== 6));
+  const saved = migrate(
+    null,
+    recipes.filter((r) => r.addedIn !== 6),
+  );
   saved.recipes[0].favorite = true;
   saved.items.push({ text: "Zwiebeln", done: false });
   for (const state of [saved, parseBackup(makeBackup(saved)).data]) {
@@ -397,8 +457,13 @@ test("Himmel und Erde und Kalbsleber ergänzen bestehende Sammlungen und Sicheru
     }
     state.recipes = list.filter((r) => r.id !== "kueche-38");
     const restored = parseBackup(makeBackup(state)).data;
-    assert.ok(!migrate(restored, recipes).recipes.some((r) => r.id === "kueche-38"));
-    assert.equal(restored.recipes.find((r) => r.id === "kueche-39").photo, "assets/kalbsleber-berliner-art.jpg");
+    assert.ok(
+      !migrate(restored, recipes).recipes.some((r) => r.id === "kueche-38"),
+    );
+    assert.equal(
+      restored.recipes.find((r) => r.id === "kueche-39").photo,
+      "assets/kalbsleber-berliner-art.webp",
+    );
   }
 });
 
@@ -410,16 +475,24 @@ test("Zwischengang aktualisiert alte Sammlungen und Sicherungen genau einmal", (
   pulpo.category = "Salate";
   pulpo.favorite = true;
   pork.category = "Hauptgerichte";
-  pork.notes = "Vier kleine Zwischengänge à 60 g nach Jan Hartwig. Die Bouillon braucht drei Ansätze von je 6 Stunden.";
+  pork.notes =
+    "Vier kleine Zwischengänge à 60 g nach Jan Hartwig. Die Bouillon braucht drei Ansätze von je 6 Stunden.";
   const restored = parseBackup(makeBackup(saved)).data;
   for (const state of [saved, restored]) {
     const list = migrate(state, recipes).recipes;
     const courses = list.filter((r) => r.category === "Zwischengang");
-    assert.deepEqual(courses.map((r) => r.id), ["kueche-17", "kueche-36"]);
+    assert.deepEqual(
+      courses.map((r) => r.id),
+      ["kueche-17", "kueche-36"],
+    );
     assert.equal(courses[0].favorite, true);
     assert.equal(courses[1].notes, "");
     courses[0].category = "Salate";
-    assert.equal(migrate(state, recipes).recipes.find((r) => r.id === "kueche-17").category, "Salate");
+    assert.equal(
+      migrate(state, recipes).recipes.find((r) => r.id === "kueche-17")
+        .category,
+      "Salate",
+    );
   }
 });
 
@@ -435,8 +508,77 @@ test("Neuer Kochablauf erreicht gespeicherte Rezepte, aber keine eigenen Schritt
     return find(migrate(copy, recipes)).stations;
   };
   assert.deepEqual(load(), base);
-  assert.deepEqual(load((s) => (find(s).steps[0] = "Mein Schritt")), old);
-  assert.equal(load((s) => (find(s).stations = null)), null);
-  assert.deepEqual(load((s) => (s.sessions["kueche-38"] = { started: true })), old);
-  assert.deepEqual(load((s) => s.timers.push({ recipe: "kueche-38" })), old);
+  assert.deepEqual(
+    load((s) => (find(s).steps[0] = "Mein Schritt")),
+    old,
+  );
+  assert.equal(
+    load((s) => (find(s).stations = null)),
+    null,
+  );
+  assert.deepEqual(
+    load((s) => (s.sessions["kueche-38"] = { started: true })),
+    old,
+  );
+  assert.deepEqual(
+    load((s) => s.timers.push({ recipe: "kueche-38" })),
+    old,
+  );
+});
+
+test("Bilder heißen auch in gespeicherten Sammlungen und alten Sicherungen .webp", () => {
+  const saved = migrate(null, recipes);
+  for (const r of saved.recipes)
+    if (r.photo) r.photo = r.photo.replace("webp", "jpg");
+  const own = "data:image/jpeg;base64,AAAA";
+  saved.recipes[0].photo = own;
+  const restored = migrate(parseBackup(makeBackup(saved)).data, recipes);
+  assert.equal(restored.recipes[0].photo, own);
+  for (const r of restored.recipes.slice(1))
+    if (r.photo) assert.match(r.photo, /^assets\/[\w-]+\.webp$/);
+});
+test("Jede Datei der App ist lokal, offline und in der Veröffentlichung eingetragen", () => {
+  const { readdirSync, readFileSync } = require("node:fs");
+  const { join } = require("node:path");
+  const root = join(__dirname, "..");
+  const read = (file) => readFileSync(join(root, file), "utf8");
+  const worker = read("sw.js"),
+    server = read("server.mjs"),
+    workflow = read(".github/workflows/pages.yml"),
+    html = read("index.html");
+  // Icons braucht nur der Browser selbst, nicht die laufende App.
+  const icons = /favicon|icon-\d|apple-touch|webmanifest/;
+  const files = readdirSync(join(root, "assets"), { recursive: true })
+    .map((f) => f.replaceAll("\\", "/"))
+    .filter((f) => /\.\w+$/.test(f) && !/\.(?:md|txt)$/.test(f));
+  assert.ok(files.length > 20);
+  for (const file of files) {
+    assert.ok(server.includes(`"/assets/${file}"`), "server.mjs: " + file);
+    if (!icons.test(file))
+      assert.ok(worker.includes(`"${file}"`), "sw.js: " + file);
+  }
+  for (const [, name] of worker.matchAll(/^ {2}"([\w/.-]+)",$/gm))
+    if (!/\.(?:js|css)$/.test(name))
+      assert.ok(files.includes(name), "sw.js nennt fehlende Datei: " + name);
+  for (const [, name] of html.matchAll(
+    /(?:src|href)="([\w-]+\.(?:js|css))\?v=dev"/g,
+  ))
+    for (const [where, text] of Object.entries({ worker, server, workflow }))
+      assert.ok(text.includes(name), where + ": " + name);
+  for (const r of recipes)
+    if (r.photo) assert.ok(files.includes(r.photo.slice(7)), r.photo);
+});
+test("Neueste zuerst zeigt eigene Rezepte und dann die jüngsten Ergänzungen", () => {
+  const list = [
+    { id: "eigen", ingredients: [] },
+    { id: "kueche-1", ingredients: [] },
+    { id: "kueche-2", ingredients: [] },
+    { id: "kueche-37", addedIn: 5, ingredients: [] },
+  ].map((r) => ({ title: "", category: "Pasta", ...r }));
+  assert.deepEqual(
+    selectRecipes(list, { category: "Alle", query: "", sort: "new" }).map(
+      (r) => r.id,
+    ),
+    ["eigen", "kueche-37", "kueche-1", "kueche-2"],
+  );
 });

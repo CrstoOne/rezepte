@@ -25,10 +25,11 @@ function stationsFor(recipe) {
     };
   });
 }
-// Erste Zeitangabe eines Schritts. Bei Spannen zählt der kleinere Wert.
+// Erste Zeitangabe eines Schritts. Bei Spannen zählt der kleinere Wert,
+// „1 Stunde 30 Minuten“ zählt zusammen.
 function secondsIn(text) {
   const time = text.match(
-    /(\d*\s?[½¼¾]|\d+(?:[.,]\d+)?)(?:\s*(?:[-–]|bis)\s*[\d.,½¼¾]+)?\s*(Min|Sek|Stunde|Std)(?:uten?|unden?|n)?(?![a-zäöü])/i,
+    /(\d*\s?[½¼¾]|\d+(?:[.,]\d+)?)(?:\s*(?:[-–]|bis)\s*[\d.,½¼¾]+)?\s*(Min|Sek|Stunde|Std)(?:uten?|unden?|n)?(?![a-zäöü])(?:\.?\s*(?:und\s+)?(\d+)\s*Min(?:uten?)?(?![a-zäöü]))?/i,
   );
   if (!time) return 0;
   const part = { "½": 0.5, "¼": 0.25, "¾": 0.75 }[time[1].slice(-1)];
@@ -36,7 +37,9 @@ function secondsIn(text) {
     ? Number(time[1].slice(0, -1)) + part
     : Number(time[1].replace(",", "."));
   const unit = time[2].toLowerCase();
-  return Math.round(amount * (unit === "min" ? 60 : unit === "sek" ? 1 : 3600));
+  const factor = unit === "min" ? 60 : unit === "sek" ? 1 : 3600;
+  const extra = factor === 3600 ? Number(time[3] || 0) * 60 : 0;
+  return Math.round(amount * factor) + extra;
 }
 function portions(r, n = r.portions) {
   if (r.unit === "Stück") return n + " Stück";
@@ -80,20 +83,24 @@ const reworded = {
 // Stationen. Diese persönlichen Varianten und laufende Kochvorgänge behalten.
 function mergeBurgerRecipes(saved, base) {
   const burger = saved.recipes.find((r) => r.id === "kueche-34");
-  if (burger?.photo === "assets/blumenburger.jpg")
-    burger.photo = "assets/cheeseburger.png";
+  if (burger?.photo === "assets/blumenburger.webp")
+    burger.photo = "assets/cheeseburger.webp";
   if (burger?.notes?.startsWith("Alltagsvariante nach dem Blumenburger"))
     burger.notes = base.find((r) => r.id === burger.id)?.notes ?? "";
   const old = saved.recipes.find((r) => r.id === "kueche-35");
   if (
     old?.title !== "Blumenburger nach Heston Blumenthal" ||
-    old.category !== "Hauptgerichte" || old.level !== "Anspruchsvoll" ||
-    old.minutes !== 1800 || old.portions !== 4 ||
-    old.photo !== "assets/blumenburger.jpg" ||
-    !old.groups?.[0] || !old.stations ||
+    old.category !== "Hauptgerichte" ||
+    old.level !== "Anspruchsvoll" ||
+    old.minutes !== 1800 ||
+    old.portions !== 4 ||
+    old.photo !== "assets/blumenburger.webp" ||
+    !old.groups?.[0] ||
+    !old.stations ||
     saved.sessions?.[old.id]?.started ||
     saved.timers?.some((t) => t.recipe === old.id)
-  ) return;
+  )
+    return;
   if (burger && old.favorite) burger.favorite = true;
   saved.recipes = saved.recipes.filter((r) => r !== old);
   if (saved.sessions) delete saved.sessions[old.id];
@@ -105,11 +112,14 @@ function mergeBurgerRecipes(saved, base) {
 function updateBolognese(saved, base) {
   const old = saved.recipes.find((r) => r.id === "kueche-26");
   if (
-    old?.tile !== 25 || old.groups?.[19] !== "Für die Pasta" ||
-    !old.stations || old.portions !== 4 ||
+    old?.tile !== 25 ||
+    old.groups?.[19] !== "Für die Pasta" ||
+    !old.stations ||
+    old.portions !== 4 ||
     saved.sessions?.[old.id]?.started ||
     saved.timers?.some((t) => t.recipe === old.id)
-  ) return;
+  )
+    return;
   const recipe = base.find((r) => r.id === old.id);
   if (!recipe?.photo) return;
   for (const key of ["ingredients", "groups", "steps", "stations"])
@@ -125,11 +135,13 @@ function updateStations(saved, base) {
   for (const r of saved.recipes) {
     const recipe = base.find((b) => b.id === r.id);
     if (
-      !r.stations || !recipe?.stations ||
+      !r.stations ||
+      !recipe?.stations ||
       saved.sessions?.[r.id]?.started ||
       saved.timers?.some((t) => t.recipe === r.id) ||
       r.steps?.join("\n") !== recipe.steps.join("\n")
-    ) continue;
+    )
+      continue;
     r.stations = recipe.stations;
   }
 }
@@ -139,6 +151,10 @@ function migrate(saved, base) {
   // Stand 4 ändert die Rubriken, ohne ein neues Rezept hinzuzufügen.
   const revision = Math.max(4, ...base.map((r) => r.addedIn ?? 1));
   if (saved?.version === 2) {
+    // Die mitgelieferten Bilder liegen seit dem 27.12.2026 als WebP vor.
+    for (const r of saved.recipes)
+      if (/^assets\/[\w-]+\.(?:jpg|png)$/.test(r.photo))
+        r.photo = r.photo.replace(/\w+$/, "webp");
     const previous = saved.collectionRevision ?? 1;
     if (previous < revision) {
       const existing = new Set(saved.recipes.map((r) => r.id));
@@ -152,7 +168,11 @@ function migrate(saved, base) {
             r.category = "Zwischengang";
           if (r.id === "kueche-36") {
             if (r.category === "Hauptgerichte") r.category = "Zwischengang";
-            if (r.notes?.startsWith("Vier kleine Zwischengänge à 60 g nach Jan Hartwig."))
+            if (
+              r.notes?.startsWith(
+                "Vier kleine Zwischengänge à 60 g nach Jan Hartwig.",
+              )
+            )
               r.notes = "";
           }
         }
@@ -233,14 +253,16 @@ function renderKitchen() {
   $("#kitchen").classList.toggle("running", data.cooking);
   guide.hidden = !r;
   if (!r) {
-    home.innerHTML =
+    setHtml(
+      home,
       empty(
         "book-open",
         "Heute kochen",
         "Füge ein eigenes Rezept hinzu.",
         "new",
         "Neues Rezept",
-      ) + '<button class="outline" data-page="shopping">Einkaufsliste</button>';
+      ) + '<button class="outline" data-page="shopping">Einkaufsliste</button>',
+    );
     return;
   }
   const state = progressOf(r);
@@ -248,7 +270,15 @@ function renderKitchen() {
   const total = rows.flatMap((p) => p.tasks).length;
   const title = escapeHtml(r.short || r.title);
   const showDetails = `data-action="detail" data-id="${r.id}"`;
-  home.innerHTML = `
+  setHtml(
+    home,
+    data.cooking
+      ? `<div class="home-head"><button class="back" data-action="home">${icon("arrow-left")}Heute kochen</button>
+    <button class="iconBtn" ${showDetails} aria-label="Zum Rezept">${icon("book-open")}</button></div>
+    <div class="cooking-hero">${photo(r)}<strong>${title}</strong></div>
+    <div class="section"><h2>Zutaten</h2><button class="portion-link" ${showDetails}>${portions(r, state.servings)}${icon("pencil")}</button></div>
+    <ul class="ingredient-list">${ingredientList(r, state.servings)}</ul>`
+      : `
     <div class="home-head"><h1><button class="to-start" data-page="start" aria-label="Zur Startseite" title="Zur Startseite">${icon("arrow-left")}</button>Heute kochen</h1>
       <div class="shortcuts">
        <button data-page="shopping" aria-label="Einkaufsliste" title="Einkaufsliste">${icon("shopping-basket")}${data.items.some((it) => !it.done) ? "<b></b>" : ""}</button>
@@ -261,14 +291,8 @@ function renderKitchen() {
     <button class="primary cook" data-action="cook">${state.started ? "Weiterkochen" : "Kochen starten"}</button>
     <div class="lucky"><button class="random" data-action="shuffle" ${data.recipes.length < 2 ? "disabled" : ""}>${icon("shuffle")}Anderes Rezept auslosen</button>
     <button class="draw-options-btn" data-action="drawOptions" aria-label="Zufallsauswahl filtern" aria-pressed="${!!data.mealsOnly}" title="Zufallsauswahl filtern">${icon("sliders-horizontal")}</button></div>
-    <button class="library" data-page="recipes">Meine Rezepte <span>${data.recipes.length}${icon("next")}</span></button>`;
-  if (data.cooking) {
-    home.innerHTML = `<div class="home-head"><button class="back" data-action="home">${icon("arrow-left")}Heute kochen</button>
-    <button class="iconBtn" ${showDetails} aria-label="Zum Rezept">${icon("book-open")}</button></div>
-    <div class="cooking-hero">${photo(r)}<strong>${title}</strong></div>
-    <div class="section"><h2>Zutaten</h2><button class="portion-link" ${showDetails}>${portions(r, state.servings)}${icon("pencil")}</button></div>
-    <ul class="ingredient-list">${ingredientList(r, state.servings)}</ul>`;
-  }
+    <button class="library" data-page="recipes">Meine Rezepte <span>${data.recipes.length}${icon("next")}</span></button>`,
+  );
   let number = 0;
   const stepHtml = (task) => {
     number++;
@@ -291,7 +315,9 @@ function renderKitchen() {
       ? `<p class="hint">${icon(/ofen|°C/i.test(row.tip) ? "oven" : "clock")}<span>${escapeHtml(row.tip)}</span></p>`
       : "") +
     `<ol class="tasks">${row.tasks.map(stepHtml).join("")}</ol>`;
-  guide.innerHTML = `<div class="guide-head">
+  setHtml(
+    guide,
+    `<div class="guide-head">
     <button class="mobile-back" aria-label="Zurück zur Küche" data-action="home">${icon("arrow-left")}</button>
     <${data.cooking ? "h1" : "div"} class="guide-heading"><button class="guide-title" ${showDetails}>${title}</button></${data.cooking ? "h1" : "div"}>
     <button class="ingredients-link" ${showDetails}>${icon("list")}Zutaten</button>
@@ -301,7 +327,8 @@ function renderKitchen() {
     <p class="tick-note">Zum Abhaken auf die Zahl tippen, wenn du magst.</p>
     ${state.servings !== r.portions ? `<p class="scaled">Zutaten für ${portions(r, state.servings)}. Im Originaltext stehen die Mengen für ${portions(r)}.</p>` : ""}
     ${rows.map(phaseHtml).join("")}
-    <button class="primary advance" data-action="finish">Kochen abschließen${icon("check")}</button>`;
+    ${state.started ? `<button class="primary advance" data-action="finish">Kochen abschließen${icon("check")}</button>` : ""}`,
+  );
 }
 function scrollToStep(key) {
   $(`[data-step="${key}"]`)?.scrollIntoView({ block: "center" });
@@ -321,17 +348,21 @@ async function cookRecipe(r, servings) {
   if (servings) progress.servings = servings;
   data.current = r.id;
   data.cooking = progress.started = true;
-  await save();
   if (modal.open) modal.close();
   navigate("kitchen");
   resumeSteps(r);
+  await save();
 }
 async function kitchenAction(button) {
   const { action, key, index } = button.dataset;
   const r = activeRecipe();
   if (!r) return;
   const progress = progressOf(r);
-  const task = key && stationRows(r).flatMap((p) => p.tasks).find((t) => t.key === key);
+  const task =
+    key &&
+    stationRows(r)
+      .flatMap((p) => p.tasks)
+      .find((t) => t.key === key);
   let target = null;
   switch (action) {
     case "cook":
@@ -369,7 +400,9 @@ async function kitchenAction(button) {
         break;
       }
       const meals = data.recipes.filter((r) =>
-        ["Pasta", "Hauptgerichte", "Zwischengang", "Salate", "Suppen"].includes(r.category),
+        ["Pasta", "Hauptgerichte", "Zwischengang", "Salate", "Suppen"].includes(
+          r.category,
+        ),
       );
       if (data.mealsOnly && !meals.some((m) => m.id !== r.id)) {
         notify(
@@ -397,10 +430,10 @@ async function kitchenAction(button) {
         data.timers = data.timers.filter((t) => t.recipe !== r.id);
         delete data.sessions[r.id];
         data.cooking = false;
-        await save();
         render();
         window.scrollTo(0, 0);
         notify("Guten Appetit!");
+        await save();
       };
       if (data.timers.some((t) => t.recipe === r.id && remaining(t) > 0))
         return confirmAction(
@@ -418,9 +451,9 @@ async function kitchenAction(button) {
           delete data.sessions[r.id];
           data.cooking = false;
           data.timers = data.timers.filter((t) => t.recipe !== r.id);
-          await save();
           render();
           window.scrollTo(0, 0);
+          await save();
         },
       );
     case "timer": {
@@ -458,14 +491,14 @@ async function kitchenAction(button) {
     default:
       return;
   }
-  await save();
   render();
-  if (action === "cook" || action === "home") window.scrollTo(0, 0);
+  if (action === "home") window.scrollTo(0, 0);
   if (target) scrollToStep(target);
   if (action === "tick")
     document
       .querySelector('[data-action="tick"][data-key="' + key + '"]')
       ?.focus({ preventScroll: true });
+  await save();
 }
 let audioContext;
 function startChime() {

@@ -37,22 +37,49 @@ let selected,
   dirty = false;
 let timer;
 
-async function start() {
-  try {
-    db = await new Promise((resolve, reject) => {
-      const req = indexedDB.open("kochbuch", 1);
-      req.onupgradeneeded = () => req.result.createObjectStore("collection");
-      req.onerror = () => reject(req.error);
-      req.onsuccess = () => resolve(req.result);
+function openDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("kochbuch", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("collection");
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => resolve(req.result);
+  });
+}
+// iOS trennt die Datenbank manchmal, während die App im Hintergrund liegt.
+// Dann neu verbinden und den Zugriff einmal wiederholen.
+async function inStore(mode, work) {
+  const run = () =>
+    new Promise((resolve, reject) => {
+      const tx = db.transaction("collection", mode);
+      let req;
+      tx.onabort = () => reject(tx.error);
+      tx.oncomplete = () => resolve(req?.result);
+      req = work(tx.objectStore("collection"));
     });
-    const saved = await load();
+  try {
+    return await run();
+  } catch (error) {
+    if (error?.name === "QuotaExceededError") throw error;
+    db = await openDb();
+    return run();
+  }
+}
+async function start() {
+  let saved;
+  try {
+    db = await openDb();
+    saved = await load();
     if (saved && !saved.version) {
       // Preserve the full legacy state, including any local changes to the retired demo entries.
-      const backup = db.transaction("collection", "readwrite");
-      backup.objectStore("collection").put(saved, "vor-kuechenstationen");
+      await inStore("readwrite", (store) =>
+        store.put(saved, "vor-kuechenstationen"),
+      );
     }
     data = migrate(saved, collection);
   } catch {
+    // Nichts mehr speichern, sonst würde die Startsammlung die vorhandenen
+    // Daten überschreiben, die gerade nicht lesbar sind.
+    db = null;
     $("#storageError").hidden = false;
   }
   // Mid-cooking reloads go straight back to the stove.
@@ -75,11 +102,7 @@ async function start() {
 }
 
 function load(key = "state") {
-  return new Promise((resolve, reject) => {
-    const req = db.transaction("collection").objectStore("collection").get(key);
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => resolve(req.result);
-  });
+  return inStore("readonly", (store) => store.get(key));
 }
 // Ist die App in mehreren Tabs offen, übernehmen die anderen jede Änderung.
 // Sonst würde der zuletzt speichernde Tab die übrigen überschreiben.
@@ -88,7 +111,12 @@ const tabs =
     ? null
     : new BroadcastChannel("kochbuch");
 async function syncTab() {
-  const saved = db && (await load().catch(() => null));
+  let saved;
+  do {
+    // Erst eigene Änderungen sichern, sonst gingen sie beim Neuladen verloren.
+    await saving;
+    saved = db && (await load().catch(() => null));
+  } while (saving);
   if (!saved) return;
   data = migrate(saved, collection);
   if (selected) {
@@ -99,28 +127,41 @@ async function syncTab() {
   render();
 }
 let persistAsked = false;
-async function save() {
-  if (!db) return;
-  document.body.setAttribute("aria-busy", "true");
-  try {
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction("collection", "readwrite");
-      tx.onabort = () => reject(tx.error);
-      tx.oncomplete = resolve;
-      tx.objectStore("collection").put(data, "state");
-    });
-    $("#storageError").hidden = true;
-    tabs?.postMessage("saved");
-    if (!persistAsked) {
-      // Bittet den Browser, die Sammlung bei Speicherdruck nicht zu löschen.
-      persistAsked = true;
-      navigator.storage?.persist?.().catch(() => {});
-    }
-  } catch {
-    $("#storageError").hidden = false;
-  } finally {
+let saving = null;
+let unsaved = false;
+// Speichert im Hintergrund, die Oberfläche wartet nicht darauf. Änderungen
+// während eines laufenden Speicherns kommen gesammelt direkt danach dran.
+function save() {
+  if (!db) return Promise.resolve();
+  unsaved = true;
+  saving ??= writeAll().finally(() => {
+    saving = null;
     document.body.removeAttribute("aria-busy");
+  });
+  return saving;
+}
+async function writeAll() {
+  document.body.setAttribute("aria-busy", "true");
+  while (unsaved) {
+    unsaved = false;
+    try {
+      await inStore("readwrite", (store) => store.put(data, "state"));
+      $("#storageError").hidden = true;
+      tabs?.postMessage("saved");
+      if (!persistAsked) {
+        // Bittet den Browser, die Sammlung bei Speicherdruck nicht zu löschen.
+        persistAsked = true;
+        navigator.storage?.persist?.().catch(() => {});
+      }
+    } catch {
+      $("#storageError").hidden = false;
+    }
   }
+}
+// Unveränderte Bereiche stehen lassen: Bilder flackern nicht, das Gerät spart Arbeit.
+function setHtml(element, html) {
+  if (element.renderedHtml === html) return;
+  element.innerHTML = element.renderedHtml = html;
 }
 function notify(text) {
   clearTimeout(timer);
@@ -129,12 +170,14 @@ function notify(text) {
   timer = setTimeout(() => ($("#toast").hidden = true), 2400);
 }
 
-function photo(r) {
-  if (r.photo) return `<img class="photo" src="${escapeHtml(r.photo)}" alt="">`;
+function photo(r, lazy = false) {
+  const load = lazy ? ' loading="lazy"' : "";
+  if (r.photo)
+    return `<img class="photo" src="${escapeHtml(r.photo)}" alt=""${load}>`;
   if (r.id === "kueche-17")
-    return `<img class="photo pulpo" src="${PULPO_IMAGE}" alt="">`;
+    return `<img class="photo pulpo" src="${PULPO_IMAGE}" alt=""${load}>`;
   if (r.id === "kueche-28")
-    return '<img class="photo" src="assets/basic-salatdressing.jpg" alt="">';
+    return `<img class="photo" src="assets/basic-salatdressing.webp" alt=""${load}>`;
   if (r.tile != null) return sprite(r.tile);
   return `<span class="photo fallback">${icon(categories[r.category])}</span>`;
 }
@@ -146,7 +189,7 @@ function meta(r) {
 }
 function card(r) {
   return `<article><button class="card" data-action="detail" data-id="${r.id}">
-      ${photo(r)}<span class="caption"><strong>${escapeHtml(r.title)}</strong>${meta(r)}</span>
+      ${photo(r, true)}<span class="caption"><strong>${escapeHtml(r.title)}</strong>${meta(r)}</span>
     </button>${heart(r)}</article>`;
 }
 function empty(symbol, title, hint, action, label) {
@@ -245,7 +288,7 @@ function renderGrid() {
         "Suche und Filter zurücksetzen",
       );
   }
-  $("#grid").innerHTML = html;
+  setHtml($("#grid"), html);
 }
 const floaters = [
   // Basilikumblatt
@@ -338,7 +381,19 @@ function renderStart() {
     ])
     .filter(([, , n]) => n);
   const count = (n, one, many) => (n === 1 ? "1 " + one : n + " " + many);
-  const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  const roman = [
+    "I",
+    "II",
+    "III",
+    "IV",
+    "V",
+    "VI",
+    "VII",
+    "VIII",
+    "IX",
+    "X",
+    "XI",
+  ];
   const ornament = `<svg class="ornament" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44M74 7h44" /><path d="M52 7c3-5 5-5 8 0 3 5 5 5 8 0-3-5-5-5-8 0-3 5-5 5-8 0z" /><circle cx="48" cy="7" r="1.4" /><circle cx="72" cy="7" r="1.4" /></svg>`;
   const float = floaters
     .map(
@@ -448,6 +503,8 @@ function measureFlight() {
     el.style.height = h * unit + "px";
     return {
       el,
+      shadow: el.firstElementChild,
+      body: el.lastElementChild,
       w: w * unit,
       h: h * unit,
       // Platz auf dem Teller, ab dessen Mitte
@@ -480,10 +537,7 @@ function measureFlight() {
       return {
         el,
         x: end.x + Math.cos(a) * size * 0.62 - (b.left + b.width / 2),
-        y:
-          end.y +
-          Math.sin(a) * size * 0.37 -
-          (b.top + b.height / 2 + scrollY),
+        y: end.y + Math.sin(a) * size * 0.37 - (b.top + b.height / 2 + scrollY),
       };
     });
   flight = {
@@ -498,6 +552,12 @@ function measureFlight() {
   };
   fly();
 }
+const setStyle = (el, name, value) => {
+  const last = (el.lastStyle ??= {});
+  if (last[name] === value) return;
+  last[name] = value;
+  el.style.setProperty(name, value);
+};
 function fly() {
   flightFrame = 0;
   if (!flight || page !== "start") return;
@@ -535,17 +595,29 @@ function fly() {
     const scale = lift + (1 - lift) * ey + 0.16 * Math.sin(Math.PI * t);
     const turn = (f.turn + f.drift * 60 * travel) * (1 - t) ** 1.3;
     f.el.style.transform = `translate(${(cx - f.w / 2).toFixed(2)}px, ${(cy - f.h / 2).toFixed(2)}px) rotate(${turn.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-    f.el.style.setProperty("--k", (1 - ey).toFixed(3));
+    // Direkt am Schatten gesetzt. Das Schweben klingt in Stufen ab, weil jede
+    // Änderung daran die Animation neu startet; im schnellen Fall sieht man das nicht.
+    const air = 1 - ey;
+    setStyle(
+      f.shadow,
+      "transform",
+      `translateY(${(34 * air).toFixed(1)}px) scale(1.25)`,
+    );
+    setStyle(f.shadow, "opacity", air.toFixed(3));
+    setStyle(f.body, "--k", (Math.round(air * 8) / 8).toString());
     // Oben ganz deckend, vor Text durchscheinend, beim Fallen wieder deckend.
     // Zuletzt übernimmt das fertige Bild, das dann genau darunter liegt.
     const seen = 1 - 0.45 * veil * (1 - smooth(land, 0, 0.3));
-    f.el.style.opacity = (seen * leave).toFixed(3);
+    setStyle(f.el, "opacity", (seen * leave).toFixed(3));
   });
   const gather = ease(clamp01((y / Math.max(1, max) - 0.1) / 0.85));
   for (const f of floaters)
     f.el.style.transform = `translate(${f.x * gather}px, ${f.y * gather}px) scale(${1 - 0.3 * gather})`;
-  start.style.setProperty("--shade", shade.toFixed(3));
-  start.style.setProperty("--dish", smooth(settle, 0, 0.5).toFixed(3));
+  // Nur dort setzen, wo es gebraucht wird: Auf #start müsste der Browser
+  // bei jedem Bild die ganze Seite neu berechnen.
+  setStyle(layer, "--shade", shade.toFixed(3));
+  setStyle(place, "--shade", shade.toFixed(3));
+  setStyle(place, "--dish", smooth(settle, 0, 0.5).toFixed(3));
   start.classList.toggle("landed", land === 1);
 }
 let flightFrame = 0;
@@ -623,14 +695,13 @@ function confirmAction(title, label, action) {
   const confirm = $("#confirm");
   $("#confirmTitle").textContent = title;
   $("#proceed").textContent = label;
-  $("#proceed").onclick = async () => {
-    await action();
+  $("#proceed").onclick = () => {
     confirm.close();
+    action();
   };
   confirm.showModal();
 }
 function dismiss() {
-  if (document.body.hasAttribute("aria-busy")) return;
   if (dirty)
     confirmAction("Änderungen verwerfen?", "Verwerfen", () => modal.close());
   else modal.close();
@@ -698,7 +769,11 @@ function porkSchedule() {
   const input = plan.querySelector("input");
   const rows = plan.querySelector("dl");
   const format = new Intl.DateTimeFormat("de-DE", {
-    weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
   });
   const steps = [
     [4000, "Fleisch würzen"],
@@ -860,13 +935,16 @@ function editor(existing) {
         data.timers = data.timers.filter((t) => t.recipe !== r.id);
         if (data.current === r.id) data.cooking = false;
       }
+      // Wer keine eigene Portionszahl gewählt hat, bekommt die neue.
+      const session = data.sessions[r.id];
+      if (session?.servings === r.portions) session.servings = recipe.portions;
     }
     if (existing) Object.assign(existing, recipe);
     else data.recipes.unshift(recipe);
-    await save();
     if (!existing) navigate("recipes");
     else render();
     detail(existing || recipe);
+    await save();
   };
 }
 
@@ -894,8 +972,8 @@ function renderItems() {
 }
 async function addItems(texts) {
   data.items.push(...texts.map((text) => ({ text, done: false })));
-  await save();
   render();
+  await save();
 }
 $("#addItem").onsubmit = (e) => {
   e.preventDefault();
@@ -907,16 +985,12 @@ $("#addItem").onsubmit = (e) => {
 $("#items").onchange = async (e) => {
   const i = e.target.dataset.index;
   data.items[i].done = e.target.checked;
-  await save();
   render();
   $("#items input[data-index='" + i + "']").focus({ preventScroll: true });
+  await save();
 };
 async function handleClick(e) {
   const button = e.target.closest("button");
-  if (document.body.hasAttribute("aria-busy")) {
-    e.preventDefault();
-    return;
-  }
   if (!button) return;
   const { action, id, cat, page: target, index } = button.dataset;
   if (target) return navigate(target);
@@ -933,14 +1007,18 @@ async function handleClick(e) {
     case "heart": {
       const r = data.recipes.find((r) => r.id === id);
       r.favorite = !r.favorite;
-      await save();
       if (page === "start") renderStart();
-      else if (page !== "kitchen") renderGrid();
+      else if (page === "favorites") renderGrid();
+      else if (page === "recipes") {
+        // Nur das eine Herz ändern, nicht alle Karten neu aufbauen.
+        const grid = $("#grid");
+        grid.renderedHtml = null;
+        grid
+          .querySelector(`.heart[data-id="${id}"]`)
+          ?.setAttribute("aria-pressed", r.favorite);
+      }
       if (modal.open) button.setAttribute("aria-pressed", r.favorite);
-      else
-        document
-          .querySelector(`#grid .heart[data-id="${id}"]`)
-          ?.focus({ preventScroll: true });
+      await save();
       break;
     }
     case "backup":
@@ -999,10 +1077,10 @@ async function handleClick(e) {
             data.current = data.recipes[0]?.id;
             data.cooking = false;
           }
-          await save();
           modal.close();
           render();
           notify("Rezept gelöscht");
+          await save();
         },
       );
       break;
@@ -1015,20 +1093,20 @@ async function handleClick(e) {
       updatePortions();
       break;
     case "toList":
-      await addItems(scaled());
       modal.close();
       notify("Zutaten zur Einkaufsliste hinzugefügt");
+      await addItems(scaled());
       break;
     case "remove":
       data.items.splice(Number(index), 1);
-      await save();
       render();
+      await save();
       break;
     case "clearDone":
       confirmAction("Erledigte Artikel löschen?", "Löschen", async () => {
         data.items = data.items.filter((i) => !i.done);
-        await save();
         render();
+        await save();
       });
       break;
     default:
