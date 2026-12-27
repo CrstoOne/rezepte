@@ -924,3 +924,17 @@ test("Löschen und Zurücksetzen haben genug Tippfläche", async ({ page }) => {
     40,
   );
 });
+test("Die leere Küche hat eine Überschrift und einen Weg zur Startseite", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    data.recipes = [];
+    data.current = undefined;
+    render();
+  });
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Heute kochen" }),
+  ).toBeVisible();
+  await button(page, "Zur Startseite").click();
+  await expect(page.locator("#start")).toBeVisible();
+});

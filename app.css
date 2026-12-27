@@ -1511,6 +1511,9 @@ body:has(#timers:not([hidden])) #toast {
     width: min(100%, 550px);
     padding: 0;
   }
+  .inKitchen #storageError {
+    padding: 16px 20px;
+  }
   #kitchen {
     display: block;
   }
