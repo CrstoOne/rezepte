@@ -2,6 +2,8 @@
 
 Stand: 27.12.2026, geprüft wurde Commit `680343e`. Zeilenangaben beziehen sich auf diesen Stand.
 
+**Ergebnis:** Keine kritischen oder hohen Funde. 3 mittlere und 9 niedrige sind behoben, 5 Punkte brauchen eine Entscheidung. Aus Sicht dieser Prüfung blockiert nichts die Veröffentlichung. Die Korrekturen liegen lokal im Branch `pruefung-2026-12-27` und sind nicht veröffentlicht.
+
 ## Annahmen aus dem Code
 
 - **App:** persönliches Kochbuch mit Rezepten, Kochansicht, Timern, Einkaufsliste und Sicherungsdatei.
@@ -30,21 +32,21 @@ Keine Funde.
 - **Szenario (bestätigt):** Eine Sicherungsdatei enthält ein Rezept mit der Kennung `constructor`. Nach dem Einlesen findet `renamed[r.id]` eine eingebaute JavaScript-Funktion statt eines Eintrags und bricht ab. Die Daten sind da schon gespeichert.
 - **Auswirkung:** Bei jedem Start erscheint der Speicherfehler, nichts wird mehr gespeichert, und Rückgängig ist nicht erreichbar. Fremder Code läuft dabei nicht.
 - **Lösung:** Solche Kennungen ablehnen und die Umstellung vor dem Speichern ausführen.
-- **Status:** offen
+- **Status:** behoben in `e219309`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ### M2 Unlesbare Sammlung: Sicherung enthält falsche Daten
 - **Ort:** `app.js:79`, `backup.js:195`, `backup.js:244`
 - **Szenario (bestätigt):** Kann die App die Sammlung beim Start nicht lesen, zeigt sie die Startsammlung. „Sicherung speichern“ schreibt diese in die Datei und meldet „Sicherung erstellt“. Beim Einlesen landet sie auch im Rückgängig-Stand, die echten Daten sind weg.
 - **Auswirkung:** Datenverlust in einem seltenen Fehlerfall.
 - **Lösung:** In diesem Zustand keine Sicherung anlegen. Beim Einlesen den gespeicherten Stand aufheben, nicht den angezeigten.
-- **Status:** offen
+- **Status:** behoben in `fe7c6a8`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ### M3 Timer-Meldung liegt hinter einem offenen Fenster
 - **Ort:** `app.js:166`, `app.css:684`
 - **Szenario (bestätigt):** Beim Kochen ist das Fenster mit den Zutaten offen, und ein Timer läuft ab. Die Meldung erscheint unsichtbar hinter dem Fenster.
 - **Auswirkung:** Bei stummem Handy bleibt der Ablauf unbemerkt.
 - **Lösung:** Meldung in der obersten Ebene des Browsers anzeigen.
-- **Status:** offen
+- **Status:** behoben in `dc45b88`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ## Niedrig
 
@@ -52,55 +54,55 @@ Keine Funde.
 - **Ort:** `app.js:713`
 - **Szenario (bestätigt in Chromium):** Im Editor tippen, dann fünfmal Esc. Der Browser schließt das Fenster ohne Rückfrage.
 - **Lösung:** Esc selbst behandeln.
-- **Status:** offen
+- **Status:** behoben in `b4bb1bc`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ### N2 Sehr lange Zeile macht die Sicherung unlesbar
 - **Ort:** `app.js:879`, `backup.js:28`
 - **Szenario (bestätigt):** Eine Zeile mit mehr als 20.000 Zeichen lässt sich speichern und sichern, aber nicht wieder einlesen.
 - **Lösung:** Länge im Editor begrenzen.
-- **Status:** offen
+- **Status:** behoben in `37d7e8b`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ### N3 Transparente Bilder bekommen einen schwarzen Hintergrund
 - **Ort:** `app.js:847`
 - **Szenario (bestätigt):** Ein PNG mit durchsichtigem Rand als Rezeptfoto wählen. Der Rand wird schwarz.
 - **Lösung:** Vor dem Umwandeln weiß füllen.
-- **Status:** offen
+- **Status:** behoben in `cadff11`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ### N4 Tastaturfokus geht verloren
 - **Ort:** `app.js:984`
 - **Szenario (bestätigt):** Nach Zufallsrezept, Timer-Pause oder Entfernen eines Artikels per Tastatur springt der Fokus an den Seitenanfang.
 - **Lösung:** Fokus auf den neu gezeichneten Knopf oder seinen Nachbarn setzen.
-- **Status:** offen
+- **Status:** behoben in `1fbd4d0`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ### N5 Laufendes Kochen springt auf ein anderes Rezept
 - **Ort:** `kitchen.js:434`, `kitchen.js:470`
 - **Szenario (bestätigt):** Alle Rezepte löschen, eines anlegen, direkt einen Schritt abhaken, dann ein zweites anlegen. Die Kochansicht zeigt jetzt das zweite.
 - **Lösung:** Beim Abhaken und beim Timerstart das Rezept festhalten.
-- **Status:** offen
+- **Status:** behoben in `2870ca2`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ### N6 Menü ragt bei 320 px über den Rand
 - **Ort:** `app.css:905`
 - **Szenario (bestätigt):** Bei 320 px Breite und Artikeln auf der Einkaufsliste ist die Seite 8 px zu breit (WCAG 1.4.10).
 - **Lösung:** Schrift und Zahl im Menü auf sehr schmalen Geräten verkleinern.
-- **Status:** offen
+- **Status:** behoben in `1e5d438`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ### N7 Zutatenspalte beim Kochen ohne Tastatur nicht überall scrollbar
 - **Ort:** `kitchen.js:267`
 - **Szenario (von axe gemeldet bei 1440 px, WCAG 2.1.1):** Die Spalte scrollt, ist aber nicht fokussierbar. Chromium gleicht das selbst aus, in Safari nicht geprüft.
 - **Lösung:** Liste fokussierbar machen und benennen.
-- **Status:** offen
+- **Status:** behoben in `406591b`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ### N8 Kleine Tippflächen
 - **Ort:** `app.css:508`, `app.css:1594`
 - **Szenario (bestätigt):** „Löschen“ und „Erledigte löschen“ sind 20 px hoch, „Fortschritt zurücksetzen“ ist auf dem Handy 21 px breit. Durch die Abstände ist WCAG 2.5.8 erfüllt, mit nassen Fingern trifft man sie schlecht.
 - **Lösung:** Tippfläche vergrößern, Aussehen beibehalten.
-- **Status:** offen
+- **Status:** behoben in `c9c8ac1`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ### N9 Leere Küche und Speicherfehler unsauber
 - **Ort:** `kitchen.js:241`, `app.css:513`
 - **Szenario (bestätigt):** Ohne Rezepte fehlen in der Küche Überschrift und Weg zur Startseite. Der Hinweis auf Speicherfehler klebt dort auf dem Handy am Bildschirmrand.
 - **Lösung:** Kopfzeile auch im leeren Zustand zeigen, Hinweis einrücken.
-- **Status:** offen
+- **Status:** behoben in `5d6c11d`, mit eigenem Test. Der Test schlug vorher fehl und besteht jetzt.
 
 ## Offen, braucht eine Entscheidung
 
@@ -132,3 +134,19 @@ Keine Funde.
 - **Lokaler Server:** liefert nur gelistete Dateien und ist nur vom eigenen Rechner erreichbar.
 - **Langsame Suchmuster:** nur bei 20.000 Ziffern am Stück spürbar (0,8 s), für echte Rezepte ohne Bedeutung.
 - **Typprüfung:** Das Projekt hat keine. Ein Probelauf mit TypeScript meldete nur Folgen der getrennten Skripte und fehlender Typangaben, keinen Fehler im Verhalten.
+
+## Kontrolle nach den Korrekturen
+
+- Modelltests: 24 von 24 bestanden. Browsertests: 82 von 82 bestanden (Desktop und Handy), davon 24 neue Läufe aus 12 neuen Tests.
+- Abläufe und Zustände bei 320, 375, 768 und 1440 px erneut geöffnet, mit leeren und überlangen Inhalten: keine Skriptfehler, kein Überlauf, keine Meldung von axe (WCAG 2.2 AA, soweit automatisch prüfbar).
+- 4.674 zufällige Bedienschritte samt getrennter Datenbank: keine Fehler.
+- Lokal nachgebaute Veröffentlichung: Aktualisierung auf eine neue Version und Start ohne Server funktionieren.
+- Layoutsprünge beim Laden der Startseite: höchstens 0,001 (CLS).
+
+## Nicht geprüft
+
+- Echtes iPhone, Safari und Firefox. Getestet wurde nur in Chromium.
+- Vorlesen mit VoiceOver oder anderen Screenreadern.
+- Die veröffentlichte Seite selbst, weil nur lokal gearbeitet wurde.
+- Teilen-Menü des Handys beim Speichern der Sicherung und der Timer-Ton auf einem echten Gerät.
+- Einen Build und einen Linter gibt es im Projekt nicht. Syntax und Formatierung wurden stattdessen geprüft. Die Formatprüfung bemängelt nur `recipes.js`, `README.md` und `assets/Bilder.md`, ohne Auswirkung auf die App.
