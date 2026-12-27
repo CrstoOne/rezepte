@@ -817,3 +817,19 @@ test("Eingaben im Editor bleiben so lang, wie eine Sicherung sie einliest", asyn
       "20000",
     );
 });
+test("Transparente Fotos bekommen einen weißen Hintergrund", async ({
+  page,
+}) => {
+  const pixel = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(20, 20);
+    canvas.getContext("2d");
+    const png = await canvas.convertToBlob({ type: "image/png" });
+    const image = new Image();
+    image.src = await photoData(png);
+    await image.decode();
+    const context = document.createElement("canvas").getContext("2d");
+    context.drawImage(image, 0, 0);
+    return [...context.getImageData(5, 5, 1, 1).data];
+  });
+  expect(pixel).toEqual([255, 255, 255, 255]);
+});

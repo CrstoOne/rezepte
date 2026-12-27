@@ -869,7 +869,11 @@ async function photoData(file) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(img.width * factor));
   canvas.height = Math.max(1, Math.round(img.height * factor));
-  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext("2d");
+  // JPEG kennt keine Transparenz, durchsichtige Stellen würden schwarz.
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(img, 0, 0, canvas.width, canvas.height);
   img.close();
   return canvas.toDataURL("image/jpeg", 0.85);
 }
