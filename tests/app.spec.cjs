@@ -166,13 +166,19 @@ test("Kochen, fortsetzen und mehrere Timer steuern", async ({ page }, info) => {
     "Spaghetti alla Puttanesca",
   );
 });
-test("Alle Schritte stehen ausgeschrieben da, Abhaken ist freiwillig", async ({ page }) => {
+test("Alle Schritte stehen ausgeschrieben da, Abhaken ist freiwillig", async ({
+  page,
+}) => {
   await page.locator(".library").click();
   await page.locator(".card").filter({ hasText: "Aioli" }).click();
   const written = await page.locator(".steps li").allTextContents();
   await button(page.locator("#modal"), "Kochen starten").click();
   await expect(page.locator("#guide .instruction")).toHaveText(written);
-  await expect(page.locator("#guide h3")).toHaveText(["Vorbereiten", "Mixen", "Kühlen"]);
+  await expect(page.locator("#guide h3")).toHaveText([
+    "Vorbereiten",
+    "Mixen",
+    "Kühlen",
+  ]);
   await page.getByRole("checkbox").first().click();
   await expect(page.getByRole("checkbox").first()).toBeChecked();
   await expect(page.locator("#guide .instruction")).toHaveText(written);
@@ -182,7 +188,9 @@ test("Alle Schritte stehen ausgeschrieben da, Abhaken ist freiwillig", async ({ 
   await expect(page.getByText(/Guten Appetit/)).toBeVisible();
   await expect(button(page, "Kochen starten")).toBeVisible();
 });
-test("Kochen abschließen fragt nach, solange ein Timer läuft", async ({ page }) => {
+test("Kochen abschließen fragt nach, solange ein Timer läuft", async ({
+  page,
+}) => {
   await button(page, "Kochen starten").click();
   await button(page, "03:00 starten").click();
   await button(page, "Kochen abschließen").click();
@@ -257,12 +265,22 @@ test("Startet auch ohne Netz", async ({ page, context }) => {
     .click();
   await expect(page.locator("article")).toHaveCount(38);
   await page.getByRole("searchbox").fill("Cheeseburger");
-  await page.locator('article img[src="assets/cheeseburger.png"]').evaluate((el) => el.decode());
+  await page
+    .locator('article img[src="assets/cheeseburger.webp"]')
+    .evaluate((el) => el.decode());
   await page.getByRole("searchbox").fill("Bolognese");
-  await page.locator('article img[src="assets/bolognese.jpg"]').evaluate((el) => el.decode());
+  await page
+    .locator('article img[src="assets/bolognese.webp"]')
+    .evaluate((el) => el.decode());
   await page.getByRole("searchbox").fill("Schnitzel");
-  await page.locator('article img[src="assets/wiener-schnitzel.jpg"]').evaluate((el) => el.decode());
-  for (const title of ["Himmel und Erde", "Kalbsleber Berliner Art", "Basic-Salatdressing"]) {
+  await page
+    .locator('article img[src="assets/wiener-schnitzel.webp"]')
+    .evaluate((el) => el.decode());
+  for (const title of [
+    "Himmel und Erde",
+    "Kalbsleber Berliner Art",
+    "Basic-Salatdressing",
+  ]) {
     await page.getByRole("searchbox").fill(title);
     await page.locator("article img.photo").evaluate((img) => img.decode());
   }
@@ -317,14 +335,17 @@ test("Sammlung sichern, auf neuem Gerät einlesen und rückgängig machen", asyn
   await fresh.close();
 });
 
-test("Der Pulpo-Salat landet Teil für Teil auf dem Teller", async ({ page }) => {
+test("Der Pulpo-Salat landet Teil für Teil auf dem Teller", async ({
+  page,
+}) => {
   await page.goto("/");
   await expect(page.locator(".piece").first()).toBeAttached();
   // Wie viele Teile liegen schon, und wie sichtbar ist das fertige Bild?
   const state = async (share) => {
     await page.evaluate((share) => {
       const max = document.documentElement.scrollHeight - innerHeight;
-      const room = document.querySelector(".finale-track").offsetHeight -
+      const room =
+        document.querySelector(".finale-track").offsetHeight -
         document.querySelector(".finale").offsetHeight;
       scrollTo(0, max - room * (1 - share));
       fly();
@@ -332,10 +353,15 @@ test("Der Pulpo-Salat landet Teil für Teil auf dem Teller", async ({ page }) =>
     return page.evaluate(() => ({
       total: document.querySelectorAll(".piece").length,
       landed: [...document.querySelectorAll(".piece")].filter(
-        (el) => el.style.getPropertyValue("--k") === "0.000",
+        // Der Schatten verschwindet, wenn das Teil aufliegt.
+        (el) => el.querySelector(".piece-shadow").style.opacity === "0",
       ).length,
-      dish: Number(getComputedStyle(document.querySelector(".place-dish")).opacity),
-      plate: Math.round(document.querySelector(".place").getBoundingClientRect().top),
+      dish: Number(
+        getComputedStyle(document.querySelector(".place-dish")).opacity,
+      ),
+      plate: Math.round(
+        document.querySelector(".place").getBoundingClientRect().top,
+      ),
     }));
   };
   const early = await state(0.1);
@@ -350,7 +376,9 @@ test("Der Pulpo-Salat landet Teil für Teil auf dem Teller", async ({ page }) =>
   expect(end.dish).toBe(1);
 });
 
-test("Der Pulpo-Salat zeigt überall den Teller der Startseite", async ({ page }, info) => {
+test("Der Pulpo-Salat zeigt überall den Teller der Startseite", async ({
+  page,
+}, info) => {
   await button(page, "Zur Startseite").click();
   const dish = await page.locator(".place-dish").getAttribute("src");
   await page.locator(".start-cats button", { hasText: "Zwischengang" }).click();
@@ -365,8 +393,10 @@ test("Der Pulpo-Salat zeigt überall den Teller der Startseite", async ({ page }
   await expect(page.locator(".cooking-hero img")).toHaveAttribute("src", dish);
 });
 
-test("Basic-Salatdressing zeigt die Glasflasche in Übersicht, Rezept und Kochmodus", async ({ page }, info) => {
-  const bottle = "assets/basic-salatdressing.jpg";
+test("Basic-Salatdressing zeigt die Glasflasche in Übersicht, Rezept und Kochmodus", async ({
+  page,
+}, info) => {
+  const bottle = "assets/basic-salatdressing.webp";
   await page.locator(".library").click();
   await button(page, "Dips").click();
   const card = page.locator(".card", { hasText: "Basic-Salatdressing" });
@@ -377,11 +407,16 @@ test("Basic-Salatdressing zeigt die Glasflasche in Übersicht, Rezept und Kochmo
   await expect(page.locator(".detailHero img")).toHaveAttribute("src", bottle);
   await page.screenshot({ path: info.outputPath("dressing.png") });
   await button(page.locator("#modal"), "Kochen starten").click();
-  await expect(page.locator(".cooking-hero img")).toHaveAttribute("src", bottle);
+  await expect(page.locator(".cooking-hero img")).toHaveAttribute(
+    "src",
+    bottle,
+  );
 });
 
-test("Cheeseburger mit Foto, Portionswahl und Timer", async ({ page }, info) => {
-  const photo = "assets/cheeseburger.png";
+test("Cheeseburger mit Foto, Portionswahl und Timer", async ({
+  page,
+}, info) => {
+  const photo = "assets/cheeseburger.webp";
   await page.locator(".library").click();
   await page.getByRole("searchbox").fill("Cheeseburger");
   const cards = page.locator("article");
@@ -393,14 +428,18 @@ test("Cheeseburger mit Foto, Portionswahl und Timer", async ({ page }, info) => 
   await page.locator(".card").filter({ hasText: "Cheeseburger" }).click();
   await expect(page.locator(".detailHero img")).toHaveAttribute("src", photo);
   await button(page, "Weniger Portionen").click();
-  await expect(page.locator("#ingredients")).toContainText("450 g frisches, grob gewolftes Rinderhack");
+  await expect(page.locator("#ingredients")).toContainText(
+    "450 g frisches, grob gewolftes Rinderhack",
+  );
   await button(page.locator("#modal"), "Kochen starten").click();
   await expect(page.locator(".cooking-hero img")).toHaveAttribute("src", photo);
   await expect(page.locator("#guide")).toContainText("20 Sekunden");
   await expect(button(page, "00:20 starten")).toBeVisible();
 });
 
-test("Bestehende Sammlung bekommt den Cheeseburger genau einmal", async ({ page }) => {
+test("Bestehende Sammlung bekommt den Cheeseburger genau einmal", async ({
+  page,
+}) => {
   // Im temporären Testprofil einen älteren Datenstand mit eigenem Favoriten speichern.
   await page.evaluate(async () => {
     data.recipes = data.recipes.filter((r) => !r.addedIn);
@@ -413,73 +452,120 @@ test("Bestehende Sammlung bekommt den Cheeseburger genau einmal", async ({ page 
   });
   await page.reload();
   await expect(button(page, "Einkaufsliste 1 offen")).toBeVisible();
-  await page.locator(".start-tiles button", { hasText: "Meine Rezepte" }).click();
+  await page
+    .locator(".start-tiles button", { hasText: "Meine Rezepte" })
+    .click();
   await expect(page.locator("article")).toHaveCount(37);
-  await expect(page.locator("article", { hasText: "Cheeseburger" })).toHaveCount(1);
+  await expect(
+    page.locator("article", { hasText: "Cheeseburger" }),
+  ).toHaveCount(1);
   await page.locator(".card").filter({ hasText: "Cheeseburger" }).click();
   await button(page.locator("#modal"), "Löschen").click();
   await button(page.locator("#confirm"), "Löschen").click();
   await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
   await page.reload();
-  await page.locator(".start-tiles button", { hasText: "Meine Rezepte" }).click();
-  await expect(page.locator("article", { hasText: "Cheeseburger" })).toHaveCount(0);
+  await page
+    .locator(".start-tiles button", { hasText: "Meine Rezepte" })
+    .click();
+  await expect(
+    page.locator("article", { hasText: "Cheeseburger" }),
+  ).toHaveCount(0);
   await button(page, "Favoriten").click();
   await expect(page.locator("article")).toContainText("Meine Lieblingspasta");
 });
 
 for (const [title, file, half, phase, timer] of [
-  ["Himmel und Erde", "himmel-und-erde", "300 g schnittfeste Blutwurst", "Kompott und Püree", "08:00"],
-  ["Kalbsleber Berliner Art", "kalbsleber-berliner-art", "300 g frische Kalbsleber", "Apfelringe", "02:00"],
+  [
+    "Himmel und Erde",
+    "himmel-und-erde",
+    "300 g schnittfeste Blutwurst",
+    "Kompott und Püree",
+    "08:00",
+  ],
+  [
+    "Kalbsleber Berliner Art",
+    "kalbsleber-berliner-art",
+    "300 g frische Kalbsleber",
+    "Apfelringe",
+    "02:00",
+  ],
 ]) {
-  test(title + " mit Bild, Portionswahl und Kochphasen", async ({ page }, info) => {
-    await page.locator(".library").click();
-    await button(page, "Hauptgerichte").click();
-    await page.getByRole("searchbox").fill(title);
-    const card = page.locator("article");
-    await expect(card).toHaveCount(1);
-    await card.locator("img.photo").evaluate((img) => img.decode());
-    await card.locator(".card").click();
-    await expect(page.locator(".detailHero img")).toHaveAttribute("src", "assets/" + file + ".jpg");
-    await expect(page.locator("#modalTitle")).toHaveText(title);
-    await page.screenshot({ path: info.outputPath(file + ".png") });
-    await button(page, "Weniger Portionen").click();
-    await button(page, "Weniger Portionen").click();
-    await expect(page.locator("#ingredients")).toContainText(half);
-    await button(page.locator("#modal"), "Kochen starten").click();
-    const guide = page.locator("#guide");
-    await expect(guide).toContainText("20:00");
-    await expect(guide.locator("h3", { hasText: phase })).toBeVisible();
-    await expect(guide).toContainText(timer);
-  });
+  test(
+    title + " mit Bild, Portionswahl und Kochphasen",
+    async ({ page }, info) => {
+      await page.locator(".library").click();
+      await button(page, "Hauptgerichte").click();
+      await page.getByRole("searchbox").fill(title);
+      const card = page.locator("article");
+      await expect(card).toHaveCount(1);
+      await card.locator("img.photo").evaluate((img) => img.decode());
+      await card.locator(".card").click();
+      await expect(page.locator(".detailHero img")).toHaveAttribute(
+        "src",
+        "assets/" + file + ".webp",
+      );
+      await expect(page.locator("#modalTitle")).toHaveText(title);
+      await page.screenshot({ path: info.outputPath(file + ".png") });
+      await button(page, "Weniger Portionen").click();
+      await button(page, "Weniger Portionen").click();
+      await expect(page.locator("#ingredients")).toContainText(half);
+      await button(page.locator("#modal"), "Kochen starten").click();
+      const guide = page.locator("#guide");
+      await expect(guide).toContainText("20:00");
+      await expect(guide.locator("h3", { hasText: phase })).toBeVisible();
+      await expect(guide).toContainText(timer);
+    },
+  );
 }
 
-test("Wiener Schnitzel mit Kartoffelsalat, Preiselbeeren und beiden Salat-Timern", async ({ page }, info) => {
+test("Wiener Schnitzel mit Kartoffelsalat, Preiselbeeren und beiden Salat-Timern", async ({
+  page,
+}, info) => {
   await page.locator(".library").click();
   await button(page, "Hauptgerichte").click();
   await page.getByRole("searchbox").fill("Schnitzel");
   const card = page.locator("article");
   await expect(card).toHaveCount(1);
-  await expect(card).toContainText("Klassisches Wiener Schnitzel mit Kartoffelsalat");
+  await expect(card).toContainText(
+    "Klassisches Wiener Schnitzel mit Kartoffelsalat",
+  );
   await card.locator("img.photo").evaluate((img) => img.decode());
   await card.locator(".card").click();
-  await expect(page.locator(".detailHero img")).toHaveAttribute("src", "assets/wiener-schnitzel.jpg");
+  await expect(page.locator(".detailHero img")).toHaveAttribute(
+    "src",
+    "assets/wiener-schnitzel.webp",
+  );
   const list = page.locator("#ingredients");
-  for (const item of ["Kalbsnuss", "Estragonsenf", "Kürbiskernöl", "Feldsalat", "Wildpreiselbeermarmelade"])
+  for (const item of [
+    "Kalbsnuss",
+    "Estragonsenf",
+    "Kürbiskernöl",
+    "Feldsalat",
+    "Wildpreiselbeermarmelade",
+  ])
     await expect(list).toContainText(item);
   await page.screenshot({ path: info.outputPath("schnitzel.png") });
   await button(page, "Weniger Portionen").click();
   await button(page, "Weniger Portionen").click();
-  await expect(list).toContainText("2 Kalbsschnitzel aus der Kalbsnuss à 220 g");
+  await expect(list).toContainText(
+    "2 Kalbsschnitzel aus der Kalbsnuss à 220 g",
+  );
   await expect(list).toContainText("250 g festkochende Kartoffeln");
   await button(page.locator("#modal"), "Kochen starten").click();
   const guide = page.locator("#guide");
   await expect(guide).toContainText("25:00");
   await expect(guide).toContainText("30:00");
-  await expect(guide.locator("h3")).toHaveText(["Kartoffelsalat und Vorbereitung", "Schnitzel", "Anrichten"]);
+  await expect(guide.locator("h3")).toHaveText([
+    "Kartoffelsalat und Vorbereitung",
+    "Schnitzel",
+    "Anrichten",
+  ]);
   await expect(guide.locator(".task")).toHaveCount(13);
 });
 
-test("Spaghetti Bolognese mit Rotwein, Sahne und Schmortimer", async ({ page }, info) => {
+test("Spaghetti Bolognese mit Rotwein, Sahne und Schmortimer", async ({
+  page,
+}, info) => {
   await page.locator(".library").click();
   await button(page, "Pasta").click();
   await page.getByRole("searchbox").fill("Bolognese");
@@ -487,12 +573,23 @@ test("Spaghetti Bolognese mit Rotwein, Sahne und Schmortimer", async ({ page }, 
   await expect(card).toHaveCount(1);
   await card.locator("img.photo").evaluate((img) => img.decode());
   await card.locator(".card").click();
-  await expect(page.locator(".detailHero img")).toHaveAttribute("src", "assets/bolognese.jpg");
+  await expect(page.locator(".detailHero img")).toHaveAttribute(
+    "src",
+    "assets/bolognese.webp",
+  );
   const list = page.locator("#ingredients");
-  for (const item of ["300 g grob gewolftes Rindfleisch", "200 g Schweinehackfleisch",
-    "150 ml trockener Rotwein", "50 ml Sahne", "Salz", "Pfeffer"])
+  for (const item of [
+    "300 g grob gewolftes Rindfleisch",
+    "200 g Schweinehackfleisch",
+    "150 ml trockener Rotwein",
+    "50 ml Sahne",
+    "Salz",
+    "Pfeffer",
+  ])
     await expect(list).toContainText(item);
-  await expect(page.locator("#modal")).not.toContainText(/Weißwein|Zwerchfell|rote Zwiebel|Limette/i);
+  await expect(page.locator("#modal")).not.toContainText(
+    /Weißwein|Zwerchfell|rote Zwiebel|Limette/i,
+  );
   await page.screenshot({ path: info.outputPath("bolognese.png") });
   await button(page, "Weniger Portionen").click();
   await button(page, "Weniger Portionen").click();
@@ -502,7 +599,9 @@ test("Spaghetti Bolognese mit Rotwein, Sahne und Schmortimer", async ({ page }, 
   await expect(page.locator("#guide")).toContainText("04:00:00");
 });
 
-test("Schweinebauch mit Dashi, Reduktion und Sous-vide-Timern", async ({ page }, info) => {
+test("Schweinebauch mit Dashi, Reduktion und Sous-vide-Timern", async ({
+  page,
+}, info) => {
   await page.locator(".library").click();
   await button(page, "Zwischengang").click();
   await page.getByRole("searchbox").fill("Schweinebauch");
@@ -511,7 +610,9 @@ test("Schweinebauch mit Dashi, Reduktion und Sous-vide-Timern", async ({ page },
   await card.locator("img.photo").evaluate((el) => el.decode());
   await card.locator(".card").click();
   await expect(page.locator("#modal .notes")).toHaveCount(0);
-  await expect(page.locator("#ingredients")).toContainText("16 g getrockneter Kombu");
+  await expect(page.locator("#ingredients")).toContainText(
+    "16 g getrockneter Kombu",
+  );
   await expect(page.locator("#ingredients")).toContainText("Weißweinreduktion");
   await expect(page.locator(".steps")).toContainText("Genau 30 ml");
   await page.getByText("Zeitplan berechnen").click();
@@ -525,7 +626,11 @@ test("Schweinebauch mit Dashi, Reduktion und Sous-vide-Timern", async ({ page },
   await expect(times.nth(6)).toContainText("07:50");
   await expect(times.last()).toContainText("20:00");
   await expect(page.locator("#modal")).toBeVisible();
-  expect(await page.locator("#modal").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(
+    await page
+      .locator("#modal")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
   await page.screenshot({ path: info.outputPath("schweinebauch.png") });
   await button(page.locator("#modal"), "Kochen starten").click();
   await expect(page.locator(".instruction").first()).toContainText("Kombu");
@@ -533,16 +638,85 @@ test("Schweinebauch mit Dashi, Reduktion und Sous-vide-Timern", async ({ page },
   await expect(page.locator("#guide")).toContainText("12:00:00");
 });
 
-test("Zwischengang zeigt Pulpo und Schweinebauch im Inhaltsverzeichnis und Filter", async ({ page }) => {
+test("Zwischengang zeigt Pulpo und Schweinebauch im Inhaltsverzeichnis und Filter", async ({
+  page,
+}) => {
   await button(page, "Zur Startseite").click();
   await page.locator(".start-cats button", { hasText: "Zwischengang" }).click();
-  await expect(button(page, "Zwischengang")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "Zwischengang")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   const cards = page.locator("article");
   await expect(cards).toHaveCount(2);
-  await expect(cards).toContainText(["Lauwarmer Pulpo-Salat", "Schweinebauch à la Chinoise"]);
+  await expect(cards).toContainText([
+    "Schweinebauch à la Chinoise",
+    "Lauwarmer Pulpo-Salat",
+  ]);
   await button(page, "Hauptgerichte").click();
   await expect(cards).toHaveCount(10);
   await expect(cards.filter({ hasText: "Schweinebauch" })).toHaveCount(0);
   await button(page, "Salate").click();
   await expect(cards.filter({ hasText: "Pulpo-Salat" })).toHaveCount(0);
+});
+
+test("Schnelles Abhaken verliert keinen Tipper", async ({ page }) => {
+  await button(page, "Kochen starten").click();
+  await expect(page.locator(".tick").first()).toBeVisible();
+  await page.evaluate(() => {
+    for (let i = 0; i < 4; i++) document.querySelectorAll(".tick")[i].click();
+  });
+  await expect(page.locator(".counter")).toHaveText(/^4 von/);
+  await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
+  await page.reload();
+  await expect(page.locator(".counter")).toHaveText(/^4 von/);
+});
+test("Speichert weiter, wenn das System die Datenbank trennt", async ({
+  page,
+}) => {
+  await page.evaluate(() => db.close());
+  await page.locator("#kitchen .shortcuts [data-page=shopping]").click();
+  await page.getByLabel("Artikel", { exact: true }).fill("Essig");
+  await button(page, "Hinzufügen").click();
+  await expect(page.locator("#storageError")).toBeHidden();
+  await expect(page.locator("body")).not.toHaveAttribute("aria-busy", "true");
+  await page.reload();
+  await page
+    .locator(".start-tiles button", { hasText: "Einkaufsliste" })
+    .click();
+  await expect(page.getByLabel("Essig", { exact: true })).toBeVisible();
+});
+test("Unlesbare Daten werden nicht überschrieben", async ({ page }) => {
+  const broken = { version: 2, recipes: null, items: [{ text: "Wichtig" }] };
+  await page.evaluate(
+    (state) => inStore("readwrite", (store) => store.put(state, "state")),
+    broken,
+  );
+  await page.reload();
+  await expect(page.locator("#storageError")).toBeVisible();
+  await page
+    .locator(".start-tiles button", { hasText: "Meine Rezepte" })
+    .click();
+  await page.locator("article .heart").first().click();
+  const kept = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const open = indexedDB.open("kochbuch", 1);
+        open.onsuccess = () => {
+          const get = open.result
+            .transaction("collection")
+            .objectStore("collection")
+            .get("state");
+          get.onsuccess = () => resolve(get.result);
+        };
+      }),
+  );
+  expect(kept).toEqual(broken);
+});
+test("Geänderte Portionszahl gilt sofort", async ({ page }) => {
+  await button(page, "Rezept ansehen").click();
+  await button(page, "Bearbeiten").click();
+  await page.getByLabel("Portionen").fill("6");
+  await button(page, "Rezept speichern").click();
+  await expect(page.locator("#count")).toHaveText("6 Portionen");
 });

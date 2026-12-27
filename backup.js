@@ -6,7 +6,14 @@ function makeBackup(state, now = new Date()) {
     app: BACKUP_APP,
     format: 1,
     savedAt: now.toISOString(),
-    data: { version: 2, recipes, items, mealsOnly, current, collectionRevision },
+    data: {
+      version: 2,
+      recipes,
+      items,
+      mealsOnly,
+      current,
+      collectionRevision,
+    },
   });
 }
 // Liest eine Sicherung und übernimmt nur bekannte Felder mit passendem Typ.
@@ -27,7 +34,10 @@ function parseBackup(text) {
   const optional = (value, ok) => value == null || ok(value);
   const ids = new Set();
   const cleanRecipe = (r) => {
-    check(r && /^[\w-]{1,64}$/.test(r.id) && !ids.has(r.id), "Kennung");
+    check(
+      isText(r?.id) && /^[\w-]{1,64}$/.test(r.id) && !ids.has(r.id),
+      "Kennung",
+    );
     ids.add(r.id);
     check(isText(r.title, 500) && r.title, "Titel");
     check(
@@ -44,15 +54,11 @@ function parseBackup(text) {
       "Bild",
     );
     check(
-      optional(r.photo, (p) =>
-        p === "assets/blumenburger.jpg" ||
-        p === "assets/cheeseburger.png" ||
-        p === "assets/bolognese.jpg" ||
-        p === "assets/schweinebauch.jpg" ||
-        p === "assets/wiener-schnitzel.jpg" ||
-        p === "assets/himmel-und-erde.jpg" ||
-        p === "assets/kalbsleber-berliner-art.jpg" ||
-        /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p),
+      optional(
+        r.photo,
+        (p) =>
+          /^assets\/[\w-]+\.(?:jpg|png|webp)$/.test(p) ||
+          /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p),
       ),
       "Foto",
     );
@@ -237,11 +243,8 @@ async function undoRestore() {
 // Tauscht Sammlung und Rückgängig-Stand in einem Schritt: entweder beides oder nichts.
 async function replaceCollection(next, previous, message) {
   try {
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction("collection", "readwrite");
-      tx.onabort = () => reject(tx.error);
-      tx.oncomplete = resolve;
-      const store = tx.objectStore("collection");
+    await saving;
+    await inStore("readwrite", (store) => {
       if (previous) store.put(previous, BEFORE_RESTORE);
       else store.delete(BEFORE_RESTORE);
       store.put(next, "state");

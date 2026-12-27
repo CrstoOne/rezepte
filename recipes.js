@@ -2294,7 +2294,7 @@ const collection = [
     portions: 4,
     unit: "Portion",
     minutes: 330,
-    photo: "assets/bolognese.jpg",
+    photo: "assets/bolognese.webp",
     ingredients: [
       "300 g grob gewolftes Rindfleisch",
       "200 g Schweinehackfleisch",
@@ -3099,7 +3099,7 @@ const collection = [
     portions: 4,
     unit: "Stück",
     minutes: 35,
-    photo: "assets/cheeseburger.png",
+    photo: "assets/cheeseburger.webp",
     ingredients: [
       "4 weiche Sesam-Buns (je ca. 85 g)",
       "600 g frisches, grob gewolftes Rinderhack (ca. 20 % Fett)",
@@ -3173,7 +3173,7 @@ const collection = [
     unit: "Portion",
     minutes: 6480,
     timeLabel: "ca. 4½ Tage",
-    photo: "assets/schweinebauch.jpg",
+    photo: "assets/schweinebauch.webp",
     notes: "",
     ingredients: [
       "1600 ml kaltes Wasser",
@@ -3362,7 +3362,7 @@ const collection = [
     portions: 4,
     unit: "Portion",
     minutes: 75,
-    photo: "assets/wiener-schnitzel.jpg",
+    photo: "assets/wiener-schnitzel.webp",
     ingredients: [
       "500 g festkochende Kartoffeln, z. B. Sieglinde",
       "100 ml kräftige Rinderbrühe",
@@ -3460,7 +3460,7 @@ const collection = [
     portions: 4,
     unit: "Portion",
     minutes: 50,
-    photo: "assets/himmel-und-erde.jpg",
+    photo: "assets/himmel-und-erde.webp",
     ingredients: [
       "1 kg mehligkochende Kartoffeln",
       "150 ml Vollmilch",
@@ -3549,7 +3549,7 @@ const collection = [
     portions: 4,
     unit: "Portion",
     minutes: 45,
-    photo: "assets/kalbsleber-berliner-art.jpg",
+    photo: "assets/kalbsleber-berliner-art.webp",
     ingredients: [
       "600 g frische Kalbsleber, küchenfertig pariert",
       "3 EL Mehl",
