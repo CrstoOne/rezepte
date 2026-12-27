@@ -35,7 +35,11 @@ function parseBackup(text) {
   const ids = new Set();
   const cleanRecipe = (r) => {
     check(
-      isText(r?.id) && /^[\w-]{1,64}$/.test(r.id) && !ids.has(r.id),
+      isText(r?.id) &&
+        /^[\w-]{1,64}$/.test(r.id) &&
+        // „constructor“ und Ähnliches träfe eingebaute Eigenschaften.
+        !(r.id in {}) &&
+        !ids.has(r.id),
       "Kennung",
     );
     ids.add(r.id);
@@ -242,18 +246,21 @@ async function undoRestore() {
 }
 // Tauscht Sammlung und Rückgängig-Stand in einem Schritt: entweder beides oder nichts.
 async function replaceCollection(next, previous, message) {
+  let ready;
   try {
+    // Zuerst umstellen: Scheitert das, ist noch nichts gespeichert.
+    ready = migrate(structuredClone(next), collection);
     await saving;
     await inStore("readwrite", (store) => {
       if (previous) store.put(previous, BEFORE_RESTORE);
       else store.delete(BEFORE_RESTORE);
-      store.put(next, "state");
+      store.put(ready, "state");
     });
   } catch {
     notify("Das hat nicht geklappt. Deine Sammlung ist unverändert.");
     return;
   }
-  data = migrate(next, collection);
+  data = ready;
   selected = undefined;
   tabs?.postMessage("saved");
   modal.close();

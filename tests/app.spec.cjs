@@ -720,3 +720,26 @@ test("Geänderte Portionszahl gilt sofort", async ({ page }) => {
   await button(page, "Rezept speichern").click();
   await expect(page.locator("#count")).toHaveText("6 Portionen");
 });
+test("Eine manipulierte Sicherung wird abgelehnt und legt nichts lahm", async ({
+  page,
+}) => {
+  const result = await page.evaluate(async () => {
+    const state = structuredClone(data);
+    state.recipes[0].id = "constructor";
+    let rejected = false;
+    try {
+      parseBackup(makeBackup(state));
+    } catch {
+      rejected = true;
+    }
+    // Auch wenn die Umstellung scheitert, bleibt die Sammlung unverändert.
+    await replaceCollection({ ...state, version: 2 }, data, "Eingelesen").catch(
+      () => {},
+    );
+    return { rejected, stored: await load() };
+  });
+  expect(result.rejected).toBe(true);
+  expect(result.stored?.recipes?.[0].id).not.toBe("constructor");
+  await page.reload();
+  await expect(page.locator("#storageError")).toBeHidden();
+});
