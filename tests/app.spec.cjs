@@ -896,3 +896,12 @@ test("Auf sehr schmalen Geräten ragt nichts über den Rand", async ({
     expect(width, target).toBe(320);
   }
 });
+test("Die Zutatenspalte beim Kochen ist per Tastatur erreichbar", async ({
+  page,
+}) => {
+  await button(page, "Kochen starten").click();
+  await expect(page.locator("#home .ingredient-list")).toHaveAttribute(
+    "tabindex",
+    "0",
+  );
+});

@@ -277,7 +277,7 @@ function renderKitchen() {
     <button class="iconBtn" ${showDetails} aria-label="Zum Rezept">${icon("book-open")}</button></div>
     <div class="cooking-hero">${photo(r)}<strong>${title}</strong></div>
     <div class="section"><h2>Zutaten</h2><button class="portion-link" ${showDetails}>${portions(r, state.servings)}${icon("pencil")}</button></div>
-    <ul class="ingredient-list">${ingredientList(r, state.servings)}</ul>`
+    <ul class="ingredient-list" tabindex="0" aria-label="Zutaten">${ingredientList(r, state.servings)}</ul>`
       : `
     <div class="home-head"><h1><button class="to-start" data-page="start" aria-label="Zur Startseite" title="Zur Startseite">${icon("arrow-left")}</button>Heute kochen</h1>
       <div class="shortcuts">
