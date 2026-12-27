@@ -895,8 +895,8 @@ function editor(existing) {
         <label>Gesamtzeit (Min.)<input type="number" name="minutes" min="1" max="99999" required value="${r.minutes}"></label>
         <label>Portionen<input type="number" name="portions" min="1" max="999" required value="${r.portions}"></label>
       </div>
-      <label>Zutaten <small>Eine pro Zeile, Menge zuerst</small><textarea name="ingredients" rows="4" required placeholder="Menge und Zutat">${escapeHtml(r.ingredients.join("\n"))}</textarea></label>
-      <label>Zubereitung <small>Ein Schritt pro Zeile</small><textarea name="steps" rows="4" required placeholder="Spaghetti in Salzwasser kochen …">${escapeHtml(r.steps.join("\n"))}</textarea></label>
+      <label>Zutaten <small>Eine pro Zeile, Menge zuerst</small><textarea name="ingredients" rows="4" maxlength="20000" required placeholder="Menge und Zutat">${escapeHtml(r.ingredients.join("\n"))}</textarea></label>
+      <label>Zubereitung <small>Ein Schritt pro Zeile</small><textarea name="steps" rows="4" maxlength="20000" required placeholder="Spaghetti in Salzwasser kochen …">${escapeHtml(r.steps.join("\n"))}</textarea></label>
       ${r.stations ? "<small>Wenn du die Zubereitung änderst, werden die Kochphasen aus den neuen Zeilen gebildet. Individuelle Ablaufhinweise und der Kochfortschritt werden dabei zurückgesetzt.</small>" : ""}
       <label>${r.photo || r.tile != null ? "Foto ersetzen" : "Foto hinzufügen"} <small>Optional</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
       <p class="danger" role="alert" id="formError" hidden></p>

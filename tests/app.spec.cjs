@@ -807,3 +807,13 @@ test("Esc verwirft Eingaben nie ohne Rückfrage", async ({ page }) => {
   }
   await expect(page.getByLabel("Rezeptname")).toHaveValue("Mein Rezept");
 });
+test("Eingaben im Editor bleiben so lang, wie eine Sicherung sie einliest", async ({
+  page,
+}) => {
+  await page.evaluate(() => editor());
+  for (const name of ["ingredients", "steps"])
+    await expect(page.locator(`[name=${name}]`)).toHaveAttribute(
+      "maxlength",
+      "20000",
+    );
+});
