@@ -537,3 +537,10 @@ input::file-selector-button {
   font-size: 14px;
   color: var(--wine);
 }
+
+@media (max-width: 340px) {
+  nav button {
+    font-size: 12px;
+    gap: 3px;
+  }
+}

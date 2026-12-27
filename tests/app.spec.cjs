@@ -883,3 +883,16 @@ test("Beim Abhaken bleibt das Rezept fest, auch wenn ein neues dazukommt", async
   });
   expect(active).toBe("erstes");
 });
+test("Auf sehr schmalen Geräten ragt nichts über den Rand", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => addItems(Array(12).fill("Salz")));
+  for (const target of ["start", "kitchen", "recipes", "shopping"]) {
+    const width = await page.evaluate((target) => {
+      navigate(target);
+      return document.documentElement.scrollWidth;
+    }, target);
+    expect(width, target).toBe(320);
+  }
+});
