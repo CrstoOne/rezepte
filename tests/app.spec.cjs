@@ -905,3 +905,22 @@ test("Die Zutatenspalte beim Kochen ist per Tastatur erreichbar", async ({
     "0",
   );
 });
+test("Löschen und Zurücksetzen haben genug Tippfläche", async ({ page }) => {
+  const size = async (locator) => {
+    const box = await locator.boundingBox();
+    return Math.min(box.width, box.height);
+  };
+  await button(page, "Rezept ansehen").click();
+  expect(await size(button(page, "Löschen"))).toBeGreaterThanOrEqual(40);
+  await button(page.locator("#modal"), "Kochen starten").click();
+  expect(
+    await size(button(page, "Fortschritt zurücksetzen")),
+  ).toBeGreaterThanOrEqual(36);
+  await page.evaluate(() => {
+    addItems(["Salz"]);
+    navigate("shopping");
+  });
+  expect(await size(button(page, "Erledigte löschen"))).toBeGreaterThanOrEqual(
+    40,
+  );
+});

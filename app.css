@@ -510,6 +510,13 @@ textarea {
   color: #b13c23;
   font-size: 14px;
 }
+button.danger {
+  min-height: 44px;
+}
+/* Größere Tippfläche, ohne die Zeile höher zu machen */
+.section > button.danger {
+  margin-block: -12px;
+}
 #storageError {
   padding-bottom: 20px;
 }
@@ -1593,7 +1600,8 @@ body:has(#timers:not([hidden])) #toast {
     font-size: 12px;
   }
   .guide-head .iconBtn {
-    width: 28px;
+    flex: none;
+    width: 36px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
