@@ -1,22 +1,43 @@
-name: Auf GitHub Pages veröffentlichen
+name: Testen und auf GitHub Pages veröffentlichen
 
 on:
   push:
     branches: [main]
+  # Pull Requests werden nur getestet, nicht veröffentlicht.
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+      - name: Rezepte, Mengen und Sicherung testen
+        run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: App im Browser testen
+        run: npm run test:browser
+
+  deploy:
+    # Schlägt ein Test fehl, wird nichts veröffentlicht.
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

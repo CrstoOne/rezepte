@@ -22,7 +22,7 @@ Die Dashi folgt dem [Grundrezept von Kikkoman](https://www.kikkoman.com/en/cookb
 
 ## Online öffnen
 
-Nach jedem Merge in `main` veröffentlicht GitHub Actions die App automatisch auf GitHub Pages unter https://crstoone.github.io/rezepte/. Rezepte, Favoriten und Einkaufsliste bleiben auch dort nur im jeweiligen Browser gespeichert. Nach dem ersten Besuch startet die App auch ohne Netz.
+Nach jedem Merge in `main` testet GitHub Actions die App und veröffentlicht sie danach automatisch auf GitHub Pages unter https://crstoone.github.io/rezepte/. Rezepte, Favoriten und Einkaufsliste bleiben auch dort nur im jeweiligen Browser gespeichert. Nach dem ersten Besuch startet die App auch ohne Netz. Schlägt ein Test fehl, bleibt die bisherige Version online. Auch jeder Pull Request wird getestet.
 
 ## Lokal starten
 
