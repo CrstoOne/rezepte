@@ -125,6 +125,7 @@ Keine Funde.
 ### E5 Tests laufen nicht automatisch
 - **Szenario (bestätigt):** Der Workflow veröffentlicht nach jedem Merge, ohne die Tests auszuführen.
 - **Lösung:** Tests im Workflow vor die Veröffentlichung setzen.
+- **Status:** umgesetzt. Tests laufen bei jedem Pull Request und vor jeder Veröffentlichung.
 
 ## Verworfen
 
