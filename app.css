@@ -683,8 +683,9 @@ ol li::before {
 }
 #toast {
   position: fixed;
-  bottom: 30px;
-  left: 50%;
+  inset: auto auto 30px 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   padding: 14px 20px;
   border-radius: 3px;

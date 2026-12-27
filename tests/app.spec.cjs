@@ -771,3 +771,27 @@ test("Unlesbare Daten: keine falsche Sicherung, Einlesen hebt sie auf", async ({
   const kept = await page.evaluate(() => load("vor-sicherung"));
   expect(kept.items[0].text).toBe("Wichtig");
 });
+test("Ablaufender Timer meldet sich auch über einem offenen Fenster", async ({
+  page,
+}) => {
+  await button(page, "Rezept ansehen").click();
+  const onTop = await page.evaluate(() => {
+    data.timers = [
+      {
+        id: "t1",
+        recipe: data.current,
+        key: "0-0",
+        label: "Nudeln",
+        end: Date.now() - 1,
+      },
+    ];
+    renderTimers();
+    tickTimers();
+    const toast = $("#toast");
+    const visible = getComputedStyle(toast).display !== "none";
+    return { visible, layer: toast.matches(":popover-open") };
+  });
+  expect(onTop).toEqual({ visible: true, layer: true });
+  await expect(page.locator("#toast")).toHaveText("Nudeln · Timer abgelaufen");
+  await expect(page.locator("#toast")).toBeHidden({ timeout: 4000 });
+});

@@ -169,9 +169,16 @@ function setHtml(element, html) {
 }
 function notify(text) {
   clearTimeout(timer);
-  $("#toast").textContent = text;
-  $("#toast").hidden = false;
-  timer = setTimeout(() => ($("#toast").hidden = true), 2400);
+  const toast = $("#toast");
+  toast.textContent = text;
+  toast.hidden = false;
+  // Als Popover liegt die Meldung auch über einem offenen Fenster. Neu öffnen
+  // holt sie nach vorn. Ältere Browser zeigen sie wie bisher.
+  if (toast.showPopover) {
+    toast.hidePopover();
+    toast.showPopover();
+  }
+  timer = setTimeout(() => (toast.hidden = true), 2400);
 }
 
 function photo(r, lazy = false) {
