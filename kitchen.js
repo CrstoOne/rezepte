@@ -418,6 +418,7 @@ async function kitchenAction(button) {
       progress.hot = true;
       break;
     case "tick": {
+      data.current = r.id;
       data.cooking = progress.started = true;
       const done = progress.done;
       if (/vorheizen/i.test(task.body)) progress.hot = false;
@@ -458,6 +459,7 @@ async function kitchenAction(button) {
       );
     case "timer": {
       if (data.timers.some((t) => t.recipe === r.id && t.key === key)) return;
+      data.current = r.id;
       data.cooking = progress.started = true;
       startChime();
       data.timers.push({

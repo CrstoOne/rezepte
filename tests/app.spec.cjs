@@ -864,3 +864,22 @@ test("Der Tastaturfokus bleibt nach einer Aktion an seinem Platz", async ({
   await page.keyboard.press("Enter");
   await expect(button(page, "Entfernen – Öl")).toBeFocused();
 });
+test("Beim Abhaken bleibt das Rezept fest, auch wenn ein neues dazukommt", async ({
+  page,
+}) => {
+  const active = await page.evaluate(() => {
+    const recipe = (id) => ({
+      ...data.recipes[0],
+      id,
+      title: id,
+      stations: null,
+    });
+    data.recipes = [recipe("erstes")];
+    data.current = undefined;
+    render();
+    $(".tick").click();
+    data.recipes.unshift(recipe("zweites"));
+    return activeRecipe().id;
+  });
+  expect(active).toBe("erstes");
+});
