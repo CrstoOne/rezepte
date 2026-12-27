@@ -795,3 +795,15 @@ test("Ablaufender Timer meldet sich auch über einem offenen Fenster", async ({
   await expect(page.locator("#toast")).toHaveText("Nudeln · Timer abgelaufen");
   await expect(page.locator("#toast")).toBeHidden({ timeout: 4000 });
 });
+test("Esc verwirft Eingaben nie ohne Rückfrage", async ({ page }) => {
+  await page.evaluate(() => editor());
+  await page.keyboard.type("Mein Rezept");
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#modal")).toBeVisible();
+    await expect(page.locator("#confirm")).toBeVisible({
+      visible: i % 2 === 0,
+    });
+  }
+  await expect(page.getByLabel("Rezeptname")).toHaveValue("Mein Rezept");
+});

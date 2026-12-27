@@ -717,6 +717,15 @@ function dismiss() {
     confirmAction("Änderungen verwerfen?", "Verwerfen", () => modal.close());
   else modal.close();
 }
+// Nach mehrmaligem Esc schließt der Browser Fenster sonst ohne Rückfrage.
+document.addEventListener("keydown", (e) => {
+  const confirm = $("#confirm");
+  if (e.key !== "Escape" || e.isComposing || !(confirm.open || modal.open))
+    return;
+  e.preventDefault();
+  if (confirm.open) confirm.close();
+  else dismiss();
+});
 modal.oncancel = (e) => {
   e.preventDefault();
   dismiss();
