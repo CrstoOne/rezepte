@@ -35,7 +35,11 @@ function parseBackup(text) {
   const ids = new Set();
   const cleanRecipe = (r) => {
     check(
-      isText(r?.id) && /^[\w-]{1,64}$/.test(r.id) && !ids.has(r.id),
+      isText(r?.id) &&
+        /^[\w-]{1,64}$/.test(r.id) &&
+        // „constructor“ und Ähnliches träfe eingebaute Eigenschaften.
+        !(r.id in {}) &&
+        !ids.has(r.id),
       "Kennung",
     );
     ids.add(r.id);
@@ -179,6 +183,13 @@ async function backupDialog() {
   $("#backupFile").onchange = readBackup;
 }
 async function saveBackup() {
+  if (unreadable) {
+    const error = $("#backupError");
+    error.textContent =
+      "Die App kann deine Sammlung gerade nicht lesen und deshalb nicht sichern. Schließe die App ganz und öffne sie neu.";
+    error.hidden = false;
+    return;
+  }
   const name =
     "signature-dish-" + new Date().toLocaleDateString("sv-SE") + ".json";
   const file = new File([makeBackup(data)], name, { type: "application/json" });
@@ -242,18 +253,30 @@ async function undoRestore() {
 }
 // Tauscht Sammlung und Rückgängig-Stand in einem Schritt: entweder beides oder nichts.
 async function replaceCollection(next, previous, message) {
+  const connected = db;
+  let ready;
   try {
+    // Zuerst umstellen: Scheitert das, ist noch nichts gespeichert.
+    ready = migrate(structuredClone(next), collection);
     await saving;
     await inStore("readwrite", (store) => {
-      if (previous) store.put(previous, BEFORE_RESTORE);
+      if (previous && unreadable) {
+        // Den gespeicherten Stand aufheben, nicht die angezeigte Startsammlung.
+        const stored = store.get("state");
+        stored.onsuccess = () => store.put(stored.result, BEFORE_RESTORE);
+      } else if (previous) store.put(previous, BEFORE_RESTORE);
       else store.delete(BEFORE_RESTORE);
-      store.put(next, "state");
+      store.put(ready, "state");
     });
   } catch {
+    // War das Speichern gesperrt, bleibt es gesperrt.
+    db = connected && db;
     notify("Das hat nicht geklappt. Deine Sammlung ist unverändert.");
     return;
   }
-  data = migrate(next, collection);
+  data = ready;
+  unreadable = false;
+  $("#storageError").hidden = true;
   selected = undefined;
   tabs?.postMessage("saved");
   modal.close();

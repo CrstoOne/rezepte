@@ -19,6 +19,9 @@ for (const node of document.querySelectorAll("[data-icon]"))
   node.outerHTML = icon(node.dataset.icon);
 
 let db;
+// Die gespeicherte Sammlung ist da, ließ sich aber nicht lesen. Angezeigt wird
+// dann nur die Startsammlung.
+let unreadable = false;
 let data = migrate(null, collection);
 const APP_NAME = "Signature Dish";
 const PULPO_IMAGE = "assets/pulpo/dish.webp";
@@ -79,6 +82,7 @@ async function start() {
   } catch {
     // Nichts mehr speichern, sonst würde die Startsammlung die vorhandenen
     // Daten überschreiben, die gerade nicht lesbar sind.
+    unreadable = Boolean(db);
     db = null;
     $("#storageError").hidden = false;
   }
@@ -89,7 +93,12 @@ async function start() {
   if (page === "kitchen") resumeSteps(activeRecipe());
   tabs?.addEventListener("message", syncTab);
   addEventListener("popstate", goBack);
-  document.addEventListener("click", handleClick);
+  document.addEventListener("click", (e) => {
+    const button = e.target.closest("button");
+    const focused = button && button === document.activeElement;
+    handleClick(e);
+    if (focused) keepFocus(button);
+  });
   setInterval(tickTimers, 500);
   document.addEventListener("visibilitychange", () => {
     tickTimers();
@@ -165,9 +174,16 @@ function setHtml(element, html) {
 }
 function notify(text) {
   clearTimeout(timer);
-  $("#toast").textContent = text;
-  $("#toast").hidden = false;
-  timer = setTimeout(() => ($("#toast").hidden = true), 2400);
+  const toast = $("#toast");
+  toast.textContent = text;
+  toast.hidden = false;
+  // Als Popover liegt die Meldung auch über einem offenen Fenster. Neu öffnen
+  // holt sie nach vorn. Ältere Browser zeigen sie wie bisher.
+  if (toast.showPopover) {
+    toast.hidePopover();
+    toast.showPopover();
+  }
+  timer = setTimeout(() => (toast.hidden = true), 2400);
 }
 
 function photo(r, lazy = false) {
@@ -706,6 +722,15 @@ function dismiss() {
     confirmAction("Änderungen verwerfen?", "Verwerfen", () => modal.close());
   else modal.close();
 }
+// Nach mehrmaligem Esc schließt der Browser Fenster sonst ohne Rückfrage.
+document.addEventListener("keydown", (e) => {
+  const confirm = $("#confirm");
+  if (e.key !== "Escape" || e.isComposing || !(confirm.open || modal.open))
+    return;
+  e.preventDefault();
+  if (confirm.open) confirm.close();
+  else dismiss();
+});
 modal.oncancel = (e) => {
   e.preventDefault();
   dismiss();
@@ -849,7 +874,11 @@ async function photoData(file) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(img.width * factor));
   canvas.height = Math.max(1, Math.round(img.height * factor));
-  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext("2d");
+  // JPEG kennt keine Transparenz, durchsichtige Stellen würden schwarz.
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(img, 0, 0, canvas.width, canvas.height);
   img.close();
   return canvas.toDataURL("image/jpeg", 0.85);
 }
@@ -875,8 +904,8 @@ function editor(existing) {
         <label>Gesamtzeit (Min.)<input type="number" name="minutes" min="1" max="99999" required value="${r.minutes}"></label>
         <label>Portionen<input type="number" name="portions" min="1" max="999" required value="${r.portions}"></label>
       </div>
-      <label>Zutaten <small>Eine pro Zeile, Menge zuerst</small><textarea name="ingredients" rows="4" required placeholder="Menge und Zutat">${escapeHtml(r.ingredients.join("\n"))}</textarea></label>
-      <label>Zubereitung <small>Ein Schritt pro Zeile</small><textarea name="steps" rows="4" required placeholder="Spaghetti in Salzwasser kochen …">${escapeHtml(r.steps.join("\n"))}</textarea></label>
+      <label>Zutaten <small>Eine pro Zeile, Menge zuerst</small><textarea name="ingredients" rows="4" maxlength="20000" required placeholder="Menge und Zutat">${escapeHtml(r.ingredients.join("\n"))}</textarea></label>
+      <label>Zubereitung <small>Ein Schritt pro Zeile</small><textarea name="steps" rows="4" maxlength="20000" required placeholder="Spaghetti in Salzwasser kochen …">${escapeHtml(r.steps.join("\n"))}</textarea></label>
       ${r.stations ? "<small>Wenn du die Zubereitung änderst, werden die Kochphasen aus den neuen Zeilen gebildet. Individuelle Ablaufhinweise und der Kochfortschritt werden dabei zurückgesetzt.</small>" : ""}
       <label>${r.photo || r.tile != null ? "Foto ersetzen" : "Foto hinzufügen"} <small>Optional</small><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
       <p class="danger" role="alert" id="formError" hidden></p>
@@ -989,6 +1018,18 @@ $("#items").onchange = async (e) => {
   $("#items input[data-index='" + i + "']").focus({ preventScroll: true });
   await save();
 };
+// Wurde der gedrückte Knopf neu gezeichnet, geht der Fokus auf seinen
+// Nachfolger. Sonst fängt die Tastaturbedienung wieder ganz oben an.
+function keepFocus({ dataset }) {
+  if (!dataset.action || document.activeElement !== document.body) return;
+  const buttons = [
+    ...document.querySelectorAll(`button[data-action="${dataset.action}"]`),
+  ].filter((b) => b.offsetParent && !b.disabled);
+  const same = buttons.find((b) =>
+    ["id", "index", "timer", "key"].every((k) => b.dataset[k] === dataset[k]),
+  );
+  (same || buttons.at(-1))?.focus({ preventScroll: true });
+}
 async function handleClick(e) {
   const button = e.target.closest("button");
   if (!button) return;

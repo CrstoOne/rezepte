@@ -720,3 +720,221 @@ test("Geänderte Portionszahl gilt sofort", async ({ page }) => {
   await button(page, "Rezept speichern").click();
   await expect(page.locator("#count")).toHaveText("6 Portionen");
 });
+test("Eine manipulierte Sicherung wird abgelehnt und legt nichts lahm", async ({
+  page,
+}) => {
+  const result = await page.evaluate(async () => {
+    const state = structuredClone(data);
+    state.recipes[0].id = "constructor";
+    let rejected = false;
+    try {
+      parseBackup(makeBackup(state));
+    } catch {
+      rejected = true;
+    }
+    // Auch wenn die Umstellung scheitert, bleibt die Sammlung unverändert.
+    await replaceCollection({ ...state, version: 2 }, data, "Eingelesen").catch(
+      () => {},
+    );
+    return { rejected, stored: await load() };
+  });
+  expect(result.rejected).toBe(true);
+  expect(result.stored?.recipes?.[0].id).not.toBe("constructor");
+  await page.reload();
+  await expect(page.locator("#storageError")).toBeHidden();
+});
+test("Unlesbare Daten: keine falsche Sicherung, Einlesen hebt sie auf", async ({
+  page,
+}) => {
+  const backup = await page.evaluate(() => makeBackup(data));
+  await page.evaluate(() =>
+    inStore("readwrite", (store) =>
+      store.put(
+        { version: 2, recipes: null, items: [{ text: "Wichtig" }] },
+        "state",
+      ),
+    ),
+  );
+  await page.reload();
+  await expect(page.locator("#storageError")).toBeVisible();
+  await button(page, "Sammlung sichern Noch nie gesichert").click();
+  await button(page, "Sicherung speichern").click();
+  await expect(page.locator("#backupError")).toContainText("nicht lesen");
+  await page.locator("#backupFile").setInputFiles({
+    name: "sicherung.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(backup),
+  });
+  await button(page, "Ersetzen").click();
+  await expect(page.locator("#toast")).toHaveText("Sicherung eingelesen");
+  await expect(page.locator("#storageError")).toBeHidden();
+  const kept = await page.evaluate(() => load("vor-sicherung"));
+  expect(kept.items[0].text).toBe("Wichtig");
+});
+test("Ablaufender Timer meldet sich auch über einem offenen Fenster", async ({
+  page,
+}) => {
+  await button(page, "Rezept ansehen").click();
+  const onTop = await page.evaluate(() => {
+    data.timers = [
+      {
+        id: "t1",
+        recipe: data.current,
+        key: "0-0",
+        label: "Nudeln",
+        end: Date.now() - 1,
+      },
+    ];
+    renderTimers();
+    tickTimers();
+    const toast = $("#toast");
+    const visible = getComputedStyle(toast).display !== "none";
+    return { visible, layer: toast.matches(":popover-open") };
+  });
+  expect(onTop).toEqual({ visible: true, layer: true });
+  await expect(page.locator("#toast")).toHaveText("Nudeln · Timer abgelaufen");
+  await expect(page.locator("#toast")).toBeHidden({ timeout: 4000 });
+});
+test("Esc verwirft Eingaben nie ohne Rückfrage", async ({ page }) => {
+  await page.evaluate(() => editor());
+  await page.keyboard.type("Mein Rezept");
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#modal")).toBeVisible();
+    await expect(page.locator("#confirm")).toBeVisible({
+      visible: i % 2 === 0,
+    });
+  }
+  await expect(page.getByLabel("Rezeptname")).toHaveValue("Mein Rezept");
+});
+test("Eingaben im Editor bleiben so lang, wie eine Sicherung sie einliest", async ({
+  page,
+}) => {
+  await page.evaluate(() => editor());
+  for (const name of ["ingredients", "steps"])
+    await expect(page.locator(`[name=${name}]`)).toHaveAttribute(
+      "maxlength",
+      "20000",
+    );
+});
+test("Transparente Fotos bekommen einen weißen Hintergrund", async ({
+  page,
+}) => {
+  const pixel = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(20, 20);
+    canvas.getContext("2d");
+    const png = await canvas.convertToBlob({ type: "image/png" });
+    const image = new Image();
+    image.src = await photoData(png);
+    await image.decode();
+    const context = document.createElement("canvas").getContext("2d");
+    context.drawImage(image, 0, 0);
+    return [...context.getImageData(5, 5, 1, 1).data];
+  });
+  expect(pixel).toEqual([255, 255, 255, 255]);
+});
+test("Der Tastaturfokus bleibt nach einer Aktion an seinem Platz", async ({
+  page,
+}) => {
+  const focused = () =>
+    page.evaluate(() => ({ ...document.activeElement.dataset }));
+  await page.locator(".random").focus();
+  await page.keyboard.press("Enter");
+  expect((await focused()).action).toBe("shuffle");
+  await page.evaluate(() => {
+    data.timers = [
+      {
+        id: "t1",
+        recipe: data.current,
+        key: "0-0",
+        label: "Nudeln",
+        end: Date.now() + 1e6,
+      },
+    ];
+    render();
+  });
+  await button(page, "Pausieren").focus();
+  await page.keyboard.press("Enter");
+  expect((await focused()).action).toBe("timerToggle");
+  await page.evaluate(() => {
+    addItems(["Salz", "Öl", "Mehl"]);
+    navigate("shopping");
+  });
+  await button(page, "Entfernen – Salz").focus();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Entfernen – Öl")).toBeFocused();
+});
+test("Beim Abhaken bleibt das Rezept fest, auch wenn ein neues dazukommt", async ({
+  page,
+}) => {
+  const active = await page.evaluate(() => {
+    const recipe = (id) => ({
+      ...data.recipes[0],
+      id,
+      title: id,
+      stations: null,
+    });
+    data.recipes = [recipe("erstes")];
+    data.current = undefined;
+    render();
+    $(".tick").click();
+    data.recipes.unshift(recipe("zweites"));
+    return activeRecipe().id;
+  });
+  expect(active).toBe("erstes");
+});
+test("Auf sehr schmalen Geräten ragt nichts über den Rand", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => addItems(Array(12).fill("Salz")));
+  for (const target of ["start", "kitchen", "recipes", "shopping"]) {
+    const width = await page.evaluate((target) => {
+      navigate(target);
+      return document.documentElement.scrollWidth;
+    }, target);
+    expect(width, target).toBe(320);
+  }
+});
+test("Die Zutatenspalte beim Kochen ist per Tastatur erreichbar", async ({
+  page,
+}) => {
+  await button(page, "Kochen starten").click();
+  await expect(page.locator("#home .ingredient-list")).toHaveAttribute(
+    "tabindex",
+    "0",
+  );
+});
+test("Löschen und Zurücksetzen haben genug Tippfläche", async ({ page }) => {
+  const size = async (locator) => {
+    const box = await locator.boundingBox();
+    return Math.min(box.width, box.height);
+  };
+  await button(page, "Rezept ansehen").click();
+  expect(await size(button(page, "Löschen"))).toBeGreaterThanOrEqual(40);
+  await button(page.locator("#modal"), "Kochen starten").click();
+  expect(
+    await size(button(page, "Fortschritt zurücksetzen")),
+  ).toBeGreaterThanOrEqual(36);
+  await page.evaluate(() => {
+    addItems(["Salz"]);
+    navigate("shopping");
+  });
+  expect(await size(button(page, "Erledigte löschen"))).toBeGreaterThanOrEqual(
+    40,
+  );
+});
+test("Die leere Küche hat eine Überschrift und einen Weg zur Startseite", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    data.recipes = [];
+    data.current = undefined;
+    render();
+  });
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Heute kochen" }),
+  ).toBeVisible();
+  await button(page, "Zur Startseite").click();
+  await expect(page.locator("#start")).toBeVisible();
+});

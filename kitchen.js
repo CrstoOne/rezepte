@@ -252,16 +252,23 @@ function renderKitchen() {
     guide = $("#guide");
   $("#kitchen").classList.toggle("running", data.cooking);
   guide.hidden = !r;
+  const head = `<div class="home-head"><h1><button class="to-start" data-page="start" aria-label="Zur Startseite" title="Zur Startseite">${icon("arrow-left")}</button>Heute kochen</h1>
+      <div class="shortcuts">
+       <button data-page="shopping" aria-label="Einkaufsliste" title="Einkaufsliste">${icon("shopping-basket")}${data.items.some((it) => !it.done) ? "<b></b>" : ""}</button>
+       <button data-action="new" aria-label="Neues Rezept" title="Neues Rezept">${icon("plus")}</button>
+      </div>
+    </div>`;
   if (!r) {
     setHtml(
       home,
-      empty(
-        "book-open",
-        "Heute kochen",
-        "Füge ein eigenes Rezept hinzu.",
-        "new",
-        "Neues Rezept",
-      ) + '<button class="outline" data-page="shopping">Einkaufsliste</button>',
+      head +
+        empty(
+          "book-open",
+          "Dein erstes Rezept",
+          "Füge ein eigenes Rezept hinzu.",
+          "new",
+          "Neues Rezept",
+        ),
     );
     return;
   }
@@ -277,14 +284,9 @@ function renderKitchen() {
     <button class="iconBtn" ${showDetails} aria-label="Zum Rezept">${icon("book-open")}</button></div>
     <div class="cooking-hero">${photo(r)}<strong>${title}</strong></div>
     <div class="section"><h2>Zutaten</h2><button class="portion-link" ${showDetails}>${portions(r, state.servings)}${icon("pencil")}</button></div>
-    <ul class="ingredient-list">${ingredientList(r, state.servings)}</ul>`
+    <ul class="ingredient-list" tabindex="0" aria-label="Zutaten">${ingredientList(r, state.servings)}</ul>`
       : `
-    <div class="home-head"><h1><button class="to-start" data-page="start" aria-label="Zur Startseite" title="Zur Startseite">${icon("arrow-left")}</button>Heute kochen</h1>
-      <div class="shortcuts">
-       <button data-page="shopping" aria-label="Einkaufsliste" title="Einkaufsliste">${icon("shopping-basket")}${data.items.some((it) => !it.done) ? "<b></b>" : ""}</button>
-       <button data-action="new" aria-label="Neues Rezept" title="Neues Rezept">${icon("plus")}</button>
-      </div>
-    </div>
+    ${head}
     <button class="hero-photo" ${showDetails} aria-label="Rezept ansehen">${photo(r)}</button>
     <button class="hero-name" ${showDetails}>${title}</button>
     <div class="facts">${escapeHtml(r.timeLabel || duration(r.minutes))}<span>•</span>${portions(r, state.servings)}</div>
@@ -418,6 +420,7 @@ async function kitchenAction(button) {
       progress.hot = true;
       break;
     case "tick": {
+      data.current = r.id;
       data.cooking = progress.started = true;
       const done = progress.done;
       if (/vorheizen/i.test(task.body)) progress.hot = false;
@@ -458,6 +461,7 @@ async function kitchenAction(button) {
       );
     case "timer": {
       if (data.timers.some((t) => t.recipe === r.id && t.key === key)) return;
+      data.current = r.id;
       data.cooking = progress.started = true;
       startChime();
       data.timers.push({

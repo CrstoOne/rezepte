@@ -510,6 +510,13 @@ textarea {
   color: #b13c23;
   font-size: 14px;
 }
+button.danger {
+  min-height: 44px;
+}
+/* Größere Tippfläche, ohne die Zeile höher zu machen */
+.section > button.danger {
+  margin-block: -12px;
+}
 #storageError {
   padding-bottom: 20px;
 }
@@ -683,8 +690,9 @@ ol li::before {
 }
 #toast {
   position: fixed;
-  bottom: 30px;
-  left: 50%;
+  inset: auto auto 30px 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   padding: 14px 20px;
   border-radius: 3px;
@@ -1503,6 +1511,9 @@ body:has(#timers:not([hidden])) #toast {
     width: min(100%, 550px);
     padding: 0;
   }
+  .inKitchen #storageError {
+    padding: 16px 20px;
+  }
   #kitchen {
     display: block;
   }
@@ -1592,7 +1603,8 @@ body:has(#timers:not([hidden])) #toast {
     font-size: 12px;
   }
   .guide-head .iconBtn {
-    width: 28px;
+    flex: none;
+    width: 36px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
