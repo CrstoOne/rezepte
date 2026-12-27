@@ -743,3 +743,31 @@ test("Eine manipulierte Sicherung wird abgelehnt und legt nichts lahm", async ({
   await page.reload();
   await expect(page.locator("#storageError")).toBeHidden();
 });
+test("Unlesbare Daten: keine falsche Sicherung, Einlesen hebt sie auf", async ({
+  page,
+}) => {
+  const backup = await page.evaluate(() => makeBackup(data));
+  await page.evaluate(() =>
+    inStore("readwrite", (store) =>
+      store.put(
+        { version: 2, recipes: null, items: [{ text: "Wichtig" }] },
+        "state",
+      ),
+    ),
+  );
+  await page.reload();
+  await expect(page.locator("#storageError")).toBeVisible();
+  await button(page, "Sammlung sichern Noch nie gesichert").click();
+  await button(page, "Sicherung speichern").click();
+  await expect(page.locator("#backupError")).toContainText("nicht lesen");
+  await page.locator("#backupFile").setInputFiles({
+    name: "sicherung.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(backup),
+  });
+  await button(page, "Ersetzen").click();
+  await expect(page.locator("#toast")).toHaveText("Sicherung eingelesen");
+  await expect(page.locator("#storageError")).toBeHidden();
+  const kept = await page.evaluate(() => load("vor-sicherung"));
+  expect(kept.items[0].text).toBe("Wichtig");
+});

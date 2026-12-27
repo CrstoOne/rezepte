@@ -19,6 +19,9 @@ for (const node of document.querySelectorAll("[data-icon]"))
   node.outerHTML = icon(node.dataset.icon);
 
 let db;
+// Die gespeicherte Sammlung ist da, ließ sich aber nicht lesen. Angezeigt wird
+// dann nur die Startsammlung.
+let unreadable = false;
 let data = migrate(null, collection);
 const APP_NAME = "Signature Dish";
 const PULPO_IMAGE = "assets/pulpo/dish.webp";
@@ -79,6 +82,7 @@ async function start() {
   } catch {
     // Nichts mehr speichern, sonst würde die Startsammlung die vorhandenen
     // Daten überschreiben, die gerade nicht lesbar sind.
+    unreadable = Boolean(db);
     db = null;
     $("#storageError").hidden = false;
   }
